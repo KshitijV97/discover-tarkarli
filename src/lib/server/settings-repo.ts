@@ -1,12 +1,12 @@
 import "server-only";
-import { cache } from "react";
 import { db } from "./db";
+import { requestCache } from "./request-cache";
 import { parseSettings, type AppSettings } from "@/lib/settings";
 import type { ThemeOverride } from "@/theme/theme.config";
 
 // React cache(): the layout and the page both ask for settings in one render; run the query once.
 // It only dedupes within a single request, so admin edits are never stale.
-export const getSettings = cache(async (): Promise<AppSettings> => {
+export const getSettings = requestCache(async (): Promise<AppSettings> => {
   const rows = await db()<{ key: string; value: unknown }[]>`select key, value from settings`;
   return parseSettings(rows.map((r) => ({ key: r.key, value: unwrapJson(r.value) })));
 });
