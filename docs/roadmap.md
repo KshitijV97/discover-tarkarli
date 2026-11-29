@@ -20,6 +20,8 @@
 - **Move hosting to India**: Vercel Montreal → Mumbai (`bom1`), Supabase Tokyo → Mumbai (`ap-south-1`). Easiest before go-live. Steps: [region-migration.md](region-migration.md).
 - **Google sign-in setup**: create the OAuth client in Google Cloud and set env vars. Steps: [auth.md](auth.md#todo-set-up-google-sign-in).
 - **Real photography**: replace the Unsplash placeholders in `src/content/site.ts` and `rooms.photos`.
+- **DigiLocker requester registration** (or pick an aggregator) for guest ID; approval takes time. See [guest-checkin.md](guest-checkin.md).
+- **FSSAI scope and GST rates for produce sales**: confirm before the shop goes live. See [produce-shop.md](produce-shop.md).
 - **Policy pages** (terms, cancellation/refund, privacy, contact), required for Razorpay activation.
 
 ## 🧭 Vision change (2026-11-23)
@@ -27,6 +29,9 @@ The product becomes **discovertarkarli.com**, a destination marketplace for the 
 - **P4 tenancy** and **P11 activities** move up: they are the core of the marketplace, not upsells.
 - **New phase: marketplace layer** (after P4 and P5): partner types (stay, operator, kitchen), cross-tenant search and availability, partner listing pages, trip basket, multi-partner checkout with Razorpay Route split payouts, destination content (guides, seasons).
 - The order of P0 to P3 is unchanged. Exact re-sequencing is an owner decision.
+
+## 🧭 Discover Tarkarli plans (2026-11-24)
+The marketplace work is now planned slice by slice in [plans/](plans/README.md): 01 tenancy core → 02 consoles and roles → 03 marketplace front → 04 languages, brand and guides → 05 partner PWA offline → 06 partner money. Owner-only steps are in [plans/00](plans/00-owner-actions.md). These replace P4, P5, P8 and P11 below for the marketplace. P2's remaining items, P3 and P9 still apply.
 
 ## 🗺 Phased plan (decided 2026-11-05)
 
@@ -47,6 +52,9 @@ Goal: sell the product to other buyers, each on their own domain, with a small b
 | **P10** | Room types + channel sync (iCal first, then OTAs) | L | P4 | [channel-sync.md](channel-sync.md) |
 | **P11** | Third-party activities, then SaaS billing | L | P4, P5 | [future-services.md](future-services.md), [saas-billing.md](saas-billing.md) |
 | **P12** | Phone OTP, à la carte ordering, UI packs | M each | P4 | Slot in wherever needed; none blocks the rest |
+| **P13** | Web check-in, guest ID, guest register | M | P2, plans/01 | Per-Partner. Upload ID first, DigiLocker later; register export and Form C. [guest-checkin.md](guest-checkin.md) |
+| **P14** | Room bill + Konkan produce shop (pickup), then ship-home | M, then M | P2 (plans/01 if live by then) | Per-Partner. Season-windowed catalogue; **v1 live by about Feb 2027 for mango season**. [produce-shop.md](produce-shop.md) |
+| **P15** | Other conveniences: QR room guide, requests, feedback + perks | S–M each | plans/01 | Per-Partner. [convenience-features.md](convenience-features.md). No rewards for public reviews |
 
 ### Why this order
 1. **Tests first (P0–P1)**, because P4 rewrites the data model. Without the integration suite there is no safety net for that change.
@@ -67,5 +75,5 @@ Within P0 and P1, the manual plan ([testing/manual-test-plan.md](testing/manual-
 - Seasonal and weekend rates, extra-guest charges, child policy
 - Promo codes
 - Email channel
-- Reviews and guest feedback after checkout
+- Reviews and guest feedback after checkout (now planned: F-FDBK in [convenience-features.md](convenience-features.md))
 - Assistant on WhatsApp, Hindi and Marathi

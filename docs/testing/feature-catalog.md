@@ -23,6 +23,15 @@ Status: **Built** · **Partial** · **Planned**. "Cases" counts cases in the man
 | F-ACT | Third-party activities | Planned | – | See future-services.md |
 | F-TOUR | Guided walkthroughs (guest and admin) | Planned | – | See guided-experience.md |
 | F-ASSIST | AI assistant and owner handoff | Planned | – | See guided-experience.md |
+| F-CHK | Web check-in (ETA, allergies, GSTIN, house rules) | Planned | – | See guest-checkin.md |
+| F-KYC | Guest ID (upload, DigiLocker, desk) | Planned | – | See guest-checkin.md |
+| F-SHOP | Konkan produce shop (season windows, pickup, add to bill) | Planned | – | See produce-shop.md |
+| F-SHIP | Ship-home for shop orders (carry/ship split, courier) | Planned | – | See produce-shop.md |
+| F-FOLIO | Room bill and self checkout | Planned | – | Shared by F-ALC, F-SHOP; convenience-features.md |
+| F-QRG | QR room guide (Wi-Fi, menu, tide, swim safety) | Planned | – | convenience-features.md |
+| F-REQ | In-stay requests to staff | Planned | – | convenience-features.md |
+| F-FDBK | Feedback + ungated review request | Planned | – | No rewards for public reviews; convenience-features.md |
+| F-PERK | Returning-guest and feedback perks | Planned | – | convenience-features.md |
 
 ## Operations
 | ID | Feature | Status | Cases | Notes |
@@ -33,6 +42,7 @@ Status: **Built** · **Partial** · **Planned**. "Cases" counts cases in the man
 | F-SET | Settings editor (property, deposit, meals, tax, booking) with change history | Built | `TC-SET-*` | |
 | F-THM | Theme editor with live preview and contrast checks | Built | `TC-THM-*` | |
 | F-ADM2 | Booking detail, check-in/out, cancel, desk payments, date/room/meal changes, message log + resend, rooms and menu editors, audit log | Built | `TC-ADM2-*` | Photo upload not built |
+| F-REG | Guest register export and Form C pre-fill/reminders | Planned | – | See guest-checkin.md |
 
 ## Platform
 | ID | Feature | Status | Cases | Notes |
@@ -41,10 +51,25 @@ Status: **Built** · **Partial** · **Planned**. "Cases" counts cases in the man
 | F-A11Y | Accessibility | Built | `TC-A11Y-*` | |
 | F-PERF | Performance budgets | Built | `TC-PERF-*` | |
 | F-CHN | Room types and channel sync (iCal, OTAs) | Planned | – | |
-| F-TEN | Multi-tenancy (tenants, domains, isolation, cells) | Planned | – | Isolation cases are a standing regression group |
+| F-TEN | Multi-tenancy (tenants, domains, isolation, cells) | Planned | – | Core in [plans/01](../plans/01-tenancy-core.md). Isolation cases are a standing regression group |
 | F-FLG | Feature flags: entitlements and preferences | Planned | – | |
-| F-ONB | Tenant onboarding wizard and platform console | Planned | – | |
+| F-ONB | Partner applications and approval | Planned | – | [plans/02](../plans/02-consoles-and-roles.md). |
 | F-BILL | SaaS billing | Planned | – | |
+| F-RBAC | Platform and Partner roles, permissions, Support sessions | Planned | – | [plans/02](../plans/02-consoles-and-roles.md) |
+| F-CON | Platform console and Partner console | Planned | – | [plans/02](../plans/02-consoles-and-roles.md) |
+| F-LST | Listings, browse pages, Partner sites at paths, Trip plan | Planned | – | [plans/03](../plans/03-marketplace-front.md) |
+| F-USE | Usage metering and dashboards | Planned | – | [plans/03](../plans/03-marketplace-front.md) |
+| F-FEAT | Featured slots | Planned | – | [plans/03](../plans/03-marketplace-front.md) |
+| F-I18N | English, Marathi, Hindi; translatable content; guest language | Planned | – | [plans/04](../plans/04-languages-brand-guides.md) |
+| F-BRAND | Discover Tarkarli brand and theme | Planned | – | [plans/04](../plans/04-languages-brand-guides.md) |
+| F-GDE | Guides, Places of interest, Public listings | Planned | – | [plans/04](../plans/04-languages-brand-guides.md) |
+| F-PWA | Installable Partner console with offline queue | Planned | – | [plans/05](../plans/05-partner-pwa-offline.md) |
+| F-PACC | Partner payment accounts (pay at property, UPI, Razorpay later) | Planned | – | [plans/06](../plans/06-partner-money.md) |
+| F-TAX | Partner tax profiles in pricing and receipts | Planned | – | [plans/06](../plans/06-partner-money.md) |
+| F-UPI | UPI deposit with Partner confirmation | Planned | – | [plans/06](../plans/06-partner-money.md) |
+| F-WA | Platform WhatsApp messages: per-language templates, allowance, metering | Planned | – | [plans/06](../plans/06-partner-money.md) |
+
+Cases for the features above are written in their plan files under `docs/plans/`. Each slice's agent copies them into the manual plan before coding (see [plans/README.md](../plans/README.md)).
 
 ## Adding a feature
 1. Add a row here (ID, status `Planned`).
