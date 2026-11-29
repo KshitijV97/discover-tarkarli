@@ -42,9 +42,9 @@ export const site = {
       size: "tall",
     },
     {
-      title: "Pool & hammock hours",
-      body: "Nothing on the schedule. That's the schedule.",
-      image: unsplash("1520250497591-112f2f40a3f4"),
+      title: "Sindhudurg Fort",
+      body: "A short boat ride from Malvan jetty to Shivaji's 17th-century sea fort.",
+      image: photo("sindhudurg-fort"),
       size: "normal",
     },
     {
