@@ -31,10 +31,10 @@ Gate a page: `const user = await requireStaff();` at the top of the server compo
 > **Status: not started.** Until this is done, `/signin` shows "Google sign-in isn't set up yet" and everything else works.
 
 - [ ] 1. Go to https://console.cloud.google.com → create (or pick) a project, e.g. "Golden Tide Retreat".
-- [ ] 2. **APIs & Services → OAuth consent screen**: User type **External**. App name, support email, logo (optional), app domain `https://golden-tide-retreat.vercel.app`. Scopes: `openid`, `email`, `profile` (the defaults, so no Google verification review is needed). **Publish** the app ("In production"), or only test users can sign in.
+- [ ] 2. **APIs & Services → OAuth consent screen**: User type **External**. App name, support email, logo (optional), app domain `https://discovertarkarli.com`. Scopes: `openid`, `email`, `profile` (the defaults, so no Google verification review is needed). **Publish** the app ("In production"), or only test users can sign in.
 - [ ] 3. **APIs & Services → Credentials → Create credentials → OAuth client ID** → Application type **Web application**.
-  - Authorised JavaScript origins: `https://golden-tide-retreat.vercel.app` and `http://localhost:3000`
-  - Authorised redirect URIs: `https://golden-tide-retreat.vercel.app/api/auth/callback/google` and `http://localhost:3000/api/auth/callback/google`
+  - Authorised JavaScript origins: `https://discovertarkarli.com`, `https://golden-tide-retreat.vercel.app` and `http://localhost:3000`
+  - Authorised redirect URIs: `https://discovertarkarli.com/api/auth/callback/google`, `https://golden-tide-retreat.vercel.app/api/auth/callback/google` and `http://localhost:3000/api/auth/callback/google`
 - [ ] 4. Copy the **Client ID** and **Client secret** into `.env.production.local` (and `.env.local` for development):
   ```
   AUTH_GOOGLE_ID=xxxxxxxx.apps.googleusercontent.com
@@ -49,7 +49,7 @@ Gate a page: `const user = await requireStaff();` at the top of the server compo
   npx vercel --prod
   ```
 - [ ] 6. Test: open `/signin` → Continue with Google → you land on `/account`. With your email in `ADMIN_EMAILS`, the header menu shows **Admin**.
-- [ ] 7. When you add a custom domain, add its origin and callback URL to the OAuth client (step 3).
+- [ ] 7. If you add another domain later (for example goldentideretreat.com), add its origin and callback URL to the OAuth client (step 3).
 
 ## Phone OTP (India), planned
 Indian guests often prefer a mobile number to a Google account. The schema (`users.phone`, `user_identities` with `provider = 'phone'`) and the interface (`src/lib/auth/otp.ts`) are already in place.
