@@ -8,7 +8,7 @@ export const brand = {
   name: "Golden Tide Retreat",
   /** One-line summary for search results and link previews. */
   description:
-    "A six-room, dog-friendly beachfront homestay on the Tarkarli coast, with a Konkan kitchen and breakfast included every morning.",
+    "A six-room, pet-friendly beachfront homestay on the Tarkarli coast, with a Konkan kitchen and breakfast included every morning.",
   /** Small eyebrow above the name on the share image. */
   region: "Tarkarli · Malvan",
   /** Short line shown under the name on the share image. */

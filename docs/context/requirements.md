@@ -9,7 +9,7 @@ A six-room beachfront homestay on the Konkan coast of India, with a kitchen. Own
 - Pay a **deposit** online (Razorpay). The balance is paid at the property. A room is held while the guest pays.
 - Manage a booking from a private link, and optionally sign in with Google to see all their bookings (`/account`).
 - Get confirmations and reminders on WhatsApp, SMS or Telegram.
-- Browse the site: rooms, experiences, kitchen, local food, dog-friendly information, gallery.
+- Browse the site: rooms, experiences, kitchen, local food, pet-friendly information, gallery.
 
 **Staff and owner** must be able to:
 - Sign in with Google. Staff and admin roles come only from email allow-lists in env.
@@ -40,7 +40,7 @@ The owner asked for these, in one session, as **planned TODOs**. None is built y
 4. **Quality gates**: everything tested, linted and checked before push, in phases. See [../quality-gates.md](../quality-gates.md).
 5. **Billing**: the owner sells this as SaaS. Every tenant action should be billable; billing must be cheap and fast to run. See [../saas-billing.md](../saas-billing.md).
 6. **Easy integrations**: every integration should be one or a few clicks for the end user, and the system should be easy to rewrite part by part with little impact.
-7. **Branding**: the property is dog friendly, air-conditioned, and serves local Konkan food (modak, ghavne, shirwale, patholi, solkadhi, Malvani curries) made to order. Marketing photos are kept in a private `photos/` folder, gitignored for now. See [../marketing.md](../marketing.md).
+7. **Branding**: the property is pet friendly, air-conditioned, and serves local Konkan food (modak, ghavne, shirwale, patholi, solkadhi, Malvani curries) made to order. Marketing photos are kept in a private `photos/` folder, gitignored for now. See [../marketing.md](../marketing.md).
 8. **Licensing**: copyright Kshitij Vengurlekar 2026, under a restricted licence (view only for evaluation; no business use, copying or hosting without written permission). See [../../LICENSE](../../LICENSE).
 9. **Portability across AI tools (this document set).** The owner must be able to keep working when one AI tool's usage limit is reached, using another tool (Codex, OpenCode, Z.ai GLM, or others). That is why the context is in the repo, in tool-neutral form.
 

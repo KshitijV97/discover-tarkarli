@@ -15,7 +15,7 @@
 | [auth.md](auth.md) | Sign-in: Auth.js + Google (**TODO setup**), roles, phone OTP plan |
 | [release-process.md](release-process.md) | **How work ships**: branch, PR, owner merges, Vercel deploy, rollback (tags optional) |
 | [workflows/vibe-coding.md](workflows/vibe-coding.md) | Former fast mode (direct to main). **Superseded** by ADR 020: changes go through a PR |
-| [marketing.md](marketing.md) | Branding pillars (dog friendly, AC rooms, Konkan food), where copy lives, photos policy |
+| [marketing.md](marketing.md) | Branding pillars (pet friendly, AC rooms, Konkan food), where copy lives, photos policy |
 | [admin.md](admin.md) | Admin dashboard: what's built, how to add a page or setting |
 | [future-services.md](future-services.md) | **TODO**: third-party activities (parasailing, scuba, kayaking…) as configurable, operator-owned offers |
 | [multi-tenancy.md](multi-tenancy.md) | **TODO (major)**: white-label SaaS, one platform for many domains and UI packs |

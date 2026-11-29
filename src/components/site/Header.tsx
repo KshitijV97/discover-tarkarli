@@ -12,7 +12,7 @@ const NAV = [
   { href: "/#experiences", label: "Experiences" },
   { href: "/#kitchen", label: "Kitchen" },
   { href: "/food", label: "Local food" },
-  { href: "/#pets", label: "Dog friendly" },
+  { href: "/#pets", label: "Pet friendly" },
   { href: "/#gallery", label: "Gallery" },
 ];
 

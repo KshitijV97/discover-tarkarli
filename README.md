@@ -2,7 +2,7 @@
 
 **Book the Malvan coast the local way.** Stays, food and sea adventures in Tarkarli, on one site, run by the people who live there.
 
-> 🌊 Coming to **[discovertarkarli.com](https://discovertarkarli.com)**. First partner: **Golden Tide Retreat**, a dog-friendly beachfront homestay on the Konkan coast.
+> 🌊 Coming to **[discovertarkarli.com](https://discovertarkarli.com)**. First partner: **Golden Tide Retreat**, a pet-friendly beachfront homestay on the Konkan coast.
 
 ---
 

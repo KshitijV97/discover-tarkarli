@@ -7,8 +7,8 @@ import { photo, unsplash } from "@/lib/images";
  * real photo. Room photos live in the database (rooms.photos), not here.
  */
 export const site = {
-  tagline: "Dog-friendly beachfront homestay · Konkan coast",
-  badges: ["Dog friendly", "Air-conditioned rooms", "Konkan kitchen"],
+  tagline: "Pet-friendly beachfront homestay · Konkan coast",
+  badges: ["Pet friendly", "Air-conditioned rooms", "Konkan kitchen"],
   hero: {
     eyebrow: "Six rooms. One shoreline.",
     title: "Wake up to the tide. Stay for the food.",
@@ -80,14 +80,14 @@ export const site = {
     { title: "Pay a small deposit", body: "Secure your room online. The balance is settled at the property." },
   ],
   bookingBanner: photo("golden-hour-1"),
-  // Dog policy wording: confirm with the owner before launch (docs/marketing.md).
+  // Pet policy wording: confirm with the owner before launch (docs/marketing.md).
   pets: {
-    eyebrow: "Dog friendly",
-    title: "Bring your dog. They're family here too.",
+    eyebrow: "Pet friendly",
+    title: "Bring your pet. They're family here too.",
     body: "Walks on the sand, a quiet room, and a bowl of water waiting. Tell us when you book so we can get everything ready.",
     image: { src: photo("daisy-dog"), alt: "A golden retriever sitting in the shade of the palms at the homestay" },
     points: [
-      "Dogs welcome in every room",
+      "Pets welcome in every room",
       "Sand, sea and garden walks, right outside",
       "Tell us in advance and we'll set up a bed and bowl",
     ],

@@ -111,7 +111,7 @@ export function Kitchen({ menu }: { menu: MenuItem[] }) {
   );
 }
 
-export function DogFriendly() {
+export function PetFriendly() {
   const p = site.pets;
   return (
     <section id="pets" className="scroll-mt-20 container-page py-20 md:py-24">

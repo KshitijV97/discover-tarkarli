@@ -43,7 +43,7 @@ These rules apply to every AI agent and every human contributor. They were learn
 ## Product
 
 21. **Business values are settings**, not constants. Add a zod field with a default in `src/lib/settings.ts`.
-22. **Owner-only facts are not invented.** Dog policy, dish list, prices, and business details come from the owner. Mark unverified copy in [../marketing.md](../marketing.md) under "Owner to confirm".
+22. **Owner-only facts are not invented.** Pet policy, dish list, prices, and business details come from the owner. Mark unverified copy in [../marketing.md](../marketing.md) under "Owner to confirm".
 23. **Keep the owner's photos private** until the owner decides how to publish them.
 
 ## Known gaps in these rules
