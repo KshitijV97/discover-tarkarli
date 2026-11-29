@@ -52,7 +52,13 @@ Production lives at **discovertarkarli.com** for now. `golden-tide-retreat.verce
    | A | `@` | `64.29.17.1` |
    | CNAME | `www` | `c76f06929fb3c732.vercel-dns-017.com` |
 
-   Alternatively (and if the registrar has no DNS records page, as with above.com), point the nameservers to `ns1.vercel-dns.com` / `ns2.vercel-dns.com` and manage all DNS (including email) in Vercel.
+   Alternatively, point the nameservers to `ns1.vercel-dns.com` / `ns2.vercel-dns.com` and manage all DNS (including email) in Vercel.
+
+   **above.com specifics** (discovertarkarli.com is registered there): open the domain → **Set DNS**. The options are Account default, Custom, Monetize on Above.com (parking), URL Forwarding and DNS Hosting. **Custom** nameservers stay greyed out ("Not Available - Pending Verification") until the above.com account is verified. Until then:
+   - Pick **DNS Hosting**. The nameservers stay `ns1.abovedomains.com` / `ns2.abovedomains.com`.
+   - In the domain's DNS records, delete existing `@` and `www` records and add the three records in the table above.
+   - Make sure **Monetize on Above.com** (parking) is off for the domain.
+   - Once the account is verified, you can switch to **Custom** with Vercel's nameservers instead.
 3. Once the domain shows as valid in Vercel (HTTPS is automatic):
    - Set `NEXT_PUBLIC_SITE_URL=https://discovertarkarli.com` for Production and redeploy.
    - Add the domain's origin and callback URL to the Google OAuth client ([auth.md](auth.md)).
