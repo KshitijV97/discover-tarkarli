@@ -18,7 +18,7 @@ export const site = {
       { src: photo("golden-hour-3"), alt: "Golden evening sky reflected on the wet sand at low tide" },
       { src: photo("sindhudurg-fort"), alt: "Sindhudurg Fort on the horizon at sunset, framed by palms" },
       { src: photo("sea-from-plot"), alt: "A fishing boat on the glittering sea, seen through the palms" },
-      { src: photo("golden-hour-2"), alt: "Storm clouds and a gold sky mirrored on the beach at dusk" },
+      { src: photo("pink-hour"), alt: "A pink sunset sky over the beach, with people wading in the shallows" },
       { src: photo("beach-1"), alt: "Empty beach lined with palms under a bright blue sky" },
     ],
   },
@@ -42,9 +42,9 @@ export const site = {
       size: "tall",
     },
     {
-      title: "Pool & hammock hours",
-      body: "Nothing on the schedule. That's the schedule.",
-      image: unsplash("1520250497591-112f2f40a3f4"),
+      title: "Sindhudurg Fort",
+      body: "A short boat ride from Malvan jetty to Shivaji's 17th-century sea fort.",
+      image: photo("sitting-on-boat"),
       size: "normal",
     },
     {
@@ -59,9 +59,9 @@ export const site = {
     body:
       "Kokum, coconut, and whatever the boats brought in this morning. Lunch and dinner are optional add-ons you can change until 6pm the day before, so we cook fresh and waste nothing.",
     images: [
-      { src: unsplash("1565557623262-b51c2513a641"), alt: "Coastal curry with naan" },
-      { src: unsplash("1585937421612-70a008356fbe"), alt: "Bowls of Indian curries and rice" },
-      { src: unsplash("1559339352-11d035aa65de"), alt: "Seaside dining deck" },
+      { src: photo("fish-on-chul"), alt: "Masala-coated fish frying on a griddle over a wood-fired chul" },
+      { src: photo("veg-thali"), alt: "Home-style veg thali with dal, curry, chapati and rice" },
+      { src: photo("mutton-with-pav"), alt: "Malvani mutton with pav and gravy" },
     ],
   },
   gallery: [
@@ -73,6 +73,10 @@ export const site = {
     photo("sitting-in-boat-on-beach"),
     photo("kids-on-golden-hour"),
     photo("main-entrance-of-house"),
+    photo("akash-kandil"),
+    photo("mango-in-hand"),
+    photo("sand-with-shell"),
+    photo("beach-reflection"),
   ],
   howItWorks: [
     { title: "Pick your dates", body: "See live availability for every room. Sold-out nights are marked." },

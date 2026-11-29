@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { AppSettings } from "@/lib/settings";
 import { Aurora } from "@/components/fx/Aurora";
+import { brand } from "@/content/brand";
 
 export function Footer({ property }: { property: AppSettings["property"] }) {
   return (
@@ -9,6 +10,7 @@ export function Footer({ property }: { property: AppSettings["property"] }) {
       <div className="container-page relative grid gap-10 py-14 md:grid-cols-[1.4fr_1fr_1fr]">
         <div>
           <p className="font-heading text-2xl font-semibold">{property.name}</p>
+          <p className="mt-1 text-xs font-semibold uppercase tracking-[0.2em] text-gold">A {brand.name} partner</p>
           <p className="mt-3 max-w-sm text-sm text-ink-foreground/70">Six rooms on the sand, a kitchen that follows the tide, and breakfast every morning.</p>
         </div>
         <div className="space-y-2 text-sm">

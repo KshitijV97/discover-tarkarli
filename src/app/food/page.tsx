@@ -9,7 +9,7 @@ import { ShimmerButton } from "@/components/fx/ShimmerButton";
 
 export const metadata: Metadata = pageMetadata({
   title: "Local food",
-  description: `Konkan dishes cooked to order at ${brand.name}: modak, ghavne, shirwale, patholi, solkadhi and Malvani curries.`,
+  description: `Konkan dishes cooked to order at ${brand.property}: modak, ghavne, shirwale, patholi, solkadhi and Malvani curries.`,
   path: "/food",
 });
 export const dynamic = "force-dynamic";
