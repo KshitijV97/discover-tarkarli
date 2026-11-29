@@ -14,6 +14,6 @@ export const brand = {
   /** Short line shown under the name on the share image. */
   shareTagline: "Beachfront homestay on the Konkan coast",
   /** Production origin. Link previews need absolute URLs, so this is fixed rather than read from env. */
-  url: "https://goldentideretreat.com",
+  url: "https://discovertarkarli.com",
   locale: "en_IN",
 } as const;

@@ -41,10 +41,10 @@ Or connect the GitHub repo in the Vercel dashboard for automatic deploys on push
 - **Deploy from a restricted sandbox fails with `fetch failed`**: run `npx vercel --prod` from a normal terminal.
 
 ## 3. Custom domain
-Production lives at **goldentideretreat.com** (registered at above.com). `golden-tide-retreat.vercel.app` keeps working.
+Production lives at **discovertarkarli.com** for now. `golden-tide-retreat.vercel.app` keeps working. goldentideretreat.com is also attached to the Vercel project; per [vision.md](vision.md) it becomes the partner site's own domain later.
 
 1. The domain and `www` are added to the Vercel project (Settings → Domains, or `npx vercel domains add <domain> golden-tide-retreat`). In the dashboard, set `www` to redirect to the bare domain.
-2. At the registrar (above.com → DNS), remove any parking A/AAAA/CNAME records on `@` and `www`, then add the records Vercel asks for. Check them with `npx vercel domains verify <domain>`. At the time of writing:
+2. At the registrar's DNS settings, remove any parking A/AAAA/CNAME records on `@` and `www`, then add the records Vercel asks for. Check them with `npx vercel domains verify <domain>`. At the time of writing:
 
    | Type | Host | Value |
    |---|---|---|
@@ -52,15 +52,15 @@ Production lives at **goldentideretreat.com** (registered at above.com). `golden
    | A | `@` | `64.29.17.1` |
    | CNAME | `www` | `c76f06929fb3c732.vercel-dns-017.com` |
 
-   Alternatively, point the nameservers to `ns1.vercel-dns.com` / `ns2.vercel-dns.com` and manage all DNS (including email) in Vercel.
+   Alternatively (and if the registrar has no DNS records page, as with above.com), point the nameservers to `ns1.vercel-dns.com` / `ns2.vercel-dns.com` and manage all DNS (including email) in Vercel.
 3. Once the domain shows as valid in Vercel (HTTPS is automatic):
-   - Set `NEXT_PUBLIC_SITE_URL=https://goldentideretreat.com` for Production and redeploy.
+   - Set `NEXT_PUBLIC_SITE_URL=https://discovertarkarli.com` for Production and redeploy.
    - Add the domain's origin and callback URL to the Google OAuth client ([auth.md](auth.md)).
    - Point the Razorpay webhook at the new domain (below).
    - `brand.url` in `src/content/brand.ts` is the origin for canonical URLs and link previews; it must match the live domain.
 
 ## 4. After deploy
-- Razorpay webhook → `https://goldentideretreat.com/api/webhooks/razorpay` (see [payments.md](payments.md)).
+- Razorpay webhook → `https://discovertarkarli.com/api/webhooks/razorpay` (see [payments.md](payments.md)).
 - Fill `settings.property` (phone, address, GSTIN) and notification recipients.
 - Smoke test: make a booking, check `notifications` table.
 
