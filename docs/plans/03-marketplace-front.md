@@ -134,7 +134,7 @@ Cross-Partner checkout, online ordering for Food and Shop, Experience slot booki
 1. **CA (owner O-1):** is path-based SaaS framing enough? If not, Stays from unregistered Partners show "Enquire" instead of "Book" (the ADR 019 fallback). Build S3 either way. The switch is a per-Partner flag that follows the Tax profile.
 2. Listing photos: how many per listing, and what maximum size? Default: 12 photos, resized to WebP on upload.
 3. Is a map view on day 1? Default: no. Show a static map link per Listing.
-4. Should Partner #1's existing marketing home page (rooms carousel, food, dog-friendly) become its Partner site home? Default: yes, rendered from its Listing plus today's `site.ts` content until plan 04 moves the copy into data.
+4. Should Partner #1's existing marketing home page (rooms carousel, food, pet-friendly) become its Partner site home? Default: yes, rendered from its Listing plus today's `site.ts` content until plan 04 moves the copy into data.
 
 ## Done when
 S1–S8 are `done` (S6 once O-4 is done). F-LST, F-USE and F-FEAT are Built.

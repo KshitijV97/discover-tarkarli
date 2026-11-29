@@ -1,24 +1,25 @@
-import { unsplash } from "@/lib/images";
+import { photo, unsplash } from "@/lib/images";
 
 /**
- * Marketing content for the public site. Placeholder stock photos (Unsplash
- * licence) until real property photography is available: swap URLs here.
- * Room photos live in the database (rooms.photos), not here.
+ * Marketing content for the public site. `photo(slug)` is the owner's own
+ * photography (uploaded with `npm run photos:upload`, see docs/design-system.md);
+ * `unsplash(id)` is a stock placeholder (Unsplash licence) still waiting for a
+ * real photo. Room photos live in the database (rooms.photos), not here.
  */
 export const site = {
-  tagline: "Dog-friendly beachfront homestay · Konkan coast",
-  badges: ["Dog friendly", "Air-conditioned rooms", "Konkan kitchen"],
+  tagline: "Pet-friendly beachfront homestay · Konkan coast",
+  badges: ["Pet friendly", "Air-conditioned rooms", "Konkan kitchen"],
   hero: {
     eyebrow: "Six rooms. One shoreline.",
     title: "Wake up to the tide. Stay for the food.",
     subtitle:
       "A small, family-run retreat on the sand, with a coastal kitchen that cooks what the boats bring in. Breakfast is on us, every morning.",
     slides: [
-      { src: unsplash("1507525428034-b723cf961d3e"), alt: "Golden sunrise over a calm beach" },
-      { src: unsplash("1505228395891-9a51e7e86bf6"), alt: "Aerial view of turquoise surf meeting white sand" },
-      { src: unsplash("1519046904884-53103b34b206"), alt: "Palm trees and umbrellas on a quiet beach" },
-      { src: unsplash("1566073771259-6a8506099945"), alt: "Wooden sun deck beside a pool at dusk" },
-      { src: unsplash("1473116763249-2faaef81ccda"), alt: "Soft sunset reflected on wet sand" },
+      { src: photo("golden-hour-3"), alt: "Golden evening sky reflected on the wet sand at low tide" },
+      { src: photo("sindhudurg-fort"), alt: "Sindhudurg Fort on the horizon at sunset, framed by palms" },
+      { src: photo("sea-from-plot"), alt: "A fishing boat on the glittering sea, seen through the palms" },
+      { src: photo("golden-hour-2"), alt: "Storm clouds and a gold sky mirrored on the beach at dusk" },
+      { src: photo("beach-1"), alt: "Empty beach lined with palms under a bright blue sky" },
     ],
   },
   stats: [
@@ -29,9 +30,9 @@ export const site = {
   ],
   experiences: [
     {
-      title: "Sunrise on the sand",
-      body: "Coffee on the deck, then barefoot walks before the beach wakes up.",
-      image: unsplash("1506953823976-52e1fdc0149a"),
+      title: "Sunset on the sand",
+      body: "Barefoot walks at low tide while the sky turns gold over the Arabian Sea.",
+      image: photo("golden-hour-4"),
       size: "wide",
     },
     {
@@ -49,7 +50,7 @@ export const site = {
     {
       title: "Evenings by the water",
       body: "Lanterns, sea breeze and the day's catch on the grill.",
-      image: unsplash("1571896349842-33c89424de2d"),
+      image: photo("snacks-during-sunset"),
       size: "normal",
     },
   ],
@@ -64,28 +65,29 @@ export const site = {
     ],
   },
   gallery: [
-    unsplash("1540541338287-41700207dee6"),
-    unsplash("1500375592092-40eb2168fd21"),
-    unsplash("1602002418082-a4443e081dd1"),
-    unsplash("1414235077428-338989a2e8c0"),
-    unsplash("1582719508461-905c673771fd"),
-    unsplash("1512917774080-9991f1c4c750"),
-    unsplash("1585937421612-70a008356fbe"),
-    unsplash("1519046904884-53103b34b206"),
+    photo("path-to-beach"),
+    photo("sea-view-from-window"),
+    photo("view-of-sea-through-trees"),
+    photo("shell-in-hand"),
+    photo("log-on-beach"),
+    photo("sitting-in-boat-on-beach"),
+    photo("kids-on-golden-hour"),
+    photo("main-entrance-of-house"),
   ],
   howItWorks: [
     { title: "Pick your dates", body: "See live availability for every room. Sold-out nights are marked." },
     { title: "Plan your meals", body: "Breakfast is included. Add lunch or dinner per day, for as many guests as you like." },
     { title: "Pay a small deposit", body: "Secure your room online. The balance is settled at the property." },
   ],
-  bookingBanner: unsplash("1540541338287-41700207dee6"),
-  // Dog policy wording: confirm with the owner before launch (docs/marketing.md).
+  bookingBanner: photo("golden-hour-1"),
+  // Pet policy wording: confirm with the owner before launch (docs/marketing.md).
   pets: {
-    eyebrow: "Dog friendly",
-    title: "Bring your dog. They're family here too.",
+    eyebrow: "Pet friendly",
+    title: "Bring your pet. They're family here too.",
     body: "Walks on the sand, a quiet room, and a bowl of water waiting. Tell us when you book so we can get everything ready.",
+    image: { src: photo("daisy-dog"), alt: "A golden retriever sitting in the shade of the palms at the homestay" },
     points: [
-      "Dogs welcome in every room",
+      "Pets welcome in every room",
       "Sand, sea and garden walks, right outside",
       "Tell us in advance and we'll set up a bed and bowl",
     ],

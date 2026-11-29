@@ -21,7 +21,7 @@ Last updated: 2026-11-24, after finishing P2. Update this file whenever the stat
 ## Waiting on the owner
 In rough priority order:
 1. **Merge PR #2** (planning docs for check-in, guest ID, produce shop). The admin dashboard is already on `main` and in production.
-2. **Dog policy** (number of dogs, extra charges, rules): the copy in `src/content/site.ts` (`pets`) promises only dogs welcome in every room, walks, and advance setup.
+2. **Pet policy** (which animals, how many, extra charges, rules): the copy in `src/content/site.ts` (`pets`) promises pets welcome in every room, walks, and advance setup.
 3. **Dish list and prices**: confirm the dishes in `site.localFood.dishes` are made in the kitchen, and whether to add them to `menu_items` with prices.
 4. **Solkadhi**: confirm it is served with meals or on request, so the "signature" wording holds.
 5. **Razorpay**: account, KYC, test keys, webhook, live keys (`docs/razorpay-onboarding.md`).
@@ -48,5 +48,5 @@ In rough priority order:
 
 ## Things a new tool should not do without asking
 - Deploy to production, push to `main`, or send messages to guests or staff.
-- Change live settings, prices or the dog policy copy.
+- Change live settings, prices or the pet policy copy.
 - Commit anything under `photos/` or any env file.

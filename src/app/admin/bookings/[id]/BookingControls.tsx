@@ -97,7 +97,7 @@ export function NotesForm({ bookingId, notes }: { bookingId: string; notes: stri
       <label className="block">
         <span className="sr-only">Staff notes</span>
         <textarea name="notes" defaultValue={notes ?? ""} rows={4} maxLength={4000}
-          placeholder="Arrival time, dog's name, special requests… Guests never see this."
+          placeholder="Arrival time, pet's name, special requests… Guests never see this."
           className="block w-full rounded-md border border-border bg-surface p-3.5 text-base text-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20" />
       </label>
       <div className="flex flex-wrap items-center gap-4">
