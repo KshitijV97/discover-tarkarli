@@ -10,7 +10,7 @@ import { getSessionUser } from "@/lib/server/session";
 
 export const metadata: Metadata = pageMetadata({
   title: "Book your stay",
-  description: `Check live availability and book a beachfront room at ${brand.name}. Add home-cooked Konkan meals and pay a small deposit online.`,
+  description: `Check live availability and book a beachfront room at ${brand.property}. Add home-cooked Konkan meals and pay a small deposit online.`,
   path: "/book",
 });
 export const dynamic = "force-dynamic";
