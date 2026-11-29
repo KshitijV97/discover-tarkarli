@@ -18,6 +18,13 @@ export function HeroCarousel({ slides, interval = 6500 }: { slides: readonly Sli
     return () => clearTimeout(t);
   }, [index, paused, interval, go]);
 
+  // Warm the next slide only after the first one has painted, so it never competes with the LCP image.
+  useEffect(() => {
+    const next = slides[(index + 1) % slides.length];
+    const t = setTimeout(() => { new Image().src = img(next.src, 1800); }, 1500);
+    return () => clearTimeout(t);
+  }, [index, slides]);
+
   const s = slides[index];
   return (
     <div className="absolute inset-0 overflow-hidden bg-ink" onPointerEnter={() => setPaused(true)} onPointerLeave={() => setPaused(false)}>
@@ -46,8 +53,6 @@ export function HeroCarousel({ slides, interval = 6500 }: { slides: readonly Sli
           />
         </motion.div>
       </AnimatePresence>
-      {/* Preload the next slide */}
-      <link rel="preload" as="image" href={img(slides[(index + 1) % slides.length].src, 1800)} />
 
       <div className="absolute inset-0 bg-gradient-to-b from-ink/60 via-ink/20 to-ink/80" />
       <div className="absolute inset-0 bg-gradient-to-r from-ink/60 via-transparent to-transparent" />

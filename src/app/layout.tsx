@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Fraunces, Inter } from "next/font/google";
 import "./globals.css";
 import { mergeTheme, themeToCss } from "@/lib/theme";
 import { getSettings, getThemeOverride } from "@/lib/server/settings-repo";
@@ -8,6 +9,10 @@ import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { MotionProvider } from "@/components/fx/MotionProvider";
 import { rootMetadata } from "@/lib/seo";
+
+// Self-hosted at build time by next/font: no request to Google, no render-blocking stylesheet.
+const fraunces = Fraunces({ subsets: ["latin"], weight: ["500", "600", "700"], display: "swap", variable: "--font-fraunces" });
+const inter = Inter({ subsets: ["latin"], weight: ["400", "500", "600", "700"], display: "swap", variable: "--font-inter" });
 
 export const metadata: Metadata = rootMetadata;
 
@@ -21,7 +26,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   ]);
   const theme = mergeTheme(override);
   return (
-    <html lang="en-IN">
+    <html lang="en-IN" className={`${fraunces.variable} ${inter.variable}`}>
       <head>
         {/* Design tokens → CSS variables (src/theme/theme.config.ts + settings.theme) */}
         <style dangerouslySetInnerHTML={{ __html: themeToCss(theme) }} />

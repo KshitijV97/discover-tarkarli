@@ -38,11 +38,11 @@ export const defaultTheme = {
     nonVeg: "#B23A2B",
   },
   fonts: {
-    heading: "'Fraunces', Georgia, serif",
-    body: "'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif",
-    /** Stylesheet URL for webfonts (Google Fonts or self-hosted). Empty = system fonts only. */
-    stylesheetUrl:
-      "https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap",
+    // Fraunces and Inter are self-hosted by next/font in app/layout.tsx, which sets these variables.
+    heading: "var(--font-fraunces), Georgia, serif",
+    body: "var(--font-inter), system-ui, -apple-system, 'Segoe UI', sans-serif",
+    /** Optional extra webfont stylesheet for a theme override. Empty = none (default fonts are self-hosted). */
+    stylesheetUrl: "",
   },
   radius: {
     sm: "0.375rem",
