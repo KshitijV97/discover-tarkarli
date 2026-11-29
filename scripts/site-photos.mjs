@@ -43,6 +43,15 @@ const MANIFEST = {
   "daisy-dog": { file: "DaisyDog1.jpg" },
   // Cropped to the left so the parked car and its number plate are out of frame.
   "snacks-during-sunset": { file: "SnacksDuringSunsetAtBeach.jpg", crop: { left: 0, top: 0, width: 0.6, height: 1 } },
+  "pink-hour": { file: "PinkHour.jpg" },
+  "sitting-on-boat": { file: "SittingOnBoat.jpg" },
+  "fish-on-chul": { file: "FishBeingCookedOnTraditionalChul.jpg" },
+  "veg-thali": { file: "SimpleVegFood.jpg" },
+  "mutton-with-pav": { file: "food_Mutton.jpg" },
+  "akash-kandil": { file: "AkashKandil.jpg" },
+  "mango-in-hand": { file: "MangoInHand.jpg" },
+  "sand-with-shell": { file: "SandWithShell.JPG" },
+  "beach-reflection": { file: "BeachReflection.jpg" },
   // Room photos (used by rooms.photos via db/migrations/0006_real_room_photos.sql).
   "room-photo": { file: "rooms/RoomPhoto.jpeg" },
   "room-interior": { file: "rooms/RoomInterior.jpeg" },
