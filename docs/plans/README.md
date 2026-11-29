@@ -13,6 +13,7 @@ Each plan is a **PRD plus vertical slices**. A slice is one unit of work that an
 | 04 | [Languages, brand and guides](04-languages-brand-guides.md) | Draft | 03 |
 | 05 | [Partner PWA with offline queue](05-partner-pwa-offline.md) | Draft | 02 |
 | 06 | [Partner money: payment accounts, tax profiles, UPI, messages](06-partner-money.md) | Draft | 02, 03 |
+| 07 | [Partner photo uploads from the console](07-partner-photo-uploads.md) | Draft | 02, 03 (S4) |
 
 ## Plan status
 
