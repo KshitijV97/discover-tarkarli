@@ -6,7 +6,7 @@
 | Group | Tokens |
 |---|---|
 | `colors` | background, surface, surfaceMuted, border, foreground, muted, primary (ocean), primaryForeground, primarySoft, accent (sunset orange), accentForeground, gold, success, warning, danger, veg, nonVeg |
-| `fonts` | heading (Fraunces), body (Inter), stylesheetUrl (webfont CSS; empty = system fonts) |
+| `fonts` | heading (Fraunces), body (Inter), both self-hosted by `next/font` in `app/layout.tsx` (no Google request); `stylesheetUrl` is an optional extra webfont CSS for a theme override (default empty) |
 | `radius` | sm, md, card, pill |
 | `spacing` | gutter, gutterDesktop, section, maxWidth |
 | `shadow` | card, raised |

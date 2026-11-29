@@ -14,6 +14,8 @@ Each plan is a **PRD plus vertical slices**. A slice is one unit of work that an
 | 05 | [Partner PWA with offline queue](05-partner-pwa-offline.md) | Draft | 02 |
 | 06 | [Partner money: payment accounts, tax profiles, UPI, messages](06-partner-money.md) | Draft | 02, 03 |
 | 07 | [Partner photo uploads from the console](07-partner-photo-uploads.md) | Draft | 02, 03 (S4) |
+| 08 | [Site performance](08-site-performance.md) | Ready | none (S8 region needs owner O-7) |
+| 09 | [Partner site builder (low-code customization)](09-partner-site-builder.md) | Draft | 01, 02, 07, 08 (S5) |
 
 ## Plan status
 
