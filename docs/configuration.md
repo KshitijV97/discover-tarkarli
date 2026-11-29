@@ -12,6 +12,8 @@ See `.env.example` (copy to `.env.local` for development).
 | `DATABASE_URL` | ✅ | Postgres connection string. Supabase: **Transaction pooler** URI (port 6543). |
 | `DATABASE_POOL_MAX` | | Connections per instance (default 5, minimum 3). **Don't use 1** with a transaction pooler: concurrent queries get pipelined on one connection and hang. |
 | `NEXT_PUBLIC_SITE_URL` | ✅ prod | Absolute base URL for links in messages. Production: `https://discovertarkarli.com`. |
+| `NEXT_PUBLIC_MEDIA_BASE_URL` | — | Public folder of the marketing photos. Defaults to the Supabase Storage bucket set in `src/lib/images.ts`. |
+| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | — | Local only, for `npm run photos:upload`. Not used by the app; don't add them to Vercel. |
 | `CRON_SECRET` | ✅ prod | Bearer token for `/api/cron/*`. Vercel Cron sends it automatically when set. |
 | `AUTH_SECRET` | ✅ prod | Signs session cookies. `openssl rand -base64 32`. |
 | `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET` | for Google sign-in | OAuth client; see [auth.md](auth.md). |

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { site } from "@/content/site";
-import { img } from "@/lib/images";
+import { img, srcSet } from "@/lib/images";
 import { formatINR } from "@/lib/money";
 import type { MenuItem } from "@/lib/server/menu-repo";
 import { Reveal, RevealGroup, RevealItem } from "@/components/fx/Reveal";
@@ -120,6 +120,9 @@ export function DogFriendly() {
           <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-accent">{p.eyebrow}</p>
           <h2 className="text-balance text-3xl font-semibold leading-tight md:text-5xl">{p.title}</h2>
           <p className="mt-4 text-base text-muted md:text-lg">{p.body}</p>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={img(p.image.src, 1000)} srcSet={srcSet(p.image.src)} sizes="(min-width: 768px) 40vw, 90vw" alt={p.image.alt} loading="lazy"
+            className="mt-6 aspect-[4/3] w-full rounded-card object-cover object-[center_75%] shadow-card" />
         </Reveal>
         <RevealGroup className="space-y-3">
           {p.points.map((point) => (
