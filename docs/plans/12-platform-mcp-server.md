@@ -43,6 +43,12 @@ The Owner wants Claude Code to run the platform (starting with hiding or listing
 ## Free ChatGPT and Gemini on mobile
 We cannot promise this yet. Support for remote MCP "connectors" differs by app, plan and country and changes often, and some consumer plans do not allow custom connectors at all. Research before S5: which assistants accept a remote MCP URL on a free plan, what sign-in they support, and what the limits are. If an assistant can't connect, the fallbacks are the console as a PWA (plan 05) and a WhatsApp bot that calls the same service layer. The MCP tools should be thin wrappers over services the console and bot also use, so nothing is built twice.
 
+## Pause versus suspend (decided 2026-11-30)
+Two separate switches, so one can never undo the other:
+- **Suspend** is the Owner's switch, `partners.status` (`active` / `suspended`), built today. It hides the Partner completely and a Partner cannot undo it.
+- **Pause** is the Partner's switch on its own listing, for example while closed for the monsoon or full for a festival. It is a new `paused` value on `listings.status` (alongside `draft` and `published`). A paused listing is hidden from the landing page and stay page, and its WhatsApp and Call links stop working. The Partner resumes it any time from the console or through the `pause_my_listing` and `resume_my_listing` tools (new rows in the table, Partner manager role, audited, no confirm needed because it is reversible).
+- A listing is public only if the Partner is `active` **and** the listing is `published`. If the Owner suspends a Partner that is paused, resuming does nothing until the Owner lists it again.
+
 ## Slices
 | Slice | What | Depends |
 |---|---|---|
@@ -66,7 +72,7 @@ We cannot promise this yet. Support for remote MCP "connectors" differs by app, 
 ## Open questions
 1. Which assistants should the first Partners use? (Decides S5 priorities.)
 2. Do Partners authenticate with Google, or is phone OTP needed first (plan 02)?
-3. Should a Partner be allowed to hide its own listing, or only the Owner? Default: Partner can pause its own, only the Owner can suspend.
+3. ~~Can a Partner hide its own listing?~~ Decided (2026-11-30): yes, a Partner can pause and resume its own listing; only the Owner can suspend a Partner. See "Pause versus suspend" below.
 4. Pricing: is MCP access a paid feature or part of the base listing? (saas-billing.md)
 
 ## Done when
