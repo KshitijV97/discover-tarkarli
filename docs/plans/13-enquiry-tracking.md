@@ -33,7 +33,7 @@ A tap on WhatsApp is **intent**, not a message sent. WhatsApp tells us nothing a
 
 **Owner view** (Platform console): the same across Partners, sortable, plus a CSV export.
 
-**Optional later.** A weekly WhatsApp summary to the Partner ("Last week: 142 views, 23 WhatsApp taps, 4 calls"), sent through the Platform's WhatsApp channel and metered per plan 06.
+**Decided (2026-11-30): dashboard only.** No weekly WhatsApp summary for now. It can be added later through the Platform's WhatsApp channel (plan 06) if Partners ask.
 
 ## Safety and abuse
 - The redirect route has a per-IP rate limit, so a script can't inflate a Partner's numbers or fill the table.
@@ -48,7 +48,7 @@ A tap on WhatsApp is **intent**, not a message sent. WhatsApp tells us nothing a
 | S2 | `listing_view` events, `usage_daily` roll-up in the daily cron | S1 |
 | S3 | Partner console "Your activity" page | S2, plan 02 |
 | S4 | Owner view across Partners, CSV export | S2, plan 02 |
-| S5 | Optional: Partner marks an enquiry "became a booking"; weekly WhatsApp summary | S3, plan 06 |
+| S5 | Optional: Partner marks an enquiry "became a booking" | S3 |
 
 ## Test cases (to write with each slice)
 | TC | Case | Level |
@@ -65,7 +65,7 @@ A tap on WhatsApp is **intent**, not a message sent. WhatsApp tells us nothing a
 | TC-ENQ-10 | On iOS Safari and Android Chrome the WhatsApp and Call buttons open the app as fast as a direct link | manual |
 
 ## Open questions
-1. Do Partners want the weekly WhatsApp summary, or is the console page enough? (Many hosts rarely open a console.)
+1. ~~Weekly WhatsApp summary?~~ Decided: no, dashboard only.
 2. Should Call taps be tracked at all? A `tel:` redirect adds friction on some phones. Default: track WhatsApp first, add Call if it tests clean.
 3. Should Featured pricing later be based on these taps (plan 03 S7)? Default: no, flat slot price.
 4. Is a 10-minute dedupe window right? Default: yes.
