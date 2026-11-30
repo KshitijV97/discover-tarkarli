@@ -3,6 +3,8 @@ import { brand } from "@/content/brand";
 import { pageMetadata } from "@/lib/seo";
 import { listActiveRooms } from "@/lib/server/rooms-repo";
 import { listActiveMenuItems } from "@/lib/server/menu-repo";
+import { notFound } from "next/navigation";
+import { isPartnerActive } from "@/lib/server/partners-repo";
 import { getSettings } from "@/lib/server/settings-repo";
 import { todayInTz } from "@/lib/dates";
 import { Hero } from "@/components/home/Hero";
@@ -12,7 +14,8 @@ import { Experiences, FinalCta, Gallery, HowItWorks, Kitchen, PetFriendly, Secti
 export const metadata: Metadata = pageMetadata({ title: brand.property, description: brand.propertyDescription, path: "/stays/golden-tide-retreat" });
 export const dynamic = "force-dynamic";
 
-export default async function HomePage() {
+export default async function GoldenTidePage() {
+  if (!(await isPartnerActive("golden-tide-retreat"))) notFound();
   const [rooms, menu, settings] = await Promise.all([listActiveRooms(), listActiveMenuItems(), getSettings()]);
   return (
     <>

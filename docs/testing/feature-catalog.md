@@ -57,6 +57,8 @@ Status: **Built** · **Partial** · **Planned**. "Cases" counts cases in the man
 | F-BILL | SaaS billing | Planned | – | |
 | F-RBAC | Platform and Partner roles, permissions, Support sessions | Planned | – | [plans/02](../plans/02-consoles-and-roles.md) |
 | F-CON | Platform console and Partner console | Planned | – | [plans/02](../plans/02-consoles-and-roles.md) |
+| F-PLIST | Owner on/off switch for a Partner's public listing (admin page, script, SQL) | Built | `TC-PAR-*` | ADR 023 |
+| F-MCP | Platform MCP server for the Owner and Partner admins | Planned | – | [plans/12](../plans/12-platform-mcp-server.md) |
 | F-LST | Listings, browse pages, Partner sites at paths, Trip plan | Partial (landing page, stay listings, WhatsApp/call enquiry) | `TC-LST-02/04/13-16` | [plans/03](../plans/03-marketplace-front.md), [plans/11](../plans/11-onboard-partners-2-and-3.md) |
 | F-USE | Usage metering and dashboards | Planned | – | [plans/03](../plans/03-marketplace-front.md) |
 | F-FEAT | Featured slots | Planned | – | [plans/03](../plans/03-marketplace-front.md) |

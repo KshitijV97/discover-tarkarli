@@ -68,3 +68,6 @@ Prices, tax and the deposit are admin-only. Day-to-day work (arrivals, payments 
 ## Not built yet
 - Photo upload (today: paste https links). Needs a `FileStore` interface and storage credentials; planned with partner onboarding (P8).
 - Editing WhatsApp/SMS provider template mappings (set by SQL; see [notifications.md](notifications.md)).
+
+## Partners (admin only)
+`/admin/partners` lists every Partner with its state and a switch: **Hide from the site** (`suspended`) or **List on the site** (`active`). Hiding removes the Partner from the landing page, its stay page and, for Golden Tide, its own page; nothing is deleted and existing bookings stay valid. Each change is logged in the audit log. The same switch from a terminal: `npm run partner:status -- list | on <slug> | off <slug>`, or `update partners set status = 'suspended' where slug = '...'` (no audit row). See ADR 023.

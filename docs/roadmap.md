@@ -34,7 +34,7 @@ The product becomes **discovertarkarli.com**, a destination marketplace for the 
 The marketplace work is now planned slice by slice in [plans/](plans/README.md): 01 tenancy core → 02 consoles and roles → 03 marketplace front → 04 languages, brand and guides → 05 partner PWA offline → 06 partner money. Owner-only steps are in [plans/00](plans/00-owner-actions.md). These replace P4, P5, P8 and P11 below for the marketplace. P2's remaining items, P3 and P9 still apply.
 
 ## 🏖 Partners #2 and #3 (2026-11-30)
-Dada Vengurlekar's Beach House and Hotel Vedansh are listed on the new landing page through a lightweight `partners`/`listings` layer (ADR 022, [plans/11](plans/11-onboard-partners-2-and-3.md)). Next: their photos and details from the owners, then plan 01 tenancy, then the listing editor.
+Dada Vengurlekar's Beach House and Hotel Vedansh are listed on the new landing page through a lightweight `partners`/`listings` layer (ADR 022, [plans/11](plans/11-onboard-partners-2-and-3.md)). Owner switch built: hide or list a Partner from `/admin/partners`, `npm run partner:status` or SQL (ADR 023). A Platform MCP server for the Owner and Partner admins is a future PRD ([plans/12](plans/12-platform-mcp-server.md)). Next: their photos and details from the owners, then plan 01 tenancy, then the listing editor.
 
 ## 🗺 Phased plan (decided 2026-11-05)
 

@@ -10,6 +10,7 @@
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
+    "partner:status": "node scripts/partner-status.mjs",
     "test": "vitest run",
     "test:smoke": "vitest run -t \"\\[smoke\\]\"",
     "test:sanity": "vitest run -t \"\\[(smoke|sanity)\\]\"",

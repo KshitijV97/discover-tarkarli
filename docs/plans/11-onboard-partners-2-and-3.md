@@ -39,6 +39,9 @@ Migration `0007_partners_listings.sql` (tables plus the three Partners and listi
 | TC-LST-15 | Unknown rooms, AC or price show honest labels | unit | S |
 | TC-LST-16 | A stay page resolves by Partner slug | int | S |
 
+### S1b · Owner on/off switch: `done` (this PR)
+`/admin/partners` page, `npm run partner:status`, and a `partner-listing` skill. Hiding a Partner removes it from the landing page, its stay page and Golden Tide's own page. See ADR 023. Cases: TC-PAR-01 to 03.
+
 ### S2 · Real details and photos: `blocked: owner` 
 - Dada: photos of the house and rooms, room names, starting rate, meals offered, check-in times, amenities.
 - Vedansh: everything (room count, AC, rate, photos, hours). Until then its page says details are coming.
