@@ -1,6 +1,6 @@
 # 13 · WhatsApp and call tap tracking, shown to Partner admins
 
-> **Status: Draft (future PRD).** Depends on: nothing for S1 and S2 (listings already carry `partner_id`); S3 needs plan 02 (Partner console and roles). Feature id: **F-ENQ**. Extends plan 03 S4 and S5 (the `enquiry_click` meter and Usage dashboards). Glossary: Enquiry, Usage, Listing, Partner manager.
+> **Status: In progress (S1 built; S2 onward is Draft).** Depends on: nothing for S1 and S2 (listings already carry `partner_id`); S3 needs plan 02 (Partner console and roles). Feature id: **F-ENQ**. Extends plan 03 S4 and S5 (the `enquiry_click` meter and Usage dashboards). Glossary: Enquiry, Usage, Listing, Partner manager.
 
 ## Problem
 Today the WhatsApp and Call buttons on a listing are plain `wa.me` and `tel:` links. A visitor can tap them and we never know. Partners such as Dada Vengurlekar's Beach House and Hotel Vedansh get their business from these taps, and a Partner admin should see "what did discovertarkarli.com send me this month?". The Platform also needs the numbers to prove its value and, later, to charge (ADR 018).
@@ -44,7 +44,7 @@ A tap on WhatsApp is **intent**, not a message sent. WhatsApp tells us nothing a
 ## Slices
 | Slice | What | Depends |
 |---|---|---|
-| S1 | Migration for `usage_events`; `/go/wa/<slug>` and `/go/call/<slug>` routes; stay cards and pages use them; dedupe and bot rules | none (listings exist) |
+| S1 | Migration for `usage_events`; `/go/wa/<slug>` and `/go/call/<slug>` routes; stay cards and pages use them; dedupe and bot rules | none (listings exist). **Status: in review.** The call route exists and is tested, but the Call buttons stay direct `tel:` links until TC-ENQ-10 passes on real phones (open question 2); WhatsApp buttons are tracked. Rate limit is per server instance (best effort). Raw-event retention comes with S2 |
 | S2 | `listing_view` events, `usage_daily` roll-up in the daily cron | S1 |
 | S3 | Partner console "Your activity" page | S2, plan 02 |
 | S4 | Owner view across Partners, CSV export | S2, plan 02 |

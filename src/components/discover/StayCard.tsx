@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { img } from "@/lib/images";
+import { trackedLink } from "@/lib/enquiry";
 import { acLabel, enquiryText, listingPath, priceFromLabel, roomsLabel, telLink, whatsappLink, type Listing } from "@/lib/listings";
 
 /** Photo of the stay, or a warm placeholder when the Partner has no photos yet. */
@@ -19,7 +20,9 @@ export function StayImage({ listing, w = 900, className = "" }: { listing: Listi
 
 export function StayCard({ listing }: { listing: Listing }) {
   const facts = [roomsLabel(listing.roomCount), acLabel(listing.ac)].filter(Boolean) as string[];
-  const wa = whatsappLink(listing.phoneWhatsapp, enquiryText(listing.title));
+  // Only offer WhatsApp when a number exists; the tap goes through our tracked link (plan 13).
+  const hasWa = whatsappLink(listing.phoneWhatsapp, enquiryText(listing.title)) !== null;
+  const wa = hasWa ? trackedLink("whatsapp", listing.partnerSlug, "card") : null;
   const tel = telLink(listing.phoneCall);
   const btn = "inline-flex min-h-11 flex-1 items-center justify-center rounded-pill px-4 text-sm font-semibold transition";
   return (
@@ -41,7 +44,7 @@ export function StayCard({ listing }: { listing: Listing }) {
           {listing.bookPath ? (
             <Link href={listing.bookPath} className={`${btn} bg-accent text-accent-foreground hover:bg-accent/90`}>Book online</Link>
           ) : wa ? (
-            <a href={wa} className={`${btn} bg-accent text-accent-foreground hover:bg-accent/90`}>WhatsApp</a>
+            <a href={wa} rel="nofollow" className={`${btn} bg-accent text-accent-foreground hover:bg-accent/90`}>WhatsApp</a>
           ) : null}
           {tel && !listing.bookPath && <a href={tel} className={`${btn} border border-border hover:bg-surface-muted`}>Call</a>}
           <Link href={listingPath(listing)} className={`${btn} border border-border hover:bg-surface-muted`}>Details</Link>

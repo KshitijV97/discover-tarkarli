@@ -5,6 +5,7 @@ All JSON. Errors: `{ error: string, code?: string, details?: string[] }` with st
 ## Public (guest)
 | Method | Path | Body / query | Response |
 |---|---|---|---|
+| GET | `/go/wa/:partnerSlug`, `/go/call/:partnerSlug` | `?src=card\|detail` | 302 to the listing's `wa.me` or `tel:` link after counting the tap (never blocks); 404 if the listing is not public. Destination comes from the listing only. Disallowed in `robots.txt` |
 | GET | `/api/availability` | `?checkIn=YYYY-MM-DD&checkOut=YYYY-MM-DD` | `{ availableRoomIds: string[] }` |
 | GET | `/api/availability/calendar` | `?from&to` (≤ 120 nights) | `{ total, free: { [date]: number } }` |
 | POST | `/api/bookings` | `{ checkIn, checkOut, rooms: [{roomId, guests}], meals: [{date, mealType, quantity}], guest: {name, phone, email} }` | 201 `{ reference, paymentRequired, manageUrl }` |
