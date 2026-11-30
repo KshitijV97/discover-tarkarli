@@ -1,0 +1,76 @@
+import Link from "next/link";
+import { Aurora } from "@/components/fx/Aurora";
+import { Reveal, RevealGroup, RevealItem } from "@/components/fx/Reveal";
+import { ShimmerButton } from "@/components/fx/ShimmerButton";
+import { SectionHeading } from "@/components/home/sections";
+import type { Listing } from "@/lib/listings";
+import { StayCard } from "./StayCard";
+
+export function DiscoverHero() {
+  return (
+    <section className="relative isolate overflow-hidden bg-ink pb-20 pt-32 text-ink-foreground md:pb-28 md:pt-40">
+      <Aurora />
+      <div className="container-page relative">
+        <p className="mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-gold">Tarkarli · Malvan coast</p>
+        <h1 className="max-w-3xl text-balance text-[2.6rem] font-semibold leading-[1.05] sm:text-6xl md:text-7xl">Stay, eat and explore on the Konkan coast</h1>
+        <p className="mt-5 max-w-xl text-base text-ink-foreground/80 md:text-lg">
+          Homestays and hotels run by local families, and a Konkan kitchen by the sea. Talk to your host directly.
+        </p>
+        <div className="mt-8 flex flex-wrap gap-3">
+          <ShimmerButton href="/#stays">See places to stay</ShimmerButton>
+          <Link href="/food" className="inline-flex min-h-12 items-center rounded-pill border border-white/30 px-6 font-semibold transition hover:bg-white/10">Local food</Link>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function StaysSection({ stays }: { stays: Listing[] }) {
+  return (
+    <section id="stays" className="container-page scroll-mt-20 py-20 md:py-28">
+      <SectionHeading eyebrow="Stays" title="Pick the kind of stay you want" body="From a rustic family beach house to an air-conditioned beachfront retreat. Each one is run by its own host, who you book with directly." />
+      <RevealGroup className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {stays.map((s) => (
+          <RevealItem key={s.id}><StayCard listing={s} /></RevealItem>
+        ))}
+      </RevealGroup>
+    </section>
+  );
+}
+
+export function FoodTeaser() {
+  return (
+    <section className="container-page pb-20 md:pb-28">
+      <Reveal>
+        <div className="rounded-card border border-border bg-surface-muted p-8 md:p-12">
+          <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-accent">Food</p>
+          <h2 className="max-w-2xl text-balance text-3xl font-semibold md:text-4xl">Malvani food, cooked to order</h2>
+          <p className="mt-4 max-w-2xl text-muted">Fresh fish, modak, ghavne, shirwale and solkadhi. Read what to order and how to plan meals around your stay.</p>
+          <Link href="/food" className="mt-6 inline-flex min-h-11 items-center rounded-pill bg-primary px-6 font-semibold text-primary-foreground transition hover:bg-primary/90">Explore local food</Link>
+        </div>
+      </Reveal>
+    </section>
+  );
+}
+
+const WHY = [
+  { title: "Local hosts", body: "Every stay is run by the family or team who live here, not by an agency." },
+  { title: "Book direct", body: "Rooms, rates and payment are arranged with the host, not through an agency." },
+  { title: "Ask first", body: "Not sure which place fits? Message any host on WhatsApp before you decide." },
+];
+
+export function WhyDirect() {
+  return (
+    <section id="why" className="container-page scroll-mt-20 pb-20 md:pb-28">
+      <SectionHeading eyebrow="Why Discover Tarkarli" title="Small places, real people" />
+      <RevealGroup className="grid gap-6 md:grid-cols-3">
+        {WHY.map((w) => (
+          <RevealItem key={w.title} className="border-l-2 border-gold pl-4">
+            <h3 className="text-lg font-semibold">{w.title}</h3>
+            <p className="mt-1 text-sm text-muted">{w.body}</p>
+          </RevealItem>
+        ))}
+      </RevealGroup>
+    </section>
+  );
+}

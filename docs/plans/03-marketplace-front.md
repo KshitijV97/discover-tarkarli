@@ -53,6 +53,9 @@ Cross-Partner checkout, online ordering for Food and Shop, Experience slot booki
 - **Verified** is a boolean plus a note on `partners`, set in the Platform console.
 - **i18n-ready now:** all new UI strings go through a `t()` helper with English messages, so plan 04 only adds translations.
 
+## Built early: lightweight first slice (2026-11-30, ADR 022, plan 11)
+A cut of S1 and S2 shipped ahead of plan 01: `partners` and `listings` tables, the three stays seeded by migration (Golden Tide Retreat, Dada Vengurlekar's Beach House, Hotel Vedansh), a landing page listing published stays, and `/stays/<slug>` pages with WhatsApp and call buttons. Golden Tide's own page moved to `/stays/golden-tide-retreat`. Still to do from S1: `listing_items`, the console editor, `hours`, and the isolation-suite coverage (TC-LST-01, TC-LST-03). Enquiry clicks are direct `wa.me` links until S4's redirect route and Usage meters.
+
 ## Slices
 
 ### S1 · Listing model and editor — `todo`
