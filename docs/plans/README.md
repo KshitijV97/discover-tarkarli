@@ -18,6 +18,16 @@ Each plan is a **PRD plus vertical slices**. A slice is one unit of work that an
 | 09 | [Partner site builder (low-code customization)](09-partner-site-builder.md) | Draft | 01, 02, 07, 08 (S5) |
 | 10 | [Price visibility controls (Partner-editable display options)](10-price-visibility-controls.md) | Draft | S1-S2 none; S3 needs 02 |
 | 11 | [Onboard Partners #2 and #3 (Dada Vengurlekar's Beach House, Hotel Vedansh)](11-onboard-partners-2-and-3.md) | In progress (S1 built) | S1 none; S3+ need 01, 02, 03 |
+| 12 | [Platform MCP server (owner and Partner admins connect their AI assistant)](12-platform-mcp-server.md) | Draft (future PRD) | 01, 02, 03 S1 |
+| 13 | [WhatsApp and call tap tracking, shown to Partner admins](13-enquiry-tracking.md) | Draft (future PRD) | S1-S2 none; S3-S4 need 02 |
+| 14 | [Flow documentation: sequence diagrams for every persona](14-flow-diagrams.md) | Draft (future PRD) | none |
+
+## Picking this up next time (owner routine)
+The whole backlog is on GitHub issues. Start at **[#47 START HERE](https://github.com/KshitijV97/discover-tarkarli/issues/47)**: it has the map, the suggested order and links to every issue.
+
+- **Labels:** `plan` (one epic per plan, with a slice checklist), `owner-decision` (open questions with defaults), `owner-action` (things only you can do), `blocked`, and `p1-next` / `p2-soon` / `p3-later`.
+- **Routine:** (1) answer the owner-decision issues ("defaults ok" is a valid answer) and do the `p1-next` owner actions; (2) pick one `p1-next` plan whose blockers are closed; (3) tell Claude Code *"Implement the next `todo` slice of docs/plans/NN-….md, following docs/plans/README.md. Part of #<epic>."*; (4) review and merge the PR; Claude ticks the epic's checkbox and updates the plan and docs; (5) repeat, or stop. New ideas become new `plan` issues.
+- **Keeping issues and plans in step:** the plan file is the source of truth for scope and slice status; the issue is the to-do view. Ask Claude *"Update the issues to match the plans"* after a session.
 
 ## Plan status
 

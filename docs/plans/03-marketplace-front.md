@@ -93,7 +93,7 @@ A cut of S1 and S2 shipped ahead of plan 01: `partners` and `listings` tables, t
 | TC-TEN-05 | An unknown host shows a neutral "site not found" page | int | N |
 | TC-LST-09 | The Partner site shows the Partner as seller on every page and on the confirmation | manual | N |
 
-### S4 · Click-to-chat and Usage metering — `todo` (depends S2)
+### S4 · Click-to-chat and Usage metering (detailed in [plan 13](13-enquiry-tracking.md)) — `todo` (depends S2)
 - **Changes:** Add the redirect route, `usage_events` (append-only, with a dedupe key), meters written from listing views, enquiry clicks, booking creation and notification sends.
 
 | TC | Case | Level | Suite |

@@ -252,6 +252,14 @@ Run after every deploy. Cases are marked **S** below; this is the checklist:
 | TC-LST-16 | `/stays/<slug>` resolves by Partner slug and unknown slugs return 404 | S |
 | TC-LST-17 | At 375 px the landing page shows three stay cards with 44 px buttons and no horizontal scroll (manual) | N |
 
+### Partner on/off (F-PLIST)
+| ID | Case | Suite |
+|---|---|---|
+| TC-PAR-01 | Hiding a Partner removes it from the landing page and its stay page; listing it again restores it (integration test) | S |
+| TC-PAR-02 | A change writes one audit row; repeating it changes nothing (integration test) | S |
+| TC-PAR-03 | An unknown slug is rejected and every Partner shows in the console (integration test) | S |
+| TC-PAR-04 | Signed in as admin, `/admin/partners` toggles a Partner and the public site updates; staff cannot open it (manual) | N |
+
 ## Running a session
 1. Pick the suite. Record the build (`git rev-parse --short HEAD`) and the mode (A/B/C).
 2. Work down the cases. For each, mark pass or fail and add a note on failure.
