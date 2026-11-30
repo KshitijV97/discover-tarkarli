@@ -16,6 +16,7 @@ Each plan is a **PRD plus vertical slices**. A slice is one unit of work that an
 | 07 | [Partner photo uploads from the console](07-partner-photo-uploads.md) | Draft | 02, 03 (S4) |
 | 08 | [Site performance](08-site-performance.md) | Ready | none (S8 region needs owner O-7) |
 | 09 | [Partner site builder (low-code customization)](09-partner-site-builder.md) | Draft | 01, 02, 07, 08 (S5) |
+| 10 | [Price visibility controls (Partner-editable display options)](10-price-visibility-controls.md) | Draft | S1-S2 none; S3 needs 02 |
 
 ## Plan status
 
