@@ -9,17 +9,15 @@ import { brand } from "@/content/brand";
 import { signOutAction } from "./actions";
 
 const NAV = [
-  { href: "/#rooms", label: "Rooms" },
+  { href: "/#stays", label: "Stays" },
   { href: "/#experiences", label: "Experiences" },
-  { href: "/#kitchen", label: "Kitchen" },
   { href: "/food", label: "Local food" },
-  { href: "/#pets", label: "Pet friendly" },
-  { href: "/#gallery", label: "Gallery" },
+  { href: "/#why", label: "Why direct" },
 ];
 
 export function Header({ user }: { user: SessionUser | null }) {
   const pathname = usePathname();
-  const overHero = pathname === "/";
+  const overHero = pathname === "/" || pathname === "/stays/golden-tide-retreat";
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const [menu, setMenu] = useState(false);
@@ -38,7 +36,7 @@ export function Header({ user }: { user: SessionUser | null }) {
   return (
     <header className={`fixed inset-x-0 top-0 z-40 transition-all duration-500 ${transparent ? "bg-transparent" : "glass-light shadow-card"}`}>
       <div className={`container-page flex h-16 items-center justify-between ${tone}`}>
-        <Link href="/" aria-label={`${brand.name} home: ${brand.property}, a ${brand.name} partner`} className="flex min-w-0 shrink items-center gap-2.5">
+        <Link href="/" aria-label={`${brand.name} home`} className="flex min-w-0 shrink items-center gap-2.5">
           <motion.span aria-hidden className="relative inline-block h-7 w-7 overflow-hidden rounded-pill bg-gradient-to-br from-gold via-accent to-primary"
             whileHover={{ rotate: 180 }} transition={{ type: "spring", stiffness: 120 }}>
             <span className="absolute inset-x-0 bottom-0 h-1/2 bg-white/25" />
@@ -46,7 +44,7 @@ export function Header({ user }: { user: SessionUser | null }) {
           <span className="flex min-w-0 flex-col leading-tight">
             <span className="truncate font-heading text-lg font-semibold">{brand.name}</span>
             <span className={`truncate text-[11px] font-medium tracking-wide ${transparent ? "text-white/80" : "text-muted"}`}>
-              Partner · <span className="font-semibold">{brand.property}</span>
+              {brand.region}
             </span>
           </span>
         </Link>
@@ -80,8 +78,8 @@ export function Header({ user }: { user: SessionUser | null }) {
             <Link href={`/signin?callbackUrl=${encodeURIComponent(pathname || "/")}`}
               className={`hidden rounded-pill px-3 py-2 text-sm font-medium transition md:inline-flex ${transparent ? "hover:bg-white/10" : "hover:bg-surface-muted"}`}>Sign in</Link>
           )}
-          <Link href="/book" className="whitespace-nowrap rounded-pill bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground shadow-card transition hover:bg-accent/90">
-            <span className="sm:hidden">Book</span><span className="hidden sm:inline">Book a stay</span>
+          <Link href="/#stays" className="whitespace-nowrap rounded-pill bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground shadow-card transition hover:bg-accent/90">
+            <span className="sm:hidden">Stays</span><span className="hidden sm:inline">Find a stay</span>
           </Link>
           <button type="button" className="grid h-10 w-10 place-items-center rounded-pill md:hidden" aria-label="Menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
             <span className="relative block h-3 w-5">

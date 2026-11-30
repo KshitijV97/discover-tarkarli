@@ -241,6 +241,17 @@ Run after every deploy. Cases are marked **S** below; this is the checklist:
 | TC-A11Y-02 | Labels and contrast | Run axe (browser extension) on `/`, `/book`, `/food` | No serious or critical issues | R | e2e |
 | TC-PERF-01 | Mobile speed | Lighthouse mobile on `/` | Performance ≥ 80; no layout shift on carousels | R | manual |
 
+### Listings (F-LST, lightweight slice)
+| ID | Case | Suite |
+|---|---|---|
+| TC-LST-02 | Draft listings and suspended Partners never appear publicly (integration test) | S |
+| TC-LST-04 | The landing page lists Golden Tide, Dada Vengurlekar's Beach House and Hotel Vedansh in that order (integration test) | S |
+| TC-LST-13 | WhatsApp links carry digits only and the pre-filled text (unit) | S |
+| TC-LST-14 | A Partner with no number gets no WhatsApp or call link (unit) | S |
+| TC-LST-15 | Unknown rooms, AC or price show honest labels (unit) | S |
+| TC-LST-16 | `/stays/<slug>` resolves by Partner slug and unknown slugs return 404 | S |
+| TC-LST-17 | At 375 px the landing page shows three stay cards with 44 px buttons and no horizontal scroll (manual) | N |
+
 ## Running a session
 1. Pick the suite. Record the build (`git rev-parse --short HEAD`) and the mode (A/B/C).
 2. Work down the cases. For each, mark pass or fail and add a note on failure.

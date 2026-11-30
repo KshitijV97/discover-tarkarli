@@ -11,6 +11,9 @@ export const brand = {
   property: "Golden Tide Retreat",
   /** One-line summary for search results and link previews. */
   description:
+    "Stays, food and experiences on the Tarkarli and Malvan coast, from homestays and hotels run by local families. Talk to your host directly.",
+  /** Summary of Partner #1 alone, for its own page. */
+  propertyDescription:
     "A six-room, pet-friendly beachfront homestay on the Tarkarli coast, with a Konkan kitchen and breakfast included every morning.",
   /** Small eyebrow above the name on the share image. */
   region: "Tarkarli · Malvan",
