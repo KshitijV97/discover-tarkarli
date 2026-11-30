@@ -19,6 +19,7 @@ Each plan is a **PRD plus vertical slices**. A slice is one unit of work that an
 | 10 | [Price visibility controls (Partner-editable display options)](10-price-visibility-controls.md) | Draft | S1-S2 none; S3 needs 02 |
 | 11 | [Onboard Partners #2 and #3 (Dada Vengurlekar's Beach House, Hotel Vedansh)](11-onboard-partners-2-and-3.md) | In progress (S1 built) | S1 none; S3+ need 01, 02, 03 |
 | 12 | [Platform MCP server (owner and Partner admins connect their AI assistant)](12-platform-mcp-server.md) | Draft (future PRD) | 01, 02, 03 S1 |
+| 13 | [WhatsApp and call tap tracking, shown to Partner admins](13-enquiry-tracking.md) | Draft (future PRD) | S1-S2 none; S3-S4 need 02 |
 
 ## Plan status
 

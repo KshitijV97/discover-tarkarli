@@ -51,7 +51,7 @@ Migration `0007_partners_listings.sql` (tables plus the three Partners and listi
 Plan 01 adds `partner_id`, RLS and request-scoped context. This slice points `listings` at it (they already have `partner_id`), adds `listings` to the isolation suite (plan 03 S1's TC-LST-03), and drops the seed rows from the migration in favour of the console.
 
 ### S4 · Listing editor and Usage: `todo` (depends on plans 02 and 03 S1, S4)
-Dada's family and Vedansh's team edit their own listing from a phone. Enquiry clicks go through the redirect route and record `enquiry_click` Usage (plan 03 S4), replacing the direct `wa.me` links.
+Dada's family and Vedansh's team edit their own listing from a phone. Enquiry clicks go through the redirect route and record `enquiry_click` Usage, replacing the direct `wa.me` links; designed in [plan 13](13-enquiry-tracking.md).
 
 ### S5 · Online booking for Dada's house: `todo` (depends on plan 03 S3)
 If the family wants it. Needs rooms, rates and a payment account for them, and a CA answer on tax (ADR 019).
