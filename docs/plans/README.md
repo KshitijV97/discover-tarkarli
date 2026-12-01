@@ -21,6 +21,7 @@ Each plan is a **PRD plus vertical slices**. A slice is one unit of work that an
 | 12 | [Platform MCP server (owner and Partner admins connect their AI assistant)](12-platform-mcp-server.md) | Draft (future PRD) | 01, 02, 03 S1 |
 | 13 | [WhatsApp and call tap tracking, shown to Partner admins](13-enquiry-tracking.md) | Draft (future PRD) | S1-S2 none; S3-S4 need 02 |
 | 14 | [Flow documentation: sequence diagrams for every persona](14-flow-diagrams.md) | Draft (future PRD) | none |
+| 15 | [Journey analytics: where visitors drop off](15-journey-analytics.md) | Draft (future PRD) | S1-S4 none; S5 needs 02 |
 
 ## Picking this up next time (owner routine)
 The whole backlog is on GitHub issues. Start at **[#47 START HERE](https://github.com/KshitijV97/discover-tarkarli/issues/47)**: it has the map, the suggested order and links to every issue.
