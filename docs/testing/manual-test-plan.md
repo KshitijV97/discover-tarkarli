@@ -250,6 +250,18 @@ Run after every deploy. Cases are marked **S** below; this is the checklist:
 | TC-LST-14 | A Partner with no number gets no WhatsApp or call link (unit) | S |
 | TC-LST-15 | Unknown rooms, AC or price show honest labels (unit) | S |
 | TC-LST-16 | `/stays/<slug>` resolves by Partner slug and unknown slugs return 404 | S |
+
+### Tap tracking (F-ENQ, plan 13 S1)
+| ID | Case | Suite |
+|---|---|---|
+| TC-ENQ-01 | A WhatsApp tap records one `enquiry_click` and 302s to `wa.me` with the listing's number and text; the call link goes to `tel:` (integration) | S |
+| TC-ENQ-02 | Query parameters cannot change the destination; unknown `src` is stored as `other` (unit + integration) | S |
+| TC-ENQ-03 | Same visitor, listing and channel within 10 minutes counts once; after 10 minutes twice; the key changes daily (unit + integration) | S |
+| TC-ENQ-04 | A failing event write never blocks the redirect (integration) | S |
+| TC-ENQ-05 | HEAD requests, crawlers and link-preview fetchers redirect but are not counted (unit + integration) | S |
+| TC-ENQ-06 | `usage_events` has no column for an IP, user agent or visitor id, and a stored row contains neither (integration) | S |
+| TC-ENQ-07 | Suspended Partners, draft listings, unknown slugs and unknown channels return 404 and record nothing (integration) | S |
+| TC-ENQ-10 | On iOS Safari and Android Chrome the WhatsApp button opens the app as fast as a direct link; also try the call link before wiring it into the Call buttons (manual) | R |
 | TC-LST-17 | At 375 px the landing page shows three stay cards with 44 px buttons and no horizontal scroll (manual) | N |
 
 ### Partner on/off (F-PLIST)
