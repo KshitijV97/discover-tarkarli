@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { pageMetadata } from "@/lib/seo";
 import { getPublishedStayBySlug } from "@/lib/server/listings-repo";
+import { trackedLink } from "@/lib/enquiry";
 import { acLabel, enquiryText, listingPath, priceFromLabel, roomsLabel, telLink, whatsappLink } from "@/lib/listings";
 import { StayImage } from "@/components/discover/StayCard";
 
@@ -19,7 +20,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function StayPage({ params }: Props) {
   const l = await getPublishedStayBySlug(params.slug);
   if (!l) notFound();
-  const wa = whatsappLink(l.phoneWhatsapp, enquiryText(l.title));
+  const wa = whatsappLink(l.phoneWhatsapp, enquiryText(l.title)) ? trackedLink("whatsapp", l.partnerSlug, "detail") : null;
   const tel = telLink(l.phoneCall);
   const facts = [roomsLabel(l.roomCount), acLabel(l.ac), l.area].filter(Boolean) as string[];
   const btn = "inline-flex min-h-12 items-center justify-center rounded-pill px-6 font-semibold transition";
@@ -43,7 +44,7 @@ export default async function StayPage({ params }: Props) {
         <p className="mt-8 font-semibold">{priceFromLabel(l.priceFrom)}</p>
         <div className="mt-4 flex flex-wrap gap-3">
           {l.bookPath && <Link href={l.bookPath} className={`${btn} bg-accent text-accent-foreground hover:bg-accent/90`}>Book online</Link>}
-          {wa && <a href={wa} className={`${btn} ${l.bookPath ? "border border-border hover:bg-surface-muted" : "bg-accent text-accent-foreground hover:bg-accent/90"}`}>WhatsApp {l.partnerName.split(" ")[0]}</a>}
+          {wa && <a href={wa} rel="nofollow" className={`${btn} ${l.bookPath ? "border border-border hover:bg-surface-muted" : "bg-accent text-accent-foreground hover:bg-accent/90"}`}>WhatsApp {l.partnerName.split(" ")[0]}</a>}
           {tel && <a href={tel} className={`${btn} border border-border hover:bg-surface-muted`}>Call</a>}
           {l.mapsUrl && <a href={l.mapsUrl} target="_blank" rel="noopener noreferrer" className={`${btn} border border-border hover:bg-surface-muted`}>Open in Maps</a>}
         </div>
