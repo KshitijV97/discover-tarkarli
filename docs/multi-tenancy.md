@@ -2,7 +2,9 @@
 
 > **Update 2026-11-24:** the core is now planned in [plans/01-tenancy-core.md](plans/01-tenancy-core.md), and roles in [plans/02](plans/02-consoles-and-roles.md). The column is named **`partner_id`** (the glossary term), where this doc says `tenant_id`. Partner sites resolve by **path** first, not host. Where this doc and the plans disagree, the plans win.
 
-> **Status: planned, not started (0% built).** This is the largest structural change on the roadmap. It changes the data model, so it must be planned before more tables are added. Every new feature should be written as if a second property will use it.
+> **Update 2026-12-02 (plan 01 core built):** `partner_id` is on every Partner-owned table, `withPartner` runs each request as the `app_partner` role under Postgres row-level security, and the isolation suite (`src/test/integration/isolation.int.test.ts`) is a standing regression group. Still planned: Partner resolution from the path or host (plan 03), roles per Partner (plan 02), feature flags, per-Partner credentials, cells. See [architecture.md](architecture.md#partner-context-and-row-level-security-plan-01-s2-s3).
+
+> **Status (before that update): planned, not started (0% built).** This is the largest structural change on the roadmap. It changes the data model, so it must be planned before more tables are added. Every new feature should be written as if a second property will use it.
 
 ## Current status (audit)
 
@@ -10,14 +12,14 @@ Nothing in `src/`, `db/` or `scripts/` mentions a tenant. The app is a single-pr
 
 | Area | Today | Gap for selling to other buyers |
 |---|---|---|
-| Data | No `tenant_id` anywhere. `settings` is keyed by `key` only. | Add `tenants`, `tenant_id` on every owned table, per-tenant settings. |
+| Data | **Done (plan 01):** `partner_id` everywhere, `settings` keyed by `(partner_id, key)`. Originally: no `tenant_id` anywhere. | Add `tenants`, `tenant_id` on every owned table, per-tenant settings. |
 | Tenant resolution | None. One site, one `NEXT_PUBLIC_SITE_URL`. | Resolve tenant from the `Host` header. |
 | Roles | `ADMIN_EMAILS` / `STAFF_EMAILS` env vars, global. | Roles in a table, scoped per tenant, plus a platform-admin role for you. |
 | Secrets | Razorpay, WhatsApp, SMS keys in env, global. | Per-tenant encrypted credentials (or per-deployment env in the silo model). |
 | Branding and copy | `src/content/site.ts` and `src/theme/theme.config.ts` are **code**. Theme override exists in `settings` but has no editor. | Move content, photos and theme to tenant config editable from admin. |
 | Feature flags | None. Every feature is always on. `booking.paymentsEnabled` is the only switch. | Module registry with entitlements (you set) and preferences (tenant admin sets). |
 | Domains | One. | Domain table, DNS and TLS onboarding. |
-| Isolation tests | None. | A suite that proves tenant A cannot read tenant B. |
+| Isolation tests | **Done (plan 01 S4):** standing suite plus a meta-test that fails when a Partner-owned table lacks a policy. Originally: none. | A suite that proves tenant A cannot read tenant B. |
 | Good news | Pure domain core, provider interfaces (`PaymentProvider`, `NotificationChannel`), no Vercel-only APIs, no supabase-js. | Most of the code does not change. |
 
 **You can sell today, with a caveat.** The repo can be deployed once per buyer (new Vercel project, new Postgres, own env vars) with **no code change**. That is the "silo" tier below. The caveat: each buyer's look, copy and photos are code, so every buyer would need their own branch. Stage M0 in the roadmap removes that caveat by moving branding and copy into tenant config, which makes the silo tier sellable from one codebase.

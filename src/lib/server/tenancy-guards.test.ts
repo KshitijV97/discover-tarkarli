@@ -24,13 +24,13 @@ describe("Partner scoping guards (plan 01 S2)", () => {
     expect(offenders).toEqual([]);
   });
 
-  it("[sanity] TC-TEN-17 nothing outside src/lib/server imports db.ts, so app code cannot bypass the repos", () => {
+  it("[sanity] TC-TEN-17 no app code outside src/lib/server imports db.ts, so it cannot bypass the repos (tests may)", () => {
     const hits: string[] = [];
     const walk = (dir: string) => {
       for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
         const p = path.join(dir, e.name);
         if (e.isDirectory()) { if (p !== DIR) walk(p); }
-        else if (/\.(ts|tsx)$/.test(e.name) && /from ["']@\/lib\/server\/db["']/.test(fs.readFileSync(p, "utf8"))) hits.push(p);
+        else if (/\.(ts|tsx)$/.test(e.name) && !/\.test\.tsx?$/.test(e.name) && /from ["']@\/lib\/server\/db["']/.test(fs.readFileSync(p, "utf8"))) hits.push(p);
       }
     };
     walk(path.resolve("src"));
