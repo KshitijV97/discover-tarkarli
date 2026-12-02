@@ -1,6 +1,6 @@
 import NextAuth, { type NextAuthConfig } from "next-auth";
 import Google from "next-auth/providers/google";
-import { upsertIdentityUser, type UserRole } from "@/lib/server/users-repo";
+import { upsertIdentityUser, type UserRole } from "@/lib/server/platform-users-repo";
 
 /**
  * Auth.js (NextAuth v5) — portable, users stored in our own Postgres.

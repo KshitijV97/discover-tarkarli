@@ -25,8 +25,8 @@ try {
       if (!p) throw new Error(`No partner with slug "${slug}"`);
       if (p.status === status) return false;
       await tx`update partners set status = ${status} where id = ${p.id}`;
-      await tx`insert into admin_audit_log (actor_email, action, entity, entity_id, detail)
-               values ('cli', 'partner.status', 'partner', ${slug}, ${tx.json({ from: p.status, to: status })})`;
+      await tx`insert into admin_audit_log (partner_id, actor_email, action, entity, entity_id, detail)
+               values (${p.id}, 'cli', 'partner.status', 'partner', ${slug}, ${tx.json({ from: p.status, to: status })})`;
       return true;
     });
     console.log(changed ? `${slug} is now ${status}` : `${slug} was already ${status}`);

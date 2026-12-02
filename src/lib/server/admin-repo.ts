@@ -1,5 +1,5 @@
 import "server-only";
-import { db } from "./db";
+import { currentPartnerId, partnerSql } from "./db";
 import type { ISODate } from "@/lib/dates";
 import { rupeesToPaise } from "@/lib/money";
 import type { AppSettings, SettingsKey } from "@/lib/settings";
@@ -24,7 +24,7 @@ export interface AdminBookingRow {
 
 /** Bookings whose stay overlaps [from, to), newest arrivals first. */
 export async function listBookingsInRange(from: ISODate, to: ISODate, limit = 200): Promise<AdminBookingRow[]> {
-  const rows = await db()<{
+  const rows = await partnerSql()<{
     id: string; reference: string; guest_name: string; guest_phone: string; num_guests: number;
     check_in: ISODate; check_out: ISODate; status: string; total_amount: string; deposit_amount: string;
     deposit_paid: boolean; balance_paid: boolean; rooms: string | null;
@@ -52,7 +52,7 @@ export interface DashboardCounts {
 
 /** Headline numbers for the admin overview. `today` is the property's local date. */
 export async function getDashboardCounts(today: ISODate, weekEnd: ISODate): Promise<DashboardCounts> {
-  const [row] = await db()<{ arrivals_today: string; in_house: string; pending_holds: string; arrivals_next_7: string }[]>`
+  const [row] = await partnerSql()<{ arrivals_today: string; in_house: string; pending_holds: string; arrivals_next_7: string }[]>`
     select
       count(*) filter (where check_in = ${today} and status in ('pending', 'confirmed')) as arrivals_today,
       count(*) filter (where status = 'checked_in') as in_house,
@@ -75,22 +75,22 @@ export async function saveSettingsGroup<K extends Exclude<SettingsKey, "notifica
   key: K,
   value: AppSettings[K],
 ): Promise<void> {
-  await db()`
-    insert into settings (key, value) values (${key}, ${db().json(value as never)})
+  await partnerSql()`
+    insert into settings (partner_id, key, value) values (${currentPartnerId()}, ${key}, ${partnerSql().json(value as never)})
     on conflict (partner_id, key) do update set value = excluded.value`;
 }
 
 /** Stores the whole notifications group. Callers validate with parseNotificationsForm first. */
 export async function saveNotificationSettings(value: AppSettings["notifications"]): Promise<void> {
-  await db()`
-    insert into settings (key, value) values ('notifications', ${db().json(value as never)})
+  await partnerSql()`
+    insert into settings (partner_id, key, value) values (${currentPartnerId()}, 'notifications', ${partnerSql().json(value as never)})
     on conflict (partner_id, key) do update set value = excluded.value`;
 }
 
 /** Stores the theme override (only values that differ from the file theme). `null` resets to the file theme. */
 export async function saveThemeOverride(value: import("@/theme/theme.config").ThemeOverride | null): Promise<void> {
-  if (value === null) await db()`delete from settings where key = 'theme'`;
-  else await db()`
-    insert into settings (key, value) values ('theme', ${db().json(value as never)})
+  if (value === null) await partnerSql()`delete from settings where partner_id = ${currentPartnerId()} and key = 'theme'`;
+  else await partnerSql()`
+    insert into settings (partner_id, key, value) values (${currentPartnerId()}, 'theme', ${partnerSql().json(value as never)})
     on conflict (partner_id, key) do update set value = excluded.value`;
 }

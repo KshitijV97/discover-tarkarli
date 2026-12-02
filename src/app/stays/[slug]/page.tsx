@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { pageMetadata } from "@/lib/seo";
-import { getPublishedStayBySlug } from "@/lib/server/listings-repo";
+import { getPublishedStayBySlug } from "@/lib/server/platform-listings-repo";
 import { trackedLink } from "@/lib/enquiry";
 import { acLabel, enquiryText, listingPath, priceFromLabel, roomsLabel, telLink, whatsappLink } from "@/lib/listings";
 import { StayImage } from "@/components/discover/StayCard";

@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { CHANNEL_BY_SEGMENT, isUncountedRequest, parseSource } from "@/lib/enquiry";
 import { enquiryText, telLink, whatsappLink } from "@/lib/listings";
 import { allowTap, recordEnquiryClick } from "@/lib/server/enquiry-repo";
-import { getPublishedStayBySlug } from "@/lib/server/listings-repo";
+import { getPublishedStayBySlug } from "@/lib/server/platform-listings-repo";
 
 export const dynamic = "force-dynamic";
 

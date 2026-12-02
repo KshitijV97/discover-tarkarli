@@ -28,19 +28,18 @@ async function book(partner: string, roomId: string, ref: string, ci: string, co
 }
 
 describe("partner_id columns (plan 01 S1)", () => {
-  it("[sanity] TC-TEN-07 every partner-owned table has a non-null partner_id, defaulting to Partner #1", async () => {
+  it("[sanity] TC-TEN-07 every partner-owned table has a non-null partner_id, with no default", async () => {
     const cols = await t.sql<{ table_name: string; is_nullable: string }[]>`
       select table_name, is_nullable from information_schema.columns
        where table_schema = ${t.schema} and column_name = 'partner_id'`;
     const byTable = new Map(cols.map((c) => [c.table_name, c.is_nullable]));
     for (const table of OWNED) expect(byTable.get(table), table).toBe("NO");
 
-    const r = await room(P1, "Default");
-    const [row] = await t.sql`select partner_id from rooms where id = ${r}`;
-    expect(row.partner_id).toBe(P1);
-    await t.sql`insert into settings (key, value) values ('deposit', '{}')`;
-    const [s] = await t.sql`select partner_id from settings where key = 'deposit'`;
-    expect(s.partner_id).toBe(P1);
+    // S2 dropped the Partner #1 default: forgetting the Partner is an error, not a silent Partner #1 row.
+    await expect(
+      t.sql`insert into rooms (name, slug, max_occupancy, base_price) values ('No Partner', 'no-partner', 2, 5000)`,
+    ).rejects.toMatchObject({ code: "23502" });
+    await expect(t.sql`insert into settings (key, value) values ('deposit', '{}')`).rejects.toMatchObject({ code: "23502" });
   });
 
   it("[sanity] TC-TEN-03 the same room name and dates can be booked under two Partners", async () => {

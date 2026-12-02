@@ -1,6 +1,6 @@
 import "server-only";
 import crypto from "node:crypto";
-import { db } from "./db";
+import { partnerSql, withPartner } from "./db";
 import { dedupeMaterial, saltDay, type EnquiryChannel, type EnquirySource } from "@/lib/enquiry";
 
 /** Process-local fallback so a missing AUTH_SECRET never breaks tracking; it just rotates on each cold start. */
@@ -26,11 +26,11 @@ export async function recordEnquiryClick(p: {
   try {
     const at = p.at ?? new Date();
     const key = dedupeKey({ ip: p.ip, userAgent: p.userAgent, listingId: p.listingId, channel: p.channel, at });
-    const rows = await db()`
+    const rows = await withPartner(p.partnerId, async () => partnerSql()`
       insert into usage_events (partner_id, listing_id, meter, channel, src, occurred_at, dedupe_key)
       values (${p.partnerId}, ${p.listingId}, 'enquiry_click', ${p.channel}, ${p.src}, ${at}, ${key})
       on conflict (dedupe_key) do nothing
-      returning id`;
+      returning id`);
     return rows.length > 0;
   } catch (err) {
     console.error("enquiry tracking write failed", err);

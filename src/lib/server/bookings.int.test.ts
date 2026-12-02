@@ -1,6 +1,6 @@
 import { describe, expect, it, beforeEach } from "vitest";
 import { setupTestDb } from "@/test/integration/harness";
-import { makeRoom, setSetting, NOW, istTime, guest, withoutPaymentKeys } from "@/test/integration/factories";
+import { PARTNER_1, makeRoom, setSetting, NOW, istTime, guest, withoutPaymentKeys } from "@/test/integration/factories";
 import { createBooking, getBookingById, updateBookingMeals, BookingError } from "./bookings";
 import { getAvailableRoomIds } from "./rooms-repo";
 import { getSettings } from "./settings-repo";
@@ -45,8 +45,8 @@ describe("no double-booking", () => {
     const room = await makeRoom(t.sql);
     const a = await idOf((await book(room, "2027-02-01", "2027-02-03")).reference);
     const [b] = await t.sql<{ id: string }[]>`
-      insert into bookings (reference, access_token, guest_name, guest_phone, guest_email, num_guests, check_in, check_out, status)
-      values ('GT-RAW001', 'raw-token', 'Raw', '+919876543210', 'raw@example.com', 2, '2027-02-02', '2027-02-04', 'confirmed')
+      insert into bookings (partner_id, reference, access_token, guest_name, guest_phone, guest_email, num_guests, check_in, check_out, status)
+      values (${PARTNER_1}, 'GT-RAW001', 'raw-token', 'Raw', '+919876543210', 'raw@example.com', 2, '2027-02-02', '2027-02-04', 'confirmed')
       returning id`;
     await expect(
       t.sql`insert into booking_rooms (booking_id, room_id, guests, price_per_night, gst_rate, stay)

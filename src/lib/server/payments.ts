@@ -1,5 +1,5 @@
 import "server-only";
-import { db } from "./db";
+import { currentPartnerId, partnerSql } from "./db";
 import { getSettings } from "./settings-repo";
 import { BookingError, getBookingById } from "./bookings";
 import { notify } from "./notify";
@@ -24,7 +24,7 @@ export async function startDepositCheckout(token: string): Promise<DepositChecko
   const provider = getPaymentProvider();
   if (!provider) throw new BookingError("LOCKED", "Online payment isn't available right now. Our team will contact you.");
   const settings = await getSettings();
-  const sql = db();
+  const sql = partnerSql();
 
   const b = await sql.begin(async (tx) => {
     await tx`select expire_stale_bookings()`;
@@ -61,8 +61,8 @@ export async function startDepositCheckout(token: string): Promise<DepositChecko
         throw Object.assign(new BookingError("PROVIDER", "The payment service is unavailable right now. Please try again in a minute."), { cause });
       });
     orderId = order.orderId;
-    await sql`insert into payments (booking_id, kind, provider, amount, currency, status, provider_order_id)
-              values (${b.id}, 'deposit', ${provider.name}, ${b.deposit_amount}, 'INR', 'created', ${orderId})`;
+    await sql`insert into payments (partner_id, booking_id, kind, provider, amount, currency, status, provider_order_id)
+              values (${currentPartnerId()}, ${b.id}, 'deposit', ${provider.name}, ${b.deposit_amount}, 'INR', 'created', ${orderId})`;
   }
 
   return {
@@ -83,7 +83,7 @@ export type PaidOutcome = "confirmed" | "already_paid" | "conflict" | "unknown_o
 export async function recordPayment(input: {
   provider: string; orderId: string; paymentId: string; method?: string; raw?: unknown;
 }): Promise<{ outcome: PaidOutcome; bookingId?: string }> {
-  const sql = db();
+  const sql = partnerSql();
   const result = await sql.begin(async (tx) => {
     const [p] = await tx<{ id: string; booking_id: string; kind: string; status: string; amount: string }[]>`
       select id, booking_id, kind, status, amount from payments
@@ -153,7 +153,7 @@ export async function confirmCheckout(providerName: string, result: CheckoutResu
 
 export async function recordPaymentFailure(providerName: string, orderId: string, reason: string, raw?: unknown) {
   // Order stays "created" — the guest can retry on the same order.
-  await db()`update payments set failure_reason = ${reason.slice(0, 500)}, raw = ${raw ? db().json(raw as never) : null}
+  await partnerSql()`update payments set failure_reason = ${reason.slice(0, 500)}, raw = ${raw ? partnerSql().json(raw as never) : null}
              where provider = ${providerName} and provider_order_id = ${orderId} and status = 'created'`;
 }
 

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { brand } from "@/content/brand";
 import { pageMetadata } from "@/lib/seo";
-import { listPublishedListings } from "@/lib/server/listings-repo";
+import { listPublishedListings } from "@/lib/server/platform-listings-repo";
 import { Experiences } from "@/components/home/sections";
 import { DiscoverHero, FoodTeaser, StaysSection, WhyDirect } from "@/components/discover/sections";
 

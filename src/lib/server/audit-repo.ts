@@ -1,6 +1,6 @@
 import "server-only";
 import type { TransactionSql } from "postgres";
-import { db } from "./db";
+import { currentPartnerId, partnerSql } from "./db";
 
 export interface AuditEntry {
   id: string;
@@ -12,19 +12,19 @@ export interface AuditEntry {
   createdAt: Date;
 }
 
-type Runner = ReturnType<typeof db> | TransactionSql<{}>;
+type Runner = ReturnType<typeof partnerSql> | TransactionSql<{}>;
 
 /** Writes one audit row. Pass the transaction when the change itself runs in one. */
 export async function writeAudit(
-  e: { actorEmail: string; action: string; entity: string; entityId?: string | null; detail?: Record<string, unknown> },
-  sql: Runner = db(),
+  e: { partnerId?: string; actorEmail: string; action: string; entity: string; entityId?: string | null; detail?: Record<string, unknown> },
+  sql: Runner = partnerSql(),
 ): Promise<void> {
-  await sql`insert into admin_audit_log (actor_email, action, entity, entity_id, detail)
-            values (${e.actorEmail}, ${e.action}, ${e.entity}, ${e.entityId ?? null}, ${sql.json((e.detail ?? {}) as never)})`;
+  await sql`insert into admin_audit_log (partner_id, actor_email, action, entity, entity_id, detail)
+            values (${e.partnerId ?? currentPartnerId()}, ${e.actorEmail}, ${e.action}, ${e.entity}, ${e.entityId ?? null}, ${sql.json((e.detail ?? {}) as never)})`;
 }
 
 export async function listAudit(filter: { entity?: string; entityId?: string; limit?: number } = {}): Promise<AuditEntry[]> {
-  const sql = db();
+  const sql = partnerSql();
   const rows = await sql<{ id: string; actor_email: string; action: string; entity: string; entity_id: string | null; detail: Record<string, unknown>; created_at: Date }[]>`
     select id, actor_email, action, entity, entity_id, detail, created_at from admin_audit_log
     where (${filter.entity ?? null}::text is null or entity = ${filter.entity ?? null})

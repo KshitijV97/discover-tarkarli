@@ -1,5 +1,5 @@
 import "server-only";
-import { db } from "./db";
+import { begin, currentPartnerId, partnerSql } from "./db";
 import { getSettings } from "./settings-repo";
 import { BookingError, getBookingById, updateBookingMeals, type BookingDetail } from "./bookings";
 import { notify } from "./notify";
@@ -50,7 +50,7 @@ export interface AdminBooking {
 }
 
 async function loadLedger(bookingId: string): Promise<PaymentRow[]> {
-  const rows = await db()<{
+  const rows = await partnerSql()<{
     id: string; kind: string; provider: string; method: string | null; amount: string; status: LedgerEntry["status"];
     raw: { note?: string; recordedBy?: string } | null; paid_at: Date | null; created_at: Date;
   }[]>`select id, kind, provider, method, amount, status, raw, paid_at, created_at
@@ -69,8 +69,8 @@ export async function getAdminBooking(id: string): Promise<AdminBooking | null> 
   const [settings, payments, [n], notifications, audit] = await Promise.all([
     getSettings(),
     loadLedger(id),
-    db()<{ notes: string | null }[]>`select notes from bookings where id = ${id}`,
-    db()<{ id: string; event: string; audience: string; channel: string; recipient: string; status: string; attempts: number; last_error: string | null; created_at: Date }[]>`
+    partnerSql()<{ notes: string | null }[]>`select notes from bookings where id = ${id}`,
+    partnerSql()<{ id: string; event: string; audience: string; channel: string; recipient: string; status: string; attempts: number; last_error: string | null; created_at: Date }[]>`
       select id, event, audience, channel, recipient, status, attempts, last_error, created_at
       from notifications where booking_id = ${id} order by created_at desc limit 50`,
     listAudit({ entity: "booking", entityId: id, limit: 50 }),
@@ -89,7 +89,7 @@ export async function getAdminBooking(id: string): Promise<AdminBooking | null> 
 export async function applyStaffAction(id: string, action: StaffAction, actorEmail: string, now = new Date()): Promise<void> {
   const settings = await getSettings();
   const today = todayInTz(settings.property.timezone, now);
-  const result = await db().begin(async (tx) => {
+  const result = await begin(async (tx) => {
     const [b] = await tx<{ status: BookingStatus; check_in: string; check_out: string; deposit_paid: boolean }[]>`
       select status, check_in, check_out, deposit_paid from bookings where id = ${id} for update`;
     if (!b) throw new BookingError("NOT_FOUND", "Booking not found.");
@@ -119,7 +119,7 @@ export async function recordManualPayment(
   input: { amount: Paise; method: ManualMethod; note?: string },
   actorEmail: string,
 ): Promise<PaymentSummary> {
-  const outcome = await db().begin(async (tx) => {
+  const outcome = await begin(async (tx) => {
     const [b] = await tx<{ status: BookingStatus; total_amount: string; deposit_amount: string; deposit_paid: boolean }[]>`
       select status, total_amount, deposit_amount, deposit_paid from bookings where id = ${id} for update`;
     if (!b) throw new BookingError("NOT_FOUND", "Booking not found.");
@@ -129,8 +129,8 @@ export async function recordManualPayment(
     if (error) throw new BookingError("INVALID", error);
 
     const kind = b.deposit_paid ? "balance" : "deposit";
-    await tx`insert into payments (booking_id, kind, provider, method, amount, currency, status, paid_at, raw)
-             values (${id}, ${kind}, 'manual', ${input.method}, ${paiseToRupeesString(input.amount)}, 'INR', 'paid', now(),
+    await tx`insert into payments (partner_id, booking_id, kind, provider, method, amount, currency, status, paid_at, raw)
+             values (${currentPartnerId()}, ${id}, ${kind}, 'manual', ${input.method}, ${paiseToRupeesString(input.amount)}, 'INR', 'paid', now(),
                      ${tx.json({ note: input.note?.slice(0, 500) || null, recordedBy: actorEmail } as never)})`;
     const after = { ...before, paid: before.paid + input.amount, balance: before.balance - input.amount };
     const flags = paidFlags(after, rupeesToPaise(b.deposit_amount));
@@ -156,7 +156,7 @@ export async function recordManualPayment(
 }
 
 export async function saveBookingNotes(id: string, notes: string, actorEmail: string): Promise<void> {
-  await db().begin(async (tx) => {
+  await begin(async (tx) => {
     const [row] = await tx<{ id: string }[]>`update bookings set notes = ${notes.trim().slice(0, 4000) || null} where id = ${id} returning id`;
     if (!row) throw new BookingError("NOT_FOUND", "Booking not found.");
     await writeAudit({ actorEmail, action: "booking.notes", entity: "booking", entityId: id }, tx);
@@ -186,8 +186,8 @@ export async function changeBookingStay(id: string, change: StayChange, actorEma
   // Kept rooms may since have been hidden; added rooms must be bookable.
   const ids = change.rooms.map((r) => r.roomId).filter((x) => /^[0-9a-f-]{36}$/i.test(x));
   const rows = ids.length
-    ? await db()<{ id: string; name: string; max_occupancy: number; base_price: string; active: boolean }[]>`
-        select id, name, max_occupancy, base_price, active from rooms where id in ${db()(ids)}`
+    ? await partnerSql()<{ id: string; name: string; max_occupancy: number; base_price: string; active: boolean }[]>`
+        select id, name, max_occupancy, base_price, active from rooms where id in ${partnerSql()(ids)}`
     : [];
   const keptIds = new Set(current.rooms.map((r) => r.roomId));
   const usable = rows.filter((r) => r.active || keptIds.has(r.id)).map((r) => ({ id: r.id, name: r.name, maxOccupancy: r.max_occupancy }));
@@ -210,7 +210,7 @@ export async function changeBookingStay(id: string, change: StayChange, actorEma
   const quote = computeQuote({ checkIn: change.checkIn, checkOut: change.checkOut, rooms: roomInputs, meals: plan.lines, settings });
 
   try {
-    await db().begin(async (tx) => {
+    await begin(async (tx) => {
       const [b] = await tx<{ status: BookingStatus; deposit_paid: boolean; deposit_amount: string }[]>`
         select status, deposit_paid, deposit_amount from bookings where id = ${id} for update`;
       if (!b || b.status !== current.status) throw new BookingError("LOCKED", "This booking changed while you were editing. Reload and try again.");
@@ -229,7 +229,7 @@ export async function changeBookingStay(id: string, change: StayChange, actorEma
       await tx`delete from booking_meals where booking_id = ${id}`;
       if (plan.lines.length) {
         await tx`insert into booking_meals ${tx(plan.lines.map((m) => ({
-          booking_id: id, date: m.date, meal_type: m.mealType, quantity: m.quantity,
+          partner_id: currentPartnerId(), booking_id: id, date: m.date, meal_type: m.mealType, quantity: m.quantity,
           price_at_booking: paiseToRupeesString(m.unitPrice), gst_rate: m.gstRate, included_free: m.includedFree,
         })))}`;
       }

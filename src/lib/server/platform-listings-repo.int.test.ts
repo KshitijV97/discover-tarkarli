@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { setupTestDb } from "@/test/integration/harness";
-import { getPublishedStayBySlug, listPublishedListings } from "./listings-repo";
+import { getPublishedStayBySlug, listPublishedListings } from "./platform-listings-repo";
 
 const t = setupTestDb();
 

@@ -42,7 +42,7 @@ export async function setPartnerStatus(slug: string, status: "active" | "suspend
     if (!p) throw new PartnerError(`No partner with slug "${slug}"`);
     if (p.status === status) return false;
     await tx`update partners set status = ${status} where id = ${p.id}`;
-    await writeAudit({ actorEmail, action: "partner.status", entity: "partner", entityId: slug, detail: { from: p.status, to: status } }, tx);
+    await writeAudit({ partnerId: p.id, actorEmail, action: "partner.status", entity: "partner", entityId: slug, detail: { from: p.status, to: status } }, tx);
     return true;
   });
 }

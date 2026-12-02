@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/server/session";
-import { PartnerError, setPartnerStatus } from "@/lib/server/partners-repo";
+import { PartnerError, setPartnerStatus } from "@/lib/server/platform-partners-repo";
 
 /** Owner-only: list or hide a Partner on the public site. */
 export async function setPartnerStatusAction(data: FormData): Promise<void> {

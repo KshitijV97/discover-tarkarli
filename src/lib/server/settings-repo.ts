@@ -1,5 +1,5 @@
 import "server-only";
-import { db } from "./db";
+import { currentPartnerId, partnerSql } from "./db";
 import { requestCache } from "./request-cache";
 import { parseSettings, type AppSettings } from "@/lib/settings";
 import type { ThemeOverride } from "@/theme/theme.config";
@@ -7,14 +7,14 @@ import type { ThemeOverride } from "@/theme/theme.config";
 // React cache(): the layout and the page both ask for settings in one render; run the query once.
 // It only dedupes within a single request, so admin edits are never stale.
 export const getSettings = requestCache(async (): Promise<AppSettings> => {
-  const rows = await db()<{ key: string; value: unknown }[]>`select key, value from settings`;
+  const rows = await partnerSql()<{ key: string; value: unknown }[]>`select key, value from settings where partner_id = ${currentPartnerId()}`;
   return parseSettings(rows.map((r) => ({ key: r.key, value: unwrapJson(r.value) })));
 });
 
 /** Optional theme override stored in settings (key "theme"). Never throws. */
 export async function getThemeOverride(): Promise<ThemeOverride | null> {
   try {
-    const [row] = await db()<{ value: ThemeOverride }[]>`select value from settings where key = 'theme'`;
+    const [row] = await partnerSql()<{ value: ThemeOverride }[]>`select value from settings where partner_id = ${currentPartnerId()} and key = 'theme'`;
     const v = unwrapJson(row?.value);
     return v && typeof v === "object" ? (v as ThemeOverride) : null;
   } catch {
