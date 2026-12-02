@@ -291,6 +291,8 @@ F-OTP, F-REF, F-INV, F-ALC, F-ACT, F-TOUR, F-ASSIST, F-CHK, F-KYC, F-REG, F-SHOP
 | TC-TEN-01 | Tenant A's admin cannot see tenant B's bookings, by UI, API and direct URL | S |
 | TC-TEN-02 | A booking token from tenant A returns 404 on tenant B's domain | N |
 | TC-TEN-03 | Same room and dates can be booked in both tenants (no cross-tenant overlap) | N |
+| TC-TEN-07 | Every partner-owned table has a non-null `partner_id`; existing rows belong to Partner #1 | N |
+| TC-TEN-08 | Double-booking within one Partner still returns 409 (`23P01`) | S |
 | TC-TEN-04 | Disabling a feature for a tenant hides its pages, nav and API (404/403) | N |
 | TC-TEN-05 | Unknown host shows a neutral "site not found" page | N |
 | TC-TEN-06 | Settings, theme and copy changes in tenant A never appear in tenant B | R |

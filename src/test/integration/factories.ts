@@ -15,7 +15,7 @@ export async function makeRoom(sql: Sql, o: { name?: string; priceRupees?: numbe
 
 export async function setSetting(sql: Sql, key: string, value: unknown) {
   await sql`insert into settings (key, value) values (${key}, ${sql.json(value as never)})
-            on conflict (key) do update set value = excluded.value`;
+            on conflict (partner_id, key) do update set value = excluded.value`;
 }
 
 /** A fixed "now" (10 Jan 2027, 09:00 IST) so dates and cutoffs are deterministic. */

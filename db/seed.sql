@@ -40,4 +40,4 @@ insert into settings (key, value) values
   ('tax',          '{"roomRateLow":5,"roomRateHigh":18,"roomThreshold":7500,"foodRate":5,"intraState":true}'),
   ('booking',      '{"minNights":1,"maxNights":30,"maxAdvanceDays":365,"holdMinutes":15,"paymentsEnabled":true,"checkInTime":"14:00","checkOutTime":"11:00"}'),
   ('property',     '{"name":"Golden Tide Retreat","timezone":"Asia/Kolkata","phone":"","email":"","address":"","gstin":""}')
-on conflict (key) do nothing;
+on conflict do nothing;
