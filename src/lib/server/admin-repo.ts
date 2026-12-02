@@ -77,14 +77,14 @@ export async function saveSettingsGroup<K extends Exclude<SettingsKey, "notifica
 ): Promise<void> {
   await db()`
     insert into settings (key, value) values (${key}, ${db().json(value as never)})
-    on conflict (key) do update set value = excluded.value`;
+    on conflict (partner_id, key) do update set value = excluded.value`;
 }
 
 /** Stores the whole notifications group. Callers validate with parseNotificationsForm first. */
 export async function saveNotificationSettings(value: AppSettings["notifications"]): Promise<void> {
   await db()`
     insert into settings (key, value) values ('notifications', ${db().json(value as never)})
-    on conflict (key) do update set value = excluded.value`;
+    on conflict (partner_id, key) do update set value = excluded.value`;
 }
 
 /** Stores the theme override (only values that differ from the file theme). `null` resets to the file theme. */
@@ -92,5 +92,5 @@ export async function saveThemeOverride(value: import("@/theme/theme.config").Th
   if (value === null) await db()`delete from settings where key = 'theme'`;
   else await db()`
     insert into settings (key, value) values ('theme', ${db().json(value as never)})
-    on conflict (key) do update set value = excluded.value`;
+    on conflict (partner_id, key) do update set value = excluded.value`;
 }

@@ -35,9 +35,10 @@ Consoles and roles (plan 02), listing or marketplace pages (plan 03), domains an
 
 ## Slices
 
-### S1 · Partners table and partner_id columns — `todo`
+### S1 · Partners table and partner_id columns — `in review`
 - **Changes:**
-  - Migration `0006_partners.sql`: create `partners` (`id uuid`, `slug unique`, `name`, `partner_type`, `status` [`applied`, `active`, `suspended`], `created_at`).
+  - **As built:** the `partners` table and Partner #1 already existed (migration 0007, plan 03 S1), so S1 is migration `0009_partner_id_columns.sql`. It also replaces `admin_audit_log.tenant_id`, makes `settings` keys and `rooms.slug` unique per Partner, and has the booking-rooms trigger copy `partner_id`. **Deviation:** the `partner_id` defaults are *kept* (Partner #1) so the app, which does not pass a Partner yet, keeps working; S2 drops them.
+  - Original plan: migration `0006_partners.sql`: create `partners` (`id uuid`, `slug unique`, `name`, `partner_type`, `status` [`applied`, `active`, `suspended`], `created_at`).
   - Insert Partner #1 (`golden-tide-retreat`, type `stay`, `active`).
   - Add `partner_id uuid not null default '<partner-1-id>' references partners`, then drop the default in the same migration, after the backfill.
   - Rebuild the exclusion constraint as `(partner_id WITH =, room_id WITH =, stay WITH &&)`. Room ids are unique anyway; this keeps the meaning and makes the scoping explicit.

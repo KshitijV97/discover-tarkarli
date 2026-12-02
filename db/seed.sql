@@ -19,7 +19,7 @@ insert into rooms (name, slug, description, max_occupancy, base_price, amenities
   ('Palm Nook', 'palm-nook',
    'A cosy hideaway under the coconut palms, perfect for solo travellers or couples.',
    2, 3200, '{"Garden view","Double bed","Fan + AC"}', 6)
-on conflict (slug) do nothing;
+on conflict do nothing;
 
 insert into menu_items (name, description, category, price, veg, sort_order)
 select * from (values
@@ -40,4 +40,4 @@ insert into settings (key, value) values
   ('tax',          '{"roomRateLow":5,"roomRateHigh":18,"roomThreshold":7500,"foodRate":5,"intraState":true}'),
   ('booking',      '{"minNights":1,"maxNights":30,"maxAdvanceDays":365,"holdMinutes":15,"paymentsEnabled":true,"checkInTime":"14:00","checkOutTime":"11:00"}'),
   ('property',     '{"name":"Golden Tide Retreat","timezone":"Asia/Kolkata","phone":"","email":"","address":"","gstin":""}')
-on conflict (key) do nothing;
+on conflict do nothing;

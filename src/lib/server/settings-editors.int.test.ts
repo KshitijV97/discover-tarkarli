@@ -53,10 +53,10 @@ describe("settings save (existing editor)", () => {
 describe("double-encoded rows from before the fix", () => {
   it("[sanity] TC-SET-09 a settings row stored as a JSON string is still read correctly", async () => {
     await t.sql`insert into settings (key, value) values ('deposit', to_jsonb('{"type":"percent","value":20}'::text))
-                on conflict (key) do update set value = excluded.value`;
+                on conflict (partner_id, key) do update set value = excluded.value`;
     expect((await getSettings()).deposit.value).toBe(20);
     await t.sql`insert into settings (key, value) values ('theme', to_jsonb('{"colors":{"primary":"#145A73"}}'::text))
-                on conflict (key) do update set value = excluded.value`;
+                on conflict (partner_id, key) do update set value = excluded.value`;
     expect(await getThemeOverride()).toEqual({ colors: { primary: "#145A73" } });
   });
 });

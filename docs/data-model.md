@@ -98,12 +98,12 @@ A Partner is a business listed on the Platform (slug, name, type, status `applie
 One row per counted tap on a listing button (`meter = enquiry_click`, `channel` whatsapp/call/maps, `src` card/detail/other), with `partner_id` and `listing_id`. `dedupe_key` is a unique HMAC of (visitor, listing, channel, 10-minute bucket) keyed by a salt that changes every UTC day; no IP, user agent or visitor id is stored. Written by `lib/server/enquiry-repo.ts`; migration `0008`. Roll-ups and the 13-month retention job come in plan 13 S2.
 
 ### `settings`
-`key text PK, value jsonb`. One row per settings group (`deposit`, `meals`, `tax`, `booking`, `property`, `notifications`, `theme`). Missing rows/fields fall back to code defaults. See [configuration.md](configuration.md).
+`(partner_id, key) PK, value jsonb`. One row per Partner per settings group (`deposit`, `meals`, `tax`, `booking`, `property`, `notifications`, `theme`). Missing rows/fields fall back to code defaults. See [configuration.md](configuration.md).
 
 ### `admin_audit_log`
 | Column | Notes |
 |---|---|
-| `tenant_id` text | `'default'` until tenancy lands (becomes a reference to `tenants`) |
+| `partner_id` uuid | the Partner the action belongs to (references `partners`) |
 | `actor_email` | who did it |
 | `action` | e.g. `booking.check_in`, `booking.cancel`, `payment.manual`, `settings.save`, `room.update`, `notification.resend` |
 | `entity`, `entity_id` | what it was done to (`booking`, `settings`, `room`, `menu_item`, `notification`) |
@@ -122,3 +122,6 @@ The app connects with a privileged role and does all authorization in server cod
 - Money: `numeric(12,2)` rupees in DB ↔ integer paise in code (`rupeesToPaise` / `paiseToRupeesString`).
 - Dates: `date` columns are returned as `YYYY-MM-DD` strings (configured in `lib/server/db.ts`).
 - Every table has `created_at`/`updated_at` (trigger-maintained) where rows change.
+
+### `partner_id` (plan 01 S1, migration 0009)
+Every Partner-owned table (`rooms`, `bookings`, `booking_rooms`, `booking_meals`, `menu_items`, `ala_carte_orders`, `ala_carte_order_items`, `payments`, `notifications`, `admin_audit_log`, `settings`, `usage_events`) has `partner_id uuid not null references partners(id)`. Existing rows belong to Partner #1 (`00000000-0000-4000-8000-000000000001`). The column **default stays Partner #1 until plan 01 S2** (services then pass the Partner and the defaults are dropped); row-level security is S3. `rooms.slug` is unique per Partner, `booking_rooms.partner_id` is copied from its booking by the existing trigger, and `booking_rooms_no_overlap` is `(partner_id, room_id, stay)`.
