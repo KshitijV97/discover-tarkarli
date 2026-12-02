@@ -28,7 +28,7 @@ S2 (fonts via `next/font`), the deferred next-slide preload from S3, and the `ca
 | # | Slice | Depends on | Status |
 |---|---|---|---|
 | S1 | Baseline and budgets | none | todo |
-| S2 | Self-hosted fonts | none | in review |
+| S2 | Self-hosted fonts | none | done; follow-up: fonts now come from `@fontsource-variable/{inter,fraunces}` through `next/font/local`, because `next/font/google` failed CI builds when Google returned an unexpected font URL |
 | S3 | Cheaper hero | none | doing: next-slide preload deferred (in review); LCP-image and CLS work remain |
 | S4 | Cached public reads (tags) | none | doing: per-request `getSettings` dedupe (in review); tagged cache remains |
 | S5 | Static or ISR public pages | S4 | todo |

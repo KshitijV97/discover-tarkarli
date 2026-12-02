@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Inter } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { mergeTheme, themeToCss } from "@/lib/theme";
 import { getSettings, getThemeOverride } from "@/lib/server/settings-repo";
@@ -10,9 +10,17 @@ import { Footer } from "@/components/site/Footer";
 import { MotionProvider } from "@/components/fx/MotionProvider";
 import { rootMetadata } from "@/lib/seo";
 
-// Self-hosted at build time by next/font: no request to Google, no render-blocking stylesheet.
-const fraunces = Fraunces({ subsets: ["latin"], weight: ["500", "600", "700"], display: "swap", variable: "--font-fraunces" });
-const inter = Inter({ subsets: ["latin"], weight: ["400", "500", "600", "700"], display: "swap", variable: "--font-inter" });
+// Fonts ship with the repo (npm packages, SIL OFL) and are served from our own origin: the build never
+// calls Google Fonts, so a Google outage or an unexpected response can no longer fail a deploy.
+// Latin subset, variable weight; the weight range covers every weight the design uses.
+const fraunces = localFont({
+  src: "../../node_modules/@fontsource-variable/fraunces/files/fraunces-latin-wght-normal.woff2",
+  weight: "100 900", display: "swap", variable: "--font-fraunces",
+});
+const inter = localFont({
+  src: "../../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2",
+  weight: "100 900", display: "swap", variable: "--font-inter",
+});
 
 export const metadata: Metadata = rootMetadata;
 
