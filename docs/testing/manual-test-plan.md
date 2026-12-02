@@ -301,6 +301,7 @@ F-OTP, F-REF, F-INV, F-ALC, F-ACT, F-TOUR, F-ASSIST, F-CHK, F-KYC, F-REG, F-SHOP
 | TC-TEN-13 | With no Partner set, partner tables return zero rows (fail closed) | N |
 | TC-TEN-14 | The same settings key holds different values per Partner, each sees only its own | N |
 | TC-TEN-19 | `afterCommit` work runs after the commit and is dropped on rollback | N |
+| TC-TEN-15 | Every table with `partner_id` has an RLS policy and appears in the isolation suite (meta-test) | S |
 | TC-TEN-16 | The sample-data seed (`db/seed.sql`) can run twice with no error and no duplicates | N |
 | TC-TEN-04 | Disabling a feature for a tenant hides its pages, nav and API (404/403) | N |
 | TC-TEN-05 | Unknown host shows a neutral "site not found" page | N |

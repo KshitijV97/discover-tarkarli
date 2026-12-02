@@ -67,7 +67,7 @@ Consoles and roles (plan 02), listing or marketplace pages (plan 03), domains an
 
 - **Docs:** [architecture.md](../architecture.md).
 
-### S3 · Row-level security — `in review` (depends S2)
+### S3 · Row-level security — `done` (depends S2)
 - **As built:** migration `0011_row_level_security.sql` (the plan said 0007; that number was taken). `withPartner` is now a transaction that sets `app.partner_id` and `set local role app_partner`; `scoped()` wraps every exported repo and service function; `notify` runs after commit. Policies cover the 11 listed tables plus `usage_events` and `listings`, which also have `partner_id`. **Deviation:** no `force row level security`, because the owner role must keep reading across Partners for `platform-*` repos, migrations and scripts; the protection is that Partner code runs as `app_partner`. Test role creation lives in the integration global setup as well as the migration. Added TC-TEN-19.
 - **Changes:** Migration `0007_rls.sql` adds the `app_partner` role, policies, and `FORCE ROW LEVEL SECURITY` on every partner table. The integration harness creates the role too.
 - **Acceptance:**
@@ -79,7 +79,8 @@ Consoles and roles (plan 02), listing or marketplace pages (plan 03), domains an
 | TC-TEN-13 | With no Partner set, partner tables return zero rows (fail closed) | int | N |
 | TC-TEN-14 | The settings for `key = 'deposit'` differ between A and B, and each sees only its own | int | N |
 
-### S4 · Isolation suite as a standing regression group — `todo` (depends S3)
+### S4 · Isolation suite as a standing regression group — `in review` (depends S3)
+- **As built:** `isolation.int.test.ts` seeds Partners A and B with a row in all 13 Partner-owned tables and, per table, checks A reads none of B's rows and can change or delete none (a write is either a no-op or refused outright, as on read-only `listings`), then drives the real repos. TC-TEN-01 is covered at repo and by-id level; the API-route part waits for plan 03, because routes always serve Partner #1 today. Mutation-checked: replacing the policies with `using (true)` fails all 17 tests, and dropping one policy fails the meta-test.
 - **Changes:**
   - Add `src/test/integration/isolation.int.test.ts`. It seeds Partners A and B with a room, a booking, a payment, a notification and settings each. For **every** partner table, it asserts that A can't read, update or delete B's rows through the real repos and through raw SQL.
   - A meta-test reads `information_schema` and fails if a table with a `partner_id` column has no policy, or is missing from the suite.
