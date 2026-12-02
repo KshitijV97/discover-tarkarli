@@ -48,7 +48,12 @@ export default async function setup({ provide }: GlobalSetupContext) {
 
   // Extensions are database-wide: create once here, not per test file (parallel files would race).
   const admin = postgres(url, { max: 1, onnotice: () => {} });
-  try { await admin`create extension if not exists btree_gist`; } finally { await admin.end(); }
+  try {
+    await admin`create extension if not exists btree_gist`;
+    // The row-level-security role (migration 0011 also creates it). Roles are cluster-wide, so make it once here.
+    const role = await admin`select 1 from pg_roles where rolname = 'app_partner'`;
+    if (role.length === 0) await admin.unsafe("create role app_partner nologin nobypassrls");
+  } finally { await admin.end(); }
 
   provide("testDatabaseUrl", url);
   return async () => { await stop?.(); };

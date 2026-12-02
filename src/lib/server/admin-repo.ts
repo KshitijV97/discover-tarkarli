@@ -1,5 +1,5 @@
 import "server-only";
-import { currentPartnerId, partnerSql } from "./db";
+import { currentPartnerId, partnerSql, scoped } from "./db";
 import type { ISODate } from "@/lib/dates";
 import { rupeesToPaise } from "@/lib/money";
 import type { AppSettings, SettingsKey } from "@/lib/settings";
@@ -23,7 +23,7 @@ export interface AdminBookingRow {
 }
 
 /** Bookings whose stay overlaps [from, to), newest arrivals first. */
-export async function listBookingsInRange(from: ISODate, to: ISODate, limit = 200): Promise<AdminBookingRow[]> {
+export const listBookingsInRange = scoped(async function listBookingsInRange(from: ISODate, to: ISODate, limit: number = 200): Promise<AdminBookingRow[]> {
   const rows = await partnerSql()<{
     id: string; reference: string; guest_name: string; guest_phone: string; num_guests: number;
     check_in: ISODate; check_out: ISODate; status: string; total_amount: string; deposit_amount: string;
@@ -41,7 +41,7 @@ export async function listBookingsInRange(from: ISODate, to: ISODate, limit = 20
     checkIn: r.check_in, checkOut: r.check_out, status: r.status, total: rupeesToPaise(r.total_amount),
     deposit: rupeesToPaise(r.deposit_amount), depositPaid: r.deposit_paid, balancePaid: r.balance_paid, rooms: r.rooms ?? "",
   }));
-}
+});
 
 export interface DashboardCounts {
   arrivalsToday: number;
@@ -51,7 +51,7 @@ export interface DashboardCounts {
 }
 
 /** Headline numbers for the admin overview. `today` is the property's local date. */
-export async function getDashboardCounts(today: ISODate, weekEnd: ISODate): Promise<DashboardCounts> {
+export const getDashboardCounts = scoped(async function getDashboardCounts(today: ISODate, weekEnd: ISODate): Promise<DashboardCounts> {
   const [row] = await partnerSql()<{ arrivals_today: string; in_house: string; pending_holds: string; arrivals_next_7: string }[]>`
     select
       count(*) filter (where check_in = ${today} and status in ('pending', 'confirmed')) as arrivals_today,
@@ -65,32 +65,32 @@ export async function getDashboardCounts(today: ISODate, weekEnd: ISODate): Prom
     pendingHolds: Number(row?.pending_holds ?? 0),
     arrivalsNext7Days: Number(row?.arrivals_next_7 ?? 0),
   };
-}
+});
 
 /**
  * Upsert one settings group (one row per group). Callers must validate the
  * value first (`parseGroupForm`), so only typed values reach the table.
  */
-export async function saveSettingsGroup<K extends Exclude<SettingsKey, "notifications">>(
+export const saveSettingsGroup = scoped(async function saveSettingsGroup<K extends Exclude<SettingsKey, "notifications">>(
   key: K,
   value: AppSettings[K],
 ): Promise<void> {
   await partnerSql()`
     insert into settings (partner_id, key, value) values (${currentPartnerId()}, ${key}, ${partnerSql().json(value as never)})
     on conflict (partner_id, key) do update set value = excluded.value`;
-}
+});
 
 /** Stores the whole notifications group. Callers validate with parseNotificationsForm first. */
-export async function saveNotificationSettings(value: AppSettings["notifications"]): Promise<void> {
+export const saveNotificationSettings = scoped(async function saveNotificationSettings(value: AppSettings["notifications"]): Promise<void> {
   await partnerSql()`
     insert into settings (partner_id, key, value) values (${currentPartnerId()}, 'notifications', ${partnerSql().json(value as never)})
     on conflict (partner_id, key) do update set value = excluded.value`;
-}
+});
 
 /** Stores the theme override (only values that differ from the file theme). `null` resets to the file theme. */
-export async function saveThemeOverride(value: import("@/theme/theme.config").ThemeOverride | null): Promise<void> {
+export const saveThemeOverride = scoped(async function saveThemeOverride(value: import("@/theme/theme.config").ThemeOverride | null): Promise<void> {
   if (value === null) await partnerSql()`delete from settings where partner_id = ${currentPartnerId()} and key = 'theme'`;
   else await partnerSql()`
     insert into settings (partner_id, key, value) values (${currentPartnerId()}, 'theme', ${partnerSql().json(value as never)})
     on conflict (partner_id, key) do update set value = excluded.value`;
-}
+});
