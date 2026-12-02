@@ -88,14 +88,15 @@ See [payments.md](payments.md). Browser callback and webhook both call the idemp
 ### Notifications
 `notify(event, {booking, vars, dedupeKey})` → `planDeliveries()` (pure: routes × recipients × templates) → rows in `notifications` → channel adapters send → row updated. Never throws. See [notifications.md](notifications.md).
 
-## Partner context (plan 01 S2)
+## Partner context and row-level security (plan 01 S2, S3)
 Partner-owned data is reached through one choke point, `src/lib/server/db.ts`:
-- `withPartner(partnerId, fn)` runs `fn` as one Partner (an `AsyncLocalStorage` scope). `currentPartnerId()` reads it; inserts use it for `partner_id`. Switching Partner inside a request throws.
-- `partnerSql()` and `begin()` are the handles repos use. `db()` itself is only for `db.ts` and `platform-*` repos; a unit test (TC-TEN-09) fails the build otherwise.
-- `withPlatform(fn)` is for cross-Partner reads. It has no Partner, so `partnerSql()` throws inside it. Only `platform-*` repos may use it (TC-TEN-17).
-- `resolvePartner(request?)` in `partner-context.ts` is the one place that decides which Partner a request serves: Partner #1 until plan 03. Code that is not inside `withPartner` falls back to the same Partner #1.
-- Cross-Partner repos are named `platform-*` (`platform-partners-repo`, `platform-listings-repo`, `platform-users-repo`).
-- Not yet enforced by the database: reads are not filtered by Partner except `settings`. Row-level security arrives in S3; until then there is only Partner #1 data, so nothing can leak.
+- `withPartner(partnerId, fn)` opens **one transaction**, runs `set_config('app.partner_id', …, true)` and `set local role app_partner` (a `NOBYPASSRLS` role), then runs `fn` in an `AsyncLocalStorage` scope. Postgres policies (migration 0011) show and accept only rows whose `partner_id` matches, so a query that forgets its `where` still cannot touch another Partner. With no Partner set, nothing matches (fail closed). Both settings are transaction-local, so they are safe behind a transaction pooler.
+- `scoped(fn)` wraps every exported repo and service function: it joins the caller's scope, or opens one for `resolvePartner()`. `partnerSql()` is the current transaction; `begin()` is a savepoint inside it. Outside any scope both throw.
+- `afterCommit(fn)` defers work until the transaction has committed and drops it on rollback. `notify()` uses it, so no message goes out for a booking that rolled back; its outbox rows are written in a short transaction of their own before anything is sent.
+- `db()` is only for `db.ts` and `platform-*` repos (TC-TEN-09). `withPlatform(fn)` has no Partner, so `partnerSql()` throws inside it; only `platform-*` repos may use it (TC-TEN-17).
+- `resolvePartner(request?)` in `partner-context.ts` decides which Partner a request serves: Partner #1 until plan 03.
+- Cross-Partner repos are named `platform-*`. They connect as the owner role, which is exempt from the policies (we do not `force row level security`, or the owner could no longer read across Partners).
+- **Operational:** the migration creates the `app_partner` role and grants it table access, and the connecting role must be allowed to `set role` to it (it is made a member). A request holds its transaction for its whole duration, and `notify` sends after commit.
 
 ## Extension points
 

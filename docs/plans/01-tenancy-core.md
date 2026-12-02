@@ -52,7 +52,7 @@ Consoles and roles (plan 02), listing or marketplace pages (plan 03), domains an
 
 - **Docs:** [data-model.md](../data-model.md).
 
-### S2 · Request-scoped Partner context and repos — `in review` (depends S1)
+### S2 · Request-scoped Partner context and repos — `done` (depends S1)
 - **As built:** `withPartner` and `withPlatform` are `AsyncLocalStorage` scopes, not yet transactions; the transaction, `set local role` and RLS arrive in S3, which only changes `db.ts`. Repos reach data through `partnerSql()` / `begin()`, services were not given a `partnerId` parameter (they read `currentPartnerId()`), and an unscoped call falls back to Partner #1 through `resolvePartner()` until plan 03. Cross-Partner repos were renamed `platform-*`. Migration `0010_drop_partner_defaults.sql` drops the S1 defaults. Added TC-TEN-16 to 18.
 - **Changes:**
   - Add `withPartner(partnerId, fn)` and `withPlatform(fn)` in `db.ts`.
@@ -67,7 +67,8 @@ Consoles and roles (plan 02), listing or marketplace pages (plan 03), domains an
 
 - **Docs:** [architecture.md](../architecture.md).
 
-### S3 · Row-level security — `todo` (depends S2)
+### S3 · Row-level security — `in review` (depends S2)
+- **As built:** migration `0011_row_level_security.sql` (the plan said 0007; that number was taken). `withPartner` is now a transaction that sets `app.partner_id` and `set local role app_partner`; `scoped()` wraps every exported repo and service function; `notify` runs after commit. Policies cover the 11 listed tables plus `usage_events` and `listings`, which also have `partner_id`. **Deviation:** no `force row level security`, because the owner role must keep reading across Partners for `platform-*` repos, migrations and scripts; the protection is that Partner code runs as `app_partner`. Test role creation lives in the integration global setup as well as the migration. Added TC-TEN-19.
 - **Changes:** Migration `0007_rls.sql` adds the `app_partner` role, policies, and `FORCE ROW LEVEL SECURITY` on every partner table. The integration harness creates the role too.
 - **Acceptance:**
 

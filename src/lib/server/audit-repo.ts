@@ -1,6 +1,6 @@
 import "server-only";
 import type { TransactionSql } from "postgres";
-import { currentPartnerId, partnerSql } from "./db";
+import { currentPartnerId, partnerSql, scoped } from "./db";
 
 export interface AuditEntry {
   id: string;
@@ -23,7 +23,7 @@ export async function writeAudit(
             values (${e.partnerId ?? currentPartnerId()}, ${e.actorEmail}, ${e.action}, ${e.entity}, ${e.entityId ?? null}, ${sql.json((e.detail ?? {}) as never)})`;
 }
 
-export async function listAudit(filter: { entity?: string; entityId?: string; limit?: number } = {}): Promise<AuditEntry[]> {
+export const listAudit = scoped(async function listAudit(filter: { entity?: string; entityId?: string; limit?: number } = {}): Promise<AuditEntry[]> {
   const sql = partnerSql();
   const rows = await sql<{ id: string; actor_email: string; action: string; entity: string; entity_id: string | null; detail: Record<string, unknown>; created_at: Date }[]>`
     select id, actor_email, action, entity, entity_id, detail, created_at from admin_audit_log
@@ -31,4 +31,4 @@ export async function listAudit(filter: { entity?: string; entityId?: string; li
       and (${filter.entityId ?? null}::text is null or entity_id = ${filter.entityId ?? null})
     order by created_at desc limit ${filter.limit ?? 50}`;
   return rows.map((r) => ({ id: r.id, actorEmail: r.actor_email, action: r.action, entity: r.entity, entityId: r.entity_id, detail: r.detail, createdAt: r.created_at }));
-}
+});

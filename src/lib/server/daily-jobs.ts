@@ -1,11 +1,11 @@
 import "server-only";
-import { partnerSql } from "./db";
+import { partnerSql, scoped } from "./db";
 import { getSettings } from "./settings-repo";
 import { getBookingById } from "./bookings";
 import { notify, retryNotifications } from "./notify";
 import { addDays, formatDate, todayInTz, type ISODate } from "@/lib/dates";
 
-export async function runDailyJobs() {
+export const runDailyJobs = scoped(async function runDailyJobs() {
   const settings = await getSettings();
   const sql = partnerSql();
   const today = todayInTz(settings.property.timezone);
@@ -49,4 +49,4 @@ export async function runDailyJobs() {
 
   const { retried } = await retryNotifications();
   return { today, expired, reminders, kitchenSummaryFor: meals.length ? tomorrow : null, retried };
-}
+});

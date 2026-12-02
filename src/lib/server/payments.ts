@@ -1,5 +1,5 @@
 import "server-only";
-import { currentPartnerId, partnerSql } from "./db";
+import { begin, currentPartnerId, partnerSql, scoped } from "./db";
 import { getSettings } from "./settings-repo";
 import { BookingError, getBookingById } from "./bookings";
 import { notify } from "./notify";
@@ -20,13 +20,13 @@ export interface DepositCheckout extends CheckoutSession {
  * Re-uses an unpaid order for the same amount so retries don't pile up orders,
  * and extends a pending hold so the guest isn't expired mid-checkout.
  */
-export async function startDepositCheckout(token: string): Promise<DepositCheckout> {
+export const startDepositCheckout = scoped(async function startDepositCheckout(token: string): Promise<DepositCheckout> {
   const provider = getPaymentProvider();
   if (!provider) throw new BookingError("LOCKED", "Online payment isn't available right now. Our team will contact you.");
   const settings = await getSettings();
   const sql = partnerSql();
 
-  const b = await sql.begin(async (tx) => {
+  const b = await begin(async (tx) => {
     await tx`select expire_stale_bookings()`;
     const [row] = await tx<{
       id: string; reference: string; status: string; deposit_paid: boolean; deposit_amount: string;
@@ -72,7 +72,7 @@ export async function startDepositCheckout(token: string): Promise<DepositChecko
     holdSecondsLeft: b.status === "pending" && b.expires_at ? Math.max(60, Math.floor((b.expires_at.getTime() - Date.now()) / 1000)) : null,
     propertyName: settings.property.name,
   };
-}
+});
 
 export type PaidOutcome = "confirmed" | "already_paid" | "conflict" | "unknown_order";
 
@@ -80,11 +80,11 @@ export type PaidOutcome = "confirmed" | "already_paid" | "conflict" | "unknown_o
  * Records a successful payment. Idempotent — safe to call from both the
  * browser callback and the provider webhook, in any order, any number of times.
  */
-export async function recordPayment(input: {
+export const recordPayment = scoped(async function recordPayment(input: {
   provider: string; orderId: string; paymentId: string; method?: string; raw?: unknown;
 }): Promise<{ outcome: PaidOutcome; bookingId?: string }> {
   const sql = partnerSql();
-  const result = await sql.begin(async (tx) => {
+  const result = await begin(async (tx) => {
     const [p] = await tx<{ id: string; booking_id: string; kind: string; status: string; amount: string }[]>`
       select id, booking_id, kind, status, amount from payments
       where provider = ${input.provider} and provider_order_id = ${input.orderId} for update`;
@@ -140,20 +140,20 @@ export async function recordPayment(input: {
     }
   }
   return result;
-}
+});
 
 /** Browser callback after checkout: verify signature, then record. */
-export async function confirmCheckout(providerName: string, result: CheckoutResult) {
+export const confirmCheckout = scoped(async function confirmCheckout(providerName: string, result: CheckoutResult) {
   const provider = getProviderByName(providerName);
   if (!provider || !provider.verifyCheckout(result)) {
     throw new BookingError("INVALID", "We couldn't verify this payment. If money was deducted, it will be confirmed automatically or refunded.");
   }
   return recordPayment({ provider: provider.name, orderId: result.orderId, paymentId: result.paymentId });
-}
+});
 
-export async function recordPaymentFailure(providerName: string, orderId: string, reason: string, raw?: unknown) {
+export const recordPaymentFailure = scoped(async function recordPaymentFailure(providerName: string, orderId: string, reason: string, raw?: unknown) {
   // Order stays "created" — the guest can retry on the same order.
   await partnerSql()`update payments set failure_reason = ${reason.slice(0, 500)}, raw = ${raw ? partnerSql().json(raw as never) : null}
              where provider = ${providerName} and provider_order_id = ${orderId} and status = 'created'`;
-}
+});
 

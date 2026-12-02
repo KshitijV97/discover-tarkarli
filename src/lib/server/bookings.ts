@@ -1,7 +1,7 @@
 import "server-only";
 import crypto from "node:crypto";
 import type { Sql, TransactionSql } from "postgres";
-import { begin, currentPartnerId, partnerSql } from "./db";
+import { begin, currentPartnerId, partnerSql, scoped } from "./db";
 import { getSettings } from "./settings-repo";
 import { getRoomsByIds } from "./rooms-repo";
 import { notify } from "./notify";
@@ -61,9 +61,9 @@ const newReference = () =>
   "GT-" + Array.from({ length: 6 }, () => REF_ALPHABET[crypto.randomInt(REF_ALPHABET.length)]).join("");
 const newToken = () => crypto.randomBytes(24).toString("base64url");
 
-export async function createBooking(
+export const createBooking = scoped(async function createBooking(
   input: CreateBookingInput,
-  now = new Date(),
+  now: Date = new Date(),
 ): Promise<{ reference: string; accessToken: string; paymentRequired: boolean }> {
   const settings = await getSettings();
 
@@ -135,7 +135,7 @@ export async function createBooking(
     }
   }
   throw new Error("unreachable");
-}
+});
 
 type Tx = TransactionSql<{}>;
 
@@ -203,23 +203,23 @@ function toDetail(loaded: NonNullable<Awaited<ReturnType<typeof loadBooking>>>, 
   };
 }
 
-export async function getBookingById(id: string): Promise<BookingDetail | null> {
+export const getBookingById = scoped(async function getBookingById(id: string): Promise<BookingDetail | null> {
   const [settings, loaded] = await Promise.all([getSettings(), loadBooking(partnerSql(), { id })]);
   return loaded ? toDetail(loaded, settings) : null;
-}
+});
 
-export async function getBookingByToken(token: string): Promise<BookingDetail | null> {
+export const getBookingByToken = scoped(async function getBookingByToken(token: string): Promise<BookingDetail | null> {
   if (!token || token.length > 64) return null;
   const [settings, loaded] = await Promise.all([getSettings(), loadBooking(partnerSql(), { token })]);
   return loaded ? toDetail(loaded, settings) : null;
-}
+});
 
 // ---------------------------------------------------------------------------
 // Update meals (guest via token; admin later via id with bypassCutoff)
 // ---------------------------------------------------------------------------
 const EDITABLE: BookingStatus[] = ["pending", "confirmed", "checked_in"];
 
-export async function updateBookingMeals(
+export const updateBookingMeals = scoped(async function updateBookingMeals(
   where: { token?: string; id?: string },
   selections: MealSelection[],
   opts: { bypassCutoff?: boolean; now?: Date } = {},
@@ -256,7 +256,7 @@ export async function updateBookingMeals(
   const detail = toDetail(loaded!, settings);
   await notify("booking.meals_updated", { booking: detail });
   return detail;
-}
+});
 
 // ---------------------------------------------------------------------------
 // Account: a signed-in user's bookings (linked, or made with their verified email)
@@ -274,7 +274,7 @@ export interface BookingSummary {
   photo: string | null;
 }
 
-export async function listBookingsForUser(userId: string, verifiedEmail: string | null): Promise<BookingSummary[]> {
+export const listBookingsForUser = scoped(async function listBookingsForUser(userId: string, verifiedEmail: string | null): Promise<BookingSummary[]> {
   const rows = await partnerSql()<{
     reference: string; access_token: string; check_in: ISODate; check_out: ISODate; status: BookingStatus;
     num_guests: number; total_amount: string; deposit_paid: boolean; rooms: string | null; photo: string | null;
@@ -290,4 +290,4 @@ export async function listBookingsForUser(userId: string, verifiedEmail: string 
     reference: r.reference, accessToken: r.access_token, checkIn: r.check_in, checkOut: r.check_out, status: r.status,
     numGuests: r.num_guests, total: rupeesToPaise(r.total_amount), depositPaid: r.deposit_paid, rooms: r.rooms ?? "", photo: r.photo,
   }));
-}
+});

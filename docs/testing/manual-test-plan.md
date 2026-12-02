@@ -296,6 +296,11 @@ F-OTP, F-REF, F-INV, F-ALC, F-ACT, F-TOUR, F-ASSIST, F-CHK, F-KYC, F-REG, F-SHOP
 | TC-TEN-09 | A unit test fails if any file under `src/lib/server` (except `db.ts` and `platform-*`) calls `db()` directly | N |
 | TC-TEN-17 | Only `platform-*` repos use `withPlatform`, and app code outside `src/lib/server` cannot import `db.ts` | N |
 | TC-TEN-18 | `withPartner` scopes everything inside it, concurrent requests do not mix, switching Partner is refused, a platform scope reaches no Partner data | N |
+| TC-TEN-11 | Inside `withPartner(A)`, `select * from bookings` returns only A's rows, with no `where` | S |
+| TC-TEN-12 | Inside `withPartner(A)`, inserting or moving a row to Partner B is refused | S |
+| TC-TEN-13 | With no Partner set, partner tables return zero rows (fail closed) | N |
+| TC-TEN-14 | The same settings key holds different values per Partner, each sees only its own | N |
+| TC-TEN-19 | `afterCommit` work runs after the commit and is dropped on rollback | N |
 | TC-TEN-16 | The sample-data seed (`db/seed.sql`) can run twice with no error and no duplicates | N |
 | TC-TEN-04 | Disabling a feature for a tenant hides its pages, nav and API (404/403) | N |
 | TC-TEN-05 | Unknown host shows a neutral "site not found" page | N |

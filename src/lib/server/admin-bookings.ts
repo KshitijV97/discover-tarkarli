@@ -1,5 +1,5 @@
 import "server-only";
-import { begin, currentPartnerId, partnerSql } from "./db";
+import { begin, currentPartnerId, partnerSql, scoped } from "./db";
 import { getSettings } from "./settings-repo";
 import { BookingError, getBookingById, updateBookingMeals, type BookingDetail } from "./bookings";
 import { notify } from "./notify";
@@ -62,7 +62,7 @@ async function loadLedger(bookingId: string): Promise<PaymentRow[]> {
   }));
 }
 
-export async function getAdminBooking(id: string): Promise<AdminBooking | null> {
+export const getAdminBooking = scoped(async function getAdminBooking(id: string): Promise<AdminBooking | null> {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
   const booking = await getBookingById(id);
   if (!booking) return null;
@@ -83,10 +83,10 @@ export async function getAdminBooking(id: string): Promise<AdminBooking | null> 
     })),
     audit, today: todayInTz(settings.property.timezone),
   };
-}
+});
 
 /** Check in, check out or cancel. Rules live in lib/admin/booking-ops.ts; this enforces them under a row lock. */
-export async function applyStaffAction(id: string, action: StaffAction, actorEmail: string, now = new Date()): Promise<void> {
+export const applyStaffAction = scoped(async function applyStaffAction(id: string, action: StaffAction, actorEmail: string, now: Date = new Date()): Promise<void> {
   const settings = await getSettings();
   const today = todayInTz(settings.property.timezone, now);
   const result = await begin(async (tx) => {
@@ -111,10 +111,10 @@ export async function applyStaffAction(id: string, action: StaffAction, actorEma
     const booking = await getBookingById(id);
     if (booking) await notify("booking.cancelled", { booking, dedupeKey: `booking.cancelled:${id}` });
   }
-}
+});
 
 /** Records cash/UPI/card/bank payment taken at the property, and updates the paid flags. */
-export async function recordManualPayment(
+export const recordManualPayment = scoped(async function recordManualPayment(
   id: string,
   input: { amount: Paise; method: ManualMethod; note?: string },
   actorEmail: string,
@@ -153,15 +153,15 @@ export async function recordManualPayment(
     if (outcome.fullyPaid) await notify("booking.fully_paid", { booking, dedupeKey: `booking.fully_paid:${id}` });
   }
   return outcome.after;
-}
+});
 
-export async function saveBookingNotes(id: string, notes: string, actorEmail: string): Promise<void> {
+export const saveBookingNotes = scoped(async function saveBookingNotes(id: string, notes: string, actorEmail: string): Promise<void> {
   await begin(async (tx) => {
     const [row] = await tx<{ id: string }[]>`update bookings set notes = ${notes.trim().slice(0, 4000) || null} where id = ${id} returning id`;
     if (!row) throw new BookingError("NOT_FOUND", "Booking not found.");
     await writeAudit({ actorEmail, action: "booking.notes", entity: "booking", entityId: id }, tx);
   });
-}
+});
 
 // ---------------------------------------------------------------------------
 // Change dates, rooms and guests
@@ -174,7 +174,7 @@ export interface StayChange { checkIn: string; checkOut: string; rooms: { roomId
  * the slot still exists. The deposit stays fixed once paid. The exclusion constraint
  * still guards against double-booking (23P01 → UNAVAILABLE).
  */
-export async function changeBookingStay(id: string, change: StayChange, actorEmail: string, now = new Date()): Promise<BookingDetail> {
+export const changeBookingStay = scoped(async function changeBookingStay(id: string, change: StayChange, actorEmail: string, now: Date = new Date()): Promise<BookingDetail> {
   const settings = await getSettings();
   const today = todayInTz(settings.property.timezone, now);
   const current = await getBookingById(id);
@@ -255,11 +255,11 @@ export async function changeBookingStay(id: string, change: StayChange, actorEma
   const updated = (await getBookingById(id))!;
   await notify("booking.updated", { booking: updated, dedupeKey: `booking.updated:${id}:${change.checkIn}:${change.checkOut}:${roomInputs.map((r) => `${r.roomId}x${r.guests}`).join(",")}` });
   return updated;
-}
+});
 
 /** Staff meal edit: same as the guest's, but past the cutoff too. */
-export async function staffUpdateMeals(id: string, selections: MealSelection[], actorEmail: string): Promise<BookingDetail> {
+export const staffUpdateMeals = scoped(async function staffUpdateMeals(id: string, selections: MealSelection[], actorEmail: string): Promise<BookingDetail> {
   const detail = await updateBookingMeals({ id }, selections, { bypassCutoff: true });
   await writeAudit({ actorEmail, action: "booking.meals", entity: "booking", entityId: id, detail: { total: formatINR(detail.quote.total) } });
   return detail;
-}
+});

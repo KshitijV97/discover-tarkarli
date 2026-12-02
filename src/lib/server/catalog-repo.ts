@@ -1,5 +1,5 @@
 import "server-only";
-import { begin, currentPartnerId, partnerSql } from "./db";
+import { begin, currentPartnerId, partnerSql, scoped } from "./db";
 import { writeAudit } from "./audit-repo";
 import { paiseToRupeesString, rupeesToPaise } from "@/lib/money";
 import type { MenuInput, RoomInput } from "@/lib/admin/catalog-forms";
@@ -13,7 +13,7 @@ export class CatalogError extends Error {
   constructor(public field: string, message: string) { super(message); }
 }
 
-export async function listAllRooms(today: string): Promise<AdminRoom[]> {
+export const listAllRooms = scoped(async function listAllRooms(today: string): Promise<AdminRoom[]> {
   const rows = await partnerSql()<{ id: string; name: string; slug: string; description: string; base_price: string; max_occupancy: number; photos: string[]; amenities: string[]; sort_order: number; active: boolean; upcoming: number }[]>`
     select r.id, r.name, r.slug, r.description, r.base_price, r.max_occupancy, r.photos, r.amenities, r.sort_order, r.active,
            (select count(*)::int from booking_rooms br join bookings b on b.id = br.booking_id
@@ -23,15 +23,15 @@ export async function listAllRooms(today: string): Promise<AdminRoom[]> {
     id: r.id, name: r.name, slug: r.slug, description: r.description, basePrice: rupeesToPaise(r.base_price) / 100,
     maxOccupancy: r.max_occupancy, photos: r.photos, amenities: r.amenities, sortOrder: r.sort_order, active: r.active, upcomingBookings: r.upcoming,
   }));
-}
+});
 
-export async function getRoomForEdit(id: string, today: string): Promise<AdminRoom | null> {
+export const getRoomForEdit = scoped(async function getRoomForEdit(id: string, today: string): Promise<AdminRoom | null> {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
   return (await listAllRooms(today)).find((r) => r.id === id) ?? null;
-}
+});
 
 /** Creates (id = null) or updates a room. Returns the id. */
-export async function saveRoom(id: string | null, v: RoomInput, actorEmail: string): Promise<string> {
+export const saveRoom = scoped(async function saveRoom(id: string | null, v: RoomInput, actorEmail: string): Promise<string> {
   try {
     return await begin(async (tx) => {
       const price = paiseToRupeesString(Math.round(v.basePrice * 100));
@@ -52,20 +52,20 @@ export async function saveRoom(id: string | null, v: RoomInput, actorEmail: stri
     if ((err as { code?: string }).code === "23505") throw new CatalogError("slug", "Another room already uses this web address.");
     throw err;
   }
-}
+});
 
-export async function listAllMenuItems(): Promise<AdminMenuItem[]> {
+export const listAllMenuItems = scoped(async function listAllMenuItems(): Promise<AdminMenuItem[]> {
   const rows = await partnerSql()<{ id: string; name: string; category: string; description: string; price: string; veg: boolean; sort_order: number; active: boolean }[]>`
     select id, name, category, description, price, veg, sort_order, active from menu_items order by category, sort_order, name`;
   return rows.map((r) => ({ id: r.id, name: r.name, category: r.category, description: r.description, price: rupeesToPaise(r.price) / 100, veg: r.veg, sortOrder: r.sort_order, active: r.active }));
-}
+});
 
-export async function getMenuItemForEdit(id: string): Promise<AdminMenuItem | null> {
+export const getMenuItemForEdit = scoped(async function getMenuItemForEdit(id: string): Promise<AdminMenuItem | null> {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
   return (await listAllMenuItems()).find((m) => m.id === id) ?? null;
-}
+});
 
-export async function saveMenuItem(id: string | null, v: MenuInput, actorEmail: string): Promise<string> {
+export const saveMenuItem = scoped(async function saveMenuItem(id: string | null, v: MenuInput, actorEmail: string): Promise<string> {
   return begin(async (tx) => {
     const price = paiseToRupeesString(Math.round(v.price * 100));
     const [row] = id
@@ -80,4 +80,4 @@ export async function saveMenuItem(id: string | null, v: MenuInput, actorEmail: 
     await writeAudit({ actorEmail, action: id ? "menu_item.update" : "menu_item.create", entity: "menu_item", entityId: row.id, detail: { name: v.name, price: v.price, active: v.active } }, tx);
     return row.id;
   });
-}
+});
