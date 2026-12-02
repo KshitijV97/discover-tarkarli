@@ -35,7 +35,7 @@ Consoles and roles (plan 02), listing or marketplace pages (plan 03), domains an
 
 ## Slices
 
-### S1 · Partners table and partner_id columns — `in review`
+### S1 · Partners table and partner_id columns — `done`
 - **Changes:**
   - **As built:** the `partners` table and Partner #1 already existed (migration 0007, plan 03 S1), so S1 is migration `0009_partner_id_columns.sql`. It also replaces `admin_audit_log.tenant_id`, makes `settings` keys and `rooms.slug` unique per Partner, and has the booking-rooms trigger copy `partner_id`. **Deviation:** the `partner_id` defaults are *kept* (Partner #1) so the app, which does not pass a Partner yet, keeps working; S2 drops them.
   - Original plan: migration `0006_partners.sql`: create `partners` (`id uuid`, `slug unique`, `name`, `partner_type`, `status` [`applied`, `active`, `suspended`], `created_at`).
@@ -52,7 +52,8 @@ Consoles and roles (plan 02), listing or marketplace pages (plan 03), domains an
 
 - **Docs:** [data-model.md](../data-model.md).
 
-### S2 · Request-scoped Partner context and repos — `todo` (depends S1)
+### S2 · Request-scoped Partner context and repos — `in review` (depends S1)
+- **As built:** `withPartner` and `withPlatform` are `AsyncLocalStorage` scopes, not yet transactions; the transaction, `set local role` and RLS arrive in S3, which only changes `db.ts`. Repos reach data through `partnerSql()` / `begin()`, services were not given a `partnerId` parameter (they read `currentPartnerId()`), and an unscoped call falls back to Partner #1 through `resolvePartner()` until plan 03. Cross-Partner repos were renamed `platform-*`. Migration `0010_drop_partner_defaults.sql` drops the S1 defaults. Added TC-TEN-16 to 18.
 - **Changes:**
   - Add `withPartner(partnerId, fn)` and `withPlatform(fn)` in `db.ts`.
   - Every repo and service in `src/lib/server/*` takes the transaction from the context instead of calling `db()` directly. Services receive `partnerId` explicitly; nothing reads a global.

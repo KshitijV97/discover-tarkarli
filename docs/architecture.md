@@ -88,6 +88,15 @@ See [payments.md](payments.md). Browser callback and webhook both call the idemp
 ### Notifications
 `notify(event, {booking, vars, dedupeKey})` → `planDeliveries()` (pure: routes × recipients × templates) → rows in `notifications` → channel adapters send → row updated. Never throws. See [notifications.md](notifications.md).
 
+## Partner context (plan 01 S2)
+Partner-owned data is reached through one choke point, `src/lib/server/db.ts`:
+- `withPartner(partnerId, fn)` runs `fn` as one Partner (an `AsyncLocalStorage` scope). `currentPartnerId()` reads it; inserts use it for `partner_id`. Switching Partner inside a request throws.
+- `partnerSql()` and `begin()` are the handles repos use. `db()` itself is only for `db.ts` and `platform-*` repos; a unit test (TC-TEN-09) fails the build otherwise.
+- `withPlatform(fn)` is for cross-Partner reads. It has no Partner, so `partnerSql()` throws inside it. Only `platform-*` repos may use it (TC-TEN-17).
+- `resolvePartner(request?)` in `partner-context.ts` is the one place that decides which Partner a request serves: Partner #1 until plan 03. Code that is not inside `withPartner` falls back to the same Partner #1.
+- Cross-Partner repos are named `platform-*` (`platform-partners-repo`, `platform-listings-repo`, `platform-users-repo`).
+- Not yet enforced by the database: reads are not filtered by Partner except `settings`. Row-level security arrives in S3; until then there is only Partner #1 data, so nothing can leak.
+
 ## Extension points
 
 | To add… | Do this |

@@ -2,7 +2,7 @@ import crypto from "node:crypto";
 import { describe, expect, it, beforeAll, afterAll } from "vitest";
 import { NextRequest } from "next/server";
 import { setupTestDb } from "@/test/integration/harness";
-import { makeRoom, setSetting, NOW, guest, withFakePaymentKeys, withoutPaymentKeys } from "@/test/integration/factories";
+import { PARTNER_1, makeRoom, setSetting, NOW, guest, withFakePaymentKeys, withoutPaymentKeys } from "@/test/integration/factories";
 import { createBooking } from "./bookings";
 import { recordPayment } from "./payments";
 import { POST as razorpayWebhook } from "@/app/api/webhooks/razorpay/route";
@@ -17,8 +17,8 @@ async function pendingWithOrder(roomId: string, checkIn = "2027-02-01", checkOut
   const [b] = await t.sql<{ id: string; deposit_amount: string; status: string }[]>`
     select id, deposit_amount, status from bookings where reference = ${reference}`;
   const orderId = `order_${crypto.randomBytes(6).toString("hex")}`;
-  await t.sql`insert into payments (booking_id, kind, provider, amount, currency, status, provider_order_id)
-              values (${b.id}, 'deposit', 'razorpay', ${b.deposit_amount}, 'INR', 'created', ${orderId})`;
+  await t.sql`insert into payments (partner_id, booking_id, kind, provider, amount, currency, status, provider_order_id)
+              values (${PARTNER_1}, ${b.id}, 'deposit', 'razorpay', ${b.deposit_amount}, 'INR', 'created', ${orderId})`;
   return { bookingId: b.id, orderId, status: b.status };
 }
 

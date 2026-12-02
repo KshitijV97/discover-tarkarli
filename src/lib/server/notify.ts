@@ -1,5 +1,5 @@
 import "server-only";
-import { db } from "./db";
+import { currentPartnerId, partnerSql } from "./db";
 import { getSettings } from "./settings-repo";
 import { channels } from "@/lib/notifications/channels";
 import { planDeliveries, type PlannedDelivery } from "@/lib/notifications/plan";
@@ -26,13 +26,13 @@ export async function notify(
     const planned = planDeliveries({ event, vars, settings, guestPhone: opts.booking?.guestPhone });
     if (planned.length === 0) return;
 
-    const sql = db();
+    const sql = partnerSql();
     const rows: { id: string; d: PlannedDelivery }[] = [];
     for (const d of planned) {
       const dedupe = opts.dedupeKey ? `${opts.dedupeKey}:${d.audience}:${d.channel}:${d.to}` : null;
       const [row] = await sql<{ id: string }[]>`
-        insert into notifications (event, audience, channel, recipient, booking_id, body, vars, status, last_error, dedupe_key)
-        values (${event}, ${d.audience}, ${d.channel}, ${d.to}, ${opts.booking?.id ?? null}, ${d.text}, ${sql.json(vars)},
+        insert into notifications (partner_id, event, audience, channel, recipient, booking_id, body, vars, status, last_error, dedupe_key)
+        values (${currentPartnerId()}, ${event}, ${d.audience}, ${d.channel}, ${d.to}, ${opts.booking?.id ?? null}, ${d.text}, ${sql.json(vars)},
                 ${d.skipReason ? "skipped" : "queued"}, ${d.skipReason ?? null}, ${dedupe})
         on conflict (dedupe_key) do nothing
         returning id`;
@@ -50,7 +50,7 @@ export async function notify(
 }
 
 async function deliver(id: string, d: PlannedDelivery, settings: AppSettings) {
-  const sql = db();
+  const sql = partnerSql();
   try {
     const res = await channels[d.channel].send(d, { settings });
     await sql`update notifications set status = 'sent', attempts = attempts + 1, sent_at = now(),
@@ -67,7 +67,7 @@ async function deliver(id: string, d: PlannedDelivery, settings: AppSettings) {
  */
 export async function resendNotification(id: string): Promise<{ status: string; error: string | null }> {
   const settings = await getSettings();
-  const sql = db();
+  const sql = partnerSql();
   const [r] = await sql<{ event: NotificationEvent; audience: PlannedDelivery["audience"]; channel: PlannedDelivery["channel"]; recipient: string; body: string; vars: TemplateVars }[]>`
     select event, audience, channel, recipient, body, vars from notifications where id = ${id}`;
   if (!r) return { status: "missing", error: "Notification not found." };
@@ -87,7 +87,7 @@ export interface NotificationLogRow {
 
 /** Latest notifications for the admin log, optionally filtered by status. */
 export async function listNotifications(filter: { status?: string; limit?: number } = {}): Promise<NotificationLogRow[]> {
-  const rows = await db()<{ id: string; event: string; audience: string; channel: string; recipient: string; status: string; attempts: number; last_error: string | null; booking_id: string | null; reference: string | null; created_at: Date }[]>`
+  const rows = await partnerSql()<{ id: string; event: string; audience: string; channel: string; recipient: string; status: string; attempts: number; last_error: string | null; booking_id: string | null; reference: string | null; created_at: Date }[]>`
     select n.id, n.event, n.audience, n.channel, n.recipient, n.status, n.attempts, n.last_error, n.booking_id, b.reference, n.created_at
     from notifications n left join bookings b on b.id = n.booking_id
     where (${filter.status ?? null}::text is null or n.status::text = ${filter.status ?? null})
@@ -101,7 +101,7 @@ export async function listNotifications(filter: { status?: string; limit?: numbe
 /** Retry failed/stuck notifications (called by cron). */
 export async function retryNotifications(limit = 50): Promise<{ retried: number }> {
   const settings = await getSettings();
-  const sql = db();
+  const sql = partnerSql();
   const rows = await sql<{ id: string; event: NotificationEvent; audience: PlannedDelivery["audience"]; channel: PlannedDelivery["channel"]; recipient: string; body: string; vars: TemplateVars }[]>`
     select id, event, audience, channel, recipient, body, vars from notifications
     where status in ('failed', 'queued') and attempts < ${MAX_ATTEMPTS} and created_at < now() - interval '1 minute'

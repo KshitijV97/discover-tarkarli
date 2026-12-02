@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { setupTestDb } from "@/test/integration/harness";
-import { listPublishedListings, getPublishedStayBySlug } from "./listings-repo";
-import { isPartnerActive, listPartners, PartnerError, setPartnerStatus } from "./partners-repo";
+import { listPublishedListings, getPublishedStayBySlug } from "./platform-listings-repo";
+import { isPartnerActive, listPartners, PartnerError, setPartnerStatus } from "./platform-partners-repo";
 
 const t = setupTestDb();
 const DADA = "dada-vengurlekars-beach-house";

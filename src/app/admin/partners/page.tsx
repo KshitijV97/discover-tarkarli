@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { requireAdmin } from "@/lib/server/session";
-import { listPartners } from "@/lib/server/partners-repo";
+import { listPartners } from "@/lib/server/platform-partners-repo";
 import { Card } from "@/components/ui/Card";
 import { setPartnerStatusAction } from "./actions";
 

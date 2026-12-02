@@ -1,5 +1,5 @@
 import "server-only";
-import { db } from "./db";
+import { partnerSql } from "./db";
 import { rupeesToPaise, type Paise } from "@/lib/money";
 import type { ISODate } from "@/lib/dates";
 
@@ -26,7 +26,7 @@ const toRoom = (r: RoomRow): Room => ({
 });
 
 export async function listActiveRooms(): Promise<Room[]> {
-  const rows = await db()<RoomRow[]>`
+  const rows = await partnerSql()<RoomRow[]>`
     select id, name, slug, description, max_occupancy, base_price, photos, amenities
     from rooms where active order by sort_order, name`;
   return rows.map(toRoom);
@@ -34,15 +34,15 @@ export async function listActiveRooms(): Promise<Room[]> {
 
 export async function getRoomsByIds(ids: string[]): Promise<Room[]> {
   if (ids.length === 0) return [];
-  const rows = await db()<RoomRow[]>`
+  const rows = await partnerSql()<RoomRow[]>`
     select id, name, slug, description, max_occupancy, base_price, photos, amenities
-    from rooms where active and id in ${db()(ids)}`;
+    from rooms where active and id in ${partnerSql()(ids)}`;
   return rows.map(toRoom);
 }
 
 /** Room ids that are free for every night of [checkIn, checkOut). */
 export async function getAvailableRoomIds(checkIn: ISODate, checkOut: ISODate): Promise<string[]> {
-  const sql = db();
+  const sql = partnerSql();
   await sql`select expire_stale_bookings()`;
   const rows = await sql<{ id: string }[]>`
     select r.id from rooms r
@@ -56,7 +56,7 @@ export async function getAvailableRoomIds(checkIn: ISODate, checkOut: ISODate): 
 
 /** For each night in [from, to): how many active rooms are free. */
 export async function getNightlyAvailability(from: ISODate, to: ISODate): Promise<{ total: number; free: Record<ISODate, number> }> {
-  const sql = db();
+  const sql = partnerSql();
   await sql`select expire_stale_bookings()`;
   const rows = await sql<{ night: ISODate; free: number }[]>`
     select d::date as night,

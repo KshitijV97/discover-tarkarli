@@ -4,17 +4,20 @@ import { zonedTimeToUtc, type ISODate } from "@/lib/dates";
 
 type Sql = ReturnType<typeof postgres>;
 
+/** Golden Tide Retreat, Partner #1 (migration 0007). Raw test inserts must name a Partner. */
+export const PARTNER_1 = '00000000-0000-4000-8000-000000000001'
+
 export async function makeRoom(sql: Sql, o: { name?: string; priceRupees?: number; maxOccupancy?: number } = {}) {
   const name = o.name ?? `Room ${Math.random().toString(36).slice(2, 7)}`;
   const [r] = await sql<{ id: string }[]>`
-    insert into rooms (name, slug, max_occupancy, base_price)
-    values (${name}, ${name.toLowerCase().replace(/\W+/g, "-")}, ${o.maxOccupancy ?? 2}, ${o.priceRupees ?? 5000})
+    insert into rooms (partner_id, name, slug, max_occupancy, base_price)
+    values (${PARTNER_1}, ${name}, ${name.toLowerCase().replace(/\W+/g, "-")}, ${o.maxOccupancy ?? 2}, ${o.priceRupees ?? 5000})
     returning id`;
   return r.id;
 }
 
 export async function setSetting(sql: Sql, key: string, value: unknown) {
-  await sql`insert into settings (key, value) values (${key}, ${sql.json(value as never)})
+  await sql`insert into settings (partner_id, key, value) values (${PARTNER_1}, ${key}, ${sql.json(value as never)})
             on conflict (partner_id, key) do update set value = excluded.value`;
 }
 

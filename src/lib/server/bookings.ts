@@ -1,7 +1,7 @@
 import "server-only";
 import crypto from "node:crypto";
 import type { Sql, TransactionSql } from "postgres";
-import { db } from "./db";
+import { begin, currentPartnerId, partnerSql } from "./db";
 import { getSettings } from "./settings-repo";
 import { getRoomsByIds } from "./rooms-repo";
 import { notify } from "./notify";
@@ -96,13 +96,13 @@ export async function createBooking(
     const reference = newReference();
     const accessToken = newToken();
     try {
-      const bookingId = await db().begin(async (tx) => {
+      const bookingId = await begin(async (tx) => {
         await tx`select expire_stale_bookings()`;
         const [b] = await tx<{ id: string }[]>`
-          insert into bookings (user_id, reference, access_token, guest_name, guest_phone, guest_email, num_guests,
+          insert into bookings (partner_id, user_id, reference, access_token, guest_name, guest_phone, guest_email, num_guests,
                                 check_in, check_out, status, expires_at,
                                 subtotal_amount, tax_amount, total_amount, deposit_amount)
-          values (${input.userId ?? null}, ${reference}, ${accessToken}, ${input.guest.name.trim()}, ${phone}, ${input.guest.email.trim().toLowerCase()},
+          values (${currentPartnerId()}, ${input.userId ?? null}, ${reference}, ${accessToken}, ${input.guest.name.trim()}, ${phone}, ${input.guest.email.trim().toLowerCase()},
                   ${numGuests}, ${input.checkIn}, ${input.checkOut}, ${status}, ${expiresAt},
                   ${paiseToRupeesString(quote.subtotal)}, ${paiseToRupeesString(quote.tax)},
                   ${paiseToRupeesString(quote.total)}, ${paiseToRupeesString(quote.deposit)})
@@ -143,7 +143,7 @@ async function insertMeals(tx: Tx, bookingId: string, lines: MealLine[]) {
   if (lines.length === 0) return;
   await tx`insert into booking_meals ${tx(
     lines.map((m) => ({
-      booking_id: bookingId, date: m.date, meal_type: m.mealType, quantity: m.quantity,
+      partner_id: currentPartnerId(), booking_id: bookingId, date: m.date, meal_type: m.mealType, quantity: m.quantity,
       price_at_booking: paiseToRupeesString(m.unitPrice), gst_rate: m.gstRate, included_free: m.includedFree,
     })),
   )}`;
@@ -204,13 +204,13 @@ function toDetail(loaded: NonNullable<Awaited<ReturnType<typeof loadBooking>>>, 
 }
 
 export async function getBookingById(id: string): Promise<BookingDetail | null> {
-  const [settings, loaded] = await Promise.all([getSettings(), loadBooking(db(), { id })]);
+  const [settings, loaded] = await Promise.all([getSettings(), loadBooking(partnerSql(), { id })]);
   return loaded ? toDetail(loaded, settings) : null;
 }
 
 export async function getBookingByToken(token: string): Promise<BookingDetail | null> {
   if (!token || token.length > 64) return null;
-  const [settings, loaded] = await Promise.all([getSettings(), loadBooking(db(), { token })]);
+  const [settings, loaded] = await Promise.all([getSettings(), loadBooking(partnerSql(), { token })]);
   return loaded ? toDetail(loaded, settings) : null;
 }
 
@@ -227,7 +227,7 @@ export async function updateBookingMeals(
   const settings = await getSettings();
   const now = opts.now ?? new Date();
 
-  const loaded = await db().begin(async (tx) => {
+  const loaded = await begin(async (tx) => {
     const current = await loadBooking(tx, where, true);
     if (!current) throw new BookingError("NOT_FOUND", "Booking not found.");
     const b = current.row;
@@ -275,7 +275,7 @@ export interface BookingSummary {
 }
 
 export async function listBookingsForUser(userId: string, verifiedEmail: string | null): Promise<BookingSummary[]> {
-  const rows = await db()<{
+  const rows = await partnerSql()<{
     reference: string; access_token: string; check_in: ISODate; check_out: ISODate; status: BookingStatus;
     num_guests: number; total_amount: string; deposit_paid: boolean; rooms: string | null; photo: string | null;
   }[]>`

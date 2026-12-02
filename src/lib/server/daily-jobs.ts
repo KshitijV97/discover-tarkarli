@@ -1,5 +1,5 @@
 import "server-only";
-import { db } from "./db";
+import { partnerSql } from "./db";
 import { getSettings } from "./settings-repo";
 import { getBookingById } from "./bookings";
 import { notify, retryNotifications } from "./notify";
@@ -7,7 +7,7 @@ import { addDays, formatDate, todayInTz, type ISODate } from "@/lib/dates";
 
 export async function runDailyJobs() {
   const settings = await getSettings();
-  const sql = db();
+  const sql = partnerSql();
   const today = todayInTz(settings.property.timezone);
 
   const [{ expired }] = await sql<{ expired: number }[]>`select expire_stale_bookings() as expired`;

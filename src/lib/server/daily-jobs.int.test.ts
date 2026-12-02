@@ -1,6 +1,6 @@
 import { describe, expect, it, beforeAll, afterAll } from "vitest";
 import { setupTestDb } from "@/test/integration/harness";
-import { makeRoom, guest, withFakePaymentKeys, withoutPaymentKeys } from "@/test/integration/factories";
+import { PARTNER_1, makeRoom, guest, withFakePaymentKeys, withoutPaymentKeys } from "@/test/integration/factories";
 import { addDays, todayInTz } from "@/lib/dates";
 import { createBooking } from "./bookings";
 import { runDailyJobs } from "./daily-jobs";
@@ -37,8 +37,8 @@ describe("daily jobs", () => {
         checkIn: addDays(today, 10), checkOut: addDays(today, 12), rooms: [{ roomId: room, guests: 3 }], meals: [], guest,
       });
       // Put a dinner on tomorrow's date directly, so the test doesn't depend on the time of day it runs.
-      await t.sql`insert into booking_meals (booking_id, date, meal_type, quantity, price_at_booking, gst_rate)
-                  select id, ${addDays(today, 1)}, 'dinner', 2, 650, 5 from bookings where reference = ${reference}`;
+      await t.sql`insert into booking_meals (partner_id, booking_id, date, meal_type, quantity, price_at_booking, gst_rate)
+                  select partner_id, id, ${addDays(today, 1)}, 'dinner', 2, 650, 5 from bookings where reference = ${reference}`;
 
       const first = await runDailyJobs();
       expect(first.kitchenSummaryFor).toBe(addDays(today, 1));

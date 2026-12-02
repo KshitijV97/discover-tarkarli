@@ -1,7 +1,7 @@
 import "server-only";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
-import type { UserRole } from "./users-repo";
+import type { UserRole } from "./platform-users-repo";
 
 export interface SessionUser {
   id: string;

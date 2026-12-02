@@ -4,7 +4,7 @@ import { pageMetadata } from "@/lib/seo";
 import { listActiveRooms } from "@/lib/server/rooms-repo";
 import { listActiveMenuItems } from "@/lib/server/menu-repo";
 import { notFound } from "next/navigation";
-import { isPartnerActive } from "@/lib/server/partners-repo";
+import { isPartnerActive } from "@/lib/server/platform-partners-repo";
 import { getSettings } from "@/lib/server/settings-repo";
 import { todayInTz } from "@/lib/dates";
 import { Hero } from "@/components/home/Hero";
