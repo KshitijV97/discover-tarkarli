@@ -13,7 +13,7 @@
 | Level | What it proves | Speed | Runs | Command (planned unless noted) |
 |---|---|---|---|---|
 | **Unit** | Pure rules: pricing, GST, cutoff, occupancy, notification routing, settings schema, roles | seconds | every pre-push, every CI run | `npm test` (exists) |
-| **Integration** | Things only Postgres can prove: no double-booking (`23P01`→409), triggers, idempotent payments, settings round-trip, price snapshots, cron jobs, tenant isolation | 1–3 min | **in the background**, and as its own CI job | `npm run test:integration` |
+| **Integration** | Things only Postgres can prove: no double-booking (`23P01`→409), triggers, idempotent payments, settings round-trip, price snapshots, cron jobs, **Partner isolation (a standing group: `src/test/integration/isolation.int.test.ts`; every release must pass it, and a new Partner-owned table must be added to it or the meta-test TC-TEN-15 fails)** | 1–3 min | **in the background**, and as its own CI job | `npm run test:integration` |
 | **API/E2E** | Real journeys through the running app | 3–10 min | CI on `main`, before a release | `npm run test:e2e` (Playwright) |
 | **Manual** | Look and feel, real providers (Razorpay, WhatsApp, SMS, Google), anything flaky to automate | you | per release, per suite | [manual-test-plan.md](manual-test-plan.md) |
 

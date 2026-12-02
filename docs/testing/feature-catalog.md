@@ -51,7 +51,7 @@ Status: **Built** · **Partial** · **Planned**. "Cases" counts cases in the man
 | F-A11Y | Accessibility | Built | `TC-A11Y-*` | |
 | F-PERF | Performance budgets | Built | `TC-PERF-*` | |
 | F-CHN | Room types and channel sync (iCal, OTAs) | Planned | – | |
-| F-TEN | Multi-tenancy (tenants, domains, isolation, cells) | Planned | – | Core in [plans/01](../plans/01-tenancy-core.md). Isolation cases are a standing regression group |
+| F-TEN | Multi-tenancy (tenants, domains, isolation, cells) | Partial | `TC-TEN-*` | Core isolation built (plan 01: partner_id, RLS, isolation suite); domains, roles and cells planned. Core in [plans/01](../plans/01-tenancy-core.md). Isolation cases are a standing regression group |
 | F-FLG | Feature flags: entitlements and preferences | Planned | – | |
 | F-ONB | Partner applications and approval | Planned | – | [plans/02](../plans/02-consoles-and-roles.md). |
 | F-BILL | SaaS billing | Planned | – | |
