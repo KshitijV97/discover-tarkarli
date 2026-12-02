@@ -19,7 +19,7 @@ insert into rooms (name, slug, description, max_occupancy, base_price, amenities
   ('Palm Nook', 'palm-nook',
    'A cosy hideaway under the coconut palms, perfect for solo travellers or couples.',
    2, 3200, '{"Garden view","Double bed","Fan + AC"}', 6)
-on conflict (slug) do nothing;
+on conflict do nothing;
 
 insert into menu_items (name, description, category, price, veg, sort_order)
 select * from (values
