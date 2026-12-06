@@ -15,6 +15,8 @@ export const rootMetadata: Metadata = {
   title: { default: brand.name, template: `%s · ${brand.name}` },
   description: brand.description,
   applicationName: brand.name,
+  // Google Search Console ownership check (renders the google-site-verification meta tag).
+  verification: { google: "mB-qDCAhVQJMzB2257v-WeGv5mjpOV0vn3ALuzVaE1w" },
   openGraph: {
     type: "website",
     siteName: brand.name,
