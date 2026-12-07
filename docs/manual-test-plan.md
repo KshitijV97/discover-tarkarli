@@ -1,6 +1,6 @@
 # Manual test plan
 
-How to test every built feature by hand. Strategy and automation: [README.md](README.md). Feature list: [feature-catalog.md](feature-catalog.md).
+How to test every built feature by hand. Strategy and automation: [testing.md](testing.md).
 
 **How to read a case:** `Suite` = smallest suite containing it (**S**moke ⊂ sa**N**ity ⊂ **R**egression, so a Smoke case is also run in Sanity and Regression). `Auto` = the highest level it can be automated at (`unit`, `int` = integration, `e2e`, `manual` = needs a real provider or human judgement).
 
@@ -24,10 +24,10 @@ Copy `.env.example` to `.env.local`. Choose a **mode**, because behaviour differ
 - **Guest:** any Google account not in the lists below.
 - **Staff:** a Google account whose email is in `STAFF_EMAILS`.
 - **Admin:** a Google account whose email is in `ADMIN_EMAILS`. Restart the dev server after changing the lists.
-- Google sign-in needs the OAuth client from [auth.md](../auth.md#todo-set-up-google-sign-in). Until it is set up, skip `TC-AUTH-*`, `TC-ACC-*` and the admin cases.
+- Google sign-in needs the OAuth client from [auth.md](auth.md#todo-set-up-google-sign-in). Until it is set up, skip `TC-AUTH-*`, `TC-ACC-*` and the admin cases.
 
 ### Razorpay test payments (Mode B)
-Use Razorpay's published test values: card `4111 1111 1111 1111`, any future expiry, any CVV, any OTP; UPI `success@razorpay` succeeds and `failure@razorpay` fails. Details: [razorpay-onboarding.md](../razorpay-onboarding.md).
+Use Razorpay's published test values: card `4111 1111 1111 1111`, any future expiry, any CVV, any OTP; UPI `success@razorpay` succeeds and `failure@razorpay` fails. Details: [owner checklist](owner-checklist.md).
 
 ### Useful queries
 ```bash
@@ -275,16 +275,12 @@ Run after every deploy. Cases are marked **S** below; this is the checklist:
 ## Running a session
 1. Pick the suite. Record the build (`git rev-parse --short HEAD`) and the mode (A/B/C).
 2. Work down the cases. For each, mark pass or fail and add a note on failure.
-3. Append results to `docs/testing/manual-results.csv`:
-   ```
-   caseId,date,tester,result,notes,build
-   TC-BKG-01,2026-11-05,kshitij,pass,,21df454
-   ```
+3. Note the result next to each case (a copy of the list works).
 4. File each failure as a fix. Never mark a case passing "except for…".
 5. A suite passes only when **every** case in it passes.
 
 ## Planned features (cases to be written with the feature)
-F-OTP, F-REF, F-INV, F-ALC, F-ACT, F-TOUR, F-ASSIST, F-CHK, F-KYC, F-REG, F-SHOP, F-SHIP, F-FOLIO, F-QRG, F-REQ, F-FDBK, F-PERK (draft cases are in their docs), F-CHN, F-TEN, F-FLG, F-ONB, F-BILL, and the Discover Tarkarli features in [../plans/](../plans/README.md) (whose cases are already drafted per slice). For each, write the cases first (see [feature-catalog.md](feature-catalog.md#adding-a-feature)). Multi-tenancy brings a **standing isolation group** that every release must pass:
+F-OTP, F-REF, F-INV, F-ALC, F-ACT, F-TOUR, F-ASSIST, F-CHK, F-KYC, F-REG, F-SHOP, F-SHIP, F-FOLIO, F-QRG, F-REQ, F-FDBK, F-PERK, F-CHN, F-TEN, F-FLG, F-ONB, F-BILL, and the Discover Tarkarli features in [roadmap](roadmap.md). For each, write the cases first (see [testing.md](testing.md)). Multi-tenancy brings a **standing isolation group** that every release must pass:
 
 | ID | Case | Suite |
 |---|---|---|

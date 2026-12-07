@@ -11,7 +11,7 @@ type Ctx = { params: { channel: string; slug: string } };
 const clientIp = (req: NextRequest) => req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
 
 /**
- * Tracked WhatsApp / call link (docs/plans/13-enquiry-tracking.md).
+ * Tracked WhatsApp / call link (plan 13 in docs/roadmap.md).
  * The destination comes from the Partner's published listing, never from the URL,
  * so this cannot be used as an open redirect. Counting is best-effort and never
  * delays or blocks the redirect.

@@ -23,4 +23,4 @@ update partners set status = 'suspended' where slug = '<slug>';  -- or 'active'
 ```
 (Direct SQL skips the audit row; prefer the page or the script.)
 
-Future: the same action becomes the `set_partner_status` tool of the Platform MCP server (docs/plans/12-platform-mcp-server.md).
+Future: the same action becomes the `set_partner_status` tool of the Platform MCP server (plan 12 in docs/roadmap.md).

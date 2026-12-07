@@ -1,5 +1,5 @@
 ## Requirement
-<!-- The request in the owner's words, and the requirement it serves (link to docs/context/requirements.md section, or the TODO doc). -->
+<!-- The request in the owner's words, and the requirement it serves (link to the roadmap item or issue). -->
 
 ## What changed
 <!-- Plain summary, file or area by area. -->
@@ -25,11 +25,7 @@
 
 ## Docs updated
 - [ ] Relevant file in `docs/` updated in this PR
-- [ ] `docs/context/history.md` and `handoff.md` updated if the state changed
-
-## Release
-- Version bump in this PR: <!-- none / patch / minor / major -->
-- Proposed tag after merge: <!-- vX.Y.Z -->
+- [ ] `docs/roadmap.md` updated if a plan slice or feature changed state
 
 ## Open items for the owner
 <!-- Decisions, copy or policy the owner must confirm before or after release. -->

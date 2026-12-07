@@ -50,16 +50,16 @@ The hard parts of a hospitality platform are built and tested for one property:
 - **Portable, tested core**: pure domain logic, provider interfaces, CI, integration tests, a feature catalog.
 
 ## What changes (technical direction)
-These turn the single-property app into the platform. Most are already planned in [multi-tenancy.md](multi-tenancy.md); the vision changes their priority and adds a marketplace layer.
+These turn the single-property app into the platform. Most are planned in the [roadmap](roadmap.md); the vision changes their priority and adds a marketplace layer.
 
-1. **Tenancy first.** `tenants`, `tenant_id` on every owned table, row-level security, per-tenant settings and credentials. Golden Tide Retreat is tenant #1 and the canary. ([multi-tenancy.md](multi-tenancy.md))
+1. **Tenancy first.** `tenants`, `tenant_id` on every owned table, row-level security, per-tenant settings and credentials. Golden Tide Retreat is tenant #1 and the canary. ([roadmap](roadmap.md))
 2. **Partner types.** A tenant can be a stay, an activity operator or a kitchen. Each type turns on a set of modules (rooms, meals, activities, à la carte).
 3. **Marketplace layer.** Cross-tenant search and availability (by dates, guests, area, price), partner listing pages, reviews, and a trip basket that can hold items from several partners.
-4. **Multi-partner checkout and payouts.** One payment, split to partners with Razorpay Route (linked accounts), with the platform's commission recorded per line. ([future-services.md](future-services.md))
-5. **Experiences.** Operator-owned activities with slots, capacity, waivers and weather cancellation. ([future-services.md](future-services.md))
+4. **Multi-partner checkout and payouts.** One payment, split to partners with Razorpay Route (linked accounts), with the platform's commission recorded per line. ([roadmap](roadmap.md))
+5. **Experiences.** Operator-owned activities with slots, capacity, waivers and weather cancellation. ([roadmap](roadmap.md))
 6. **Destination content.** Guides, seasons, maps and travel info for Tarkarli, Malvan, Devbag and Sindhudurg, managed as content, not code.
-7. **Partner onboarding.** A partner goes live in under 15 minutes from a phone: details, rooms, photos, payout KYC, done. ([saas-billing.md](saas-billing.md) for plans)
-8. **Room types and channel sync**, so partners already on OTAs keep one calendar. ([channel-sync.md](channel-sync.md))
+7. **Partner onboarding.** A partner goes live in under 15 minutes from a phone: details, rooms, photos, payout KYC, done. ([roadmap](roadmap.md))
+8. **Room types and channel sync**, so partners already on OTAs keep one calendar. ([roadmap](roadmap.md))
 
 **Design rule from today:** write every new feature as if many partners and a marketplace will use it. New tables include `tenant_id`. Nothing new assumes a single property.
 
@@ -69,7 +69,7 @@ These turn the single-property app into the platform. Most are already planned i
 - **Repeatable.** Once the model works for one coastal destination, the same platform can launch the next one (Devbag, Vengurla, Ganpatipule and beyond) as a new destination on the same core.
 
 ## Decisions (2026-11-24)
-These were settled in a grilling session. The vocabulary is in [GLOSSARY.md](../GLOSSARY.md), the ADRs are 018 and 019 in [decisions.md](decisions.md), and the build plans are in [plans/](plans/README.md).
+These were settled in a grilling session. The vocabulary is in [GLOSSARY.md](../GLOSSARY.md), the ADRs are 018 and 019 in [decisions.md](decisions.md), and the build plans are in the [roadmap](roadmap.md).
 - **Money:** each Partner is the merchant of record and is paid directly (pay at property or UPI, Razorpay later). The Platform holds no guest money. It stays ready to pivot to a Razorpay Route marketplace (ADR 018).
 - **GST:** the owner starts as an unregistered proprietor. Stays are booked on the Partner's own Partner site (SaaS framing), to stay outside GST Section 9(5) (ADR 019). Each Partner has a Tax profile: unregistered, regular or composition. A CA must confirm before launch.
 - **Revenue:** free basic Listings for Partners, with Usage metered from day one so it can be charged later, plus paid Featured slots. Public listings (government or non-profit) and Places of interest are always free.
@@ -78,4 +78,4 @@ These were settled in a grilling session. The vocabulary is in [GLOSSARY.md](../
 - **Languages:** English, Marathi and Hindi from day 1, with Malvani and Konkani flavour phrases.
 - **Brand:** water sports, Malvani food, beach life, Maratha navy history and Sindhudurg Fort.
 - **Partners** start applications themselves, and the Owner approves them. The Partner console is an installable PWA with an offline action queue.
-- **Still open:** the first pilot Partners (see [plans/00](plans/00-owner-actions.md)).
+- **Still open:** the first pilot Partners (see the [owner checklist](owner-checklist.md)).
