@@ -96,7 +96,7 @@ Partner-owned data is reached through one choke point, `src/lib/server/db.ts`:
 - `db()` is only for `db.ts` and `platform-*` repos (TC-TEN-09). `withPlatform(fn)` has no Partner, so `partnerSql()` throws inside it; only `platform-*` repos may use it (TC-TEN-17).
 - `resolvePartner(request?)` in `partner-context.ts` decides which Partner a request serves: Partner #1 until plan 03.
 - Cross-Partner repos are named `platform-*`. They connect as the owner role, which is exempt from the policies (we do not `force row level security`, or the owner could no longer read across Partners).
-- **Operational:** the migration creates the `app_partner` role and grants it table access, and the connecting role must be allowed to `set role` to it (it is made a member). A request holds its transaction for its whole duration, and `notify` sends after commit.
+- **Operational:** the migration creates the `app_partner` role and grants it table access, and the connecting role must be allowed to `set role` to it (it is made a member). On PG16+ that needs the SET option, which migration 0012 grants; if a host still refuses, `withPartner` throws an error that names the fix (`grant app_partner to <user> with set true`). Local Docker and CI connect as a superuser and cannot show this failure, so the regression test `app-partner-grant.int.test.ts` uses a non-superuser role. A request holds its transaction for its whole duration, and `notify` sends after commit.
 
 ## Extension points
 

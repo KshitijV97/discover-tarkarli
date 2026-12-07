@@ -71,7 +71,17 @@ export function withPartner<T>(partnerId: string, fn: () => Promise<T>): Promise
   return db()
     .begin(async (tx) => {
       await tx`select set_config('app.partner_id', ${partnerId}, true)`;
-      await tx.unsafe("set local role app_partner");
+      try {
+        await tx.unsafe("set local role app_partner");
+      } catch (err) {
+        if ((err as { code?: string }).code === "42501") {
+          throw new Error(
+            "The database user may not `set role app_partner`. Run as an admin: grant app_partner to <the DATABASE_URL user> with set true; (see docs/multi-tenancy.md)",
+            { cause: err },
+          );
+        }
+        throw err;
+      }
       return scope.run({ kind: "partner", partnerId, tx, afterCommit: queued }, fn);
     })
     .then(async (result) => {
