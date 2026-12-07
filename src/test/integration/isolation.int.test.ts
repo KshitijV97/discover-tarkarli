@@ -1,5 +1,5 @@
 /**
- * Plan 01 S4: the standing isolation group. Every release must pass it (docs/testing/README.md).
+ * Plan 01 S4: the standing isolation group. Every release must pass it (docs/testing.md).
  * Partner A is Dada's Beach House and Partner B is Hotel Vedansh (both exist from migration 0007).
  * Each gets a row in every Partner-owned table; then A tries to read, change and delete B's.
  */

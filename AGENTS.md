@@ -1,43 +1,46 @@
 # AGENTS.md
 
-Instructions for any AI coding agent working in this repository (Claude Code, OpenAI Codex, OpenCode, Z.ai GLM, Gemini CLI, Cursor, and others). This file is the harness-neutral entry point. Tool-specific files (`CLAUDE.md`) point here.
+The single entry point for any AI coding agent or new contributor (Claude Code, Codex, OpenCode, Z.ai GLM, Gemini CLI, Cursor and others). `CLAUDE.md` imports this file. Rules, invariants and commands live **here and nowhere else**; everything else is linked.
 
-## Read first, in this order
-1. **This file**: commands, rules, invariants.
-   Then **[docs/vision.md](docs/vision.md)**: where the product is going (marketplace + partners).
-2. **[docs/context/README.md](docs/context/README.md)**: the full context pack. Requirements, working rules, decision history, and the current handoff state.
-3. **[docs/README.md](docs/README.md)**: detailed technical docs (architecture, booking rules, data model, payments, auth, admin, deployment).
+## Read first
+1. This file.
+2. [docs/vision.md](docs/vision.md) (where the product is going) and [docs/roadmap.md](docs/roadmap.md) (what is built, in flight and planned).
+3. [docs/README.md](docs/README.md): the index of technical docs (architecture, booking rules, data model, payments, auth, admin, deployment, decisions). [GLOSSARY.md](GLOSSARY.md) defines the vocabulary (Partner, Listing, Partner site, Usage).
 
 ## What this project is
-**Discover Tarkarli** (discovertarkarli.com, in progress): a destination platform for booking stays, food and experiences on the Tarkarli / Malvan coast, with local businesses as partners (tenants). Today the code runs one property, **Golden Tide Retreat**, a 6-room beachfront homestay with a restaurant, which becomes partner #1. Guests book rooms, plan meals and pay a deposit online. Staff get WhatsApp, Telegram and SMS updates. Direction and the technical changes it drives: [docs/vision.md](docs/vision.md). The codebase is **copyright Kshitij Vengurlekar, under a restricted licence** (see [LICENSE](LICENSE)). Do not copy, publish or redistribute code outside the owner's direction.
+**Discover Tarkarli** (discovertarkarli.com): a destination platform for booking stays, food and experiences on the Tarkarli / Malvan coast, with local businesses as Partners (tenants). Today the code runs one property, **Golden Tide Retreat** (6-room beachfront homestay with a restaurant), which is Partner #1, plus a lightweight listings layer for Partners #2 and #3. Guests book rooms, plan meals and pay a deposit online. Staff get WhatsApp, Telegram and SMS updates. The codebase is **copyright Kshitij Vengurlekar, under a restricted licence** ([LICENSE](LICENSE)); do not copy, publish or redistribute code outside the owner's direction. **The repo is public.**
 
-Stack: Next.js 14 App Router · TypeScript (strict) · Tailwind · PostgreSQL via `postgres.js` · Razorpay · Auth.js · Vitest.
-
-**Portability is a hard requirement.** No supabase-js, no Vercel-only APIs, no vendor SDK lock-in. Everything must run on any Node host with any Postgres.
+Stack: Next.js 14 App Router · TypeScript (strict) · Tailwind · PostgreSQL via `postgres.js` · Razorpay · Auth.js · Vitest. Hosted on Vercel + Supabase, but **portability is a hard requirement**: no supabase-js, no Vercel-only APIs, no vendor lock-in. It must run on any Node host with any Postgres. Indian context throughout: INR, GST, IST, WhatsApp and SMS (DLT rules), UPI via Razorpay.
 
 ## Commands
 ```bash
-npm run dev            # http://localhost:3000
-npm run typecheck      # tsc --noEmit
+npm run dev                # http://localhost:3000
+npm run typecheck          # tsc --noEmit
 npm run lint
-npm test               # vitest (src/**/*.test.ts)
 npm run build
-npm run db:up          # local Postgres 16 in Docker (port 54329)
-npm run db:migrate     # apply db/migrations/*.sql to $DATABASE_URL
-npm run db:seed        # idempotent sample data + default settings
+npm run db:up              # local Postgres 16 in Docker (port 54329, postgres://postgres:postgres@localhost:54329/golden_tide)
+npm run db:migrate         # apply db/migrations/*.sql to $DATABASE_URL
+npm run db:seed            # idempotent sample data + default settings
+npm test                   # unit tests (src/**/*.test.ts)
+npm run test:integration   # real Postgres 16 (*.int.test.ts); no Docker needed
+npm run smoke -- <url>     # read-only HTTP check of a running site, safe on production
 ```
-Before committing: `npm run typecheck && npm run lint && npm test`. The pre-push hook runs the same; CI re-checks every push. Smoke-check a running site with `npm run smoke -- <url>`. Database rules are covered by `npm run test:integration` (real Postgres; add cases in `src/lib/server/*.int.test.ts` with `setupTestDb()`).
+Before committing: `npm run typecheck && npm run lint && npm test`. The pre-push hook (`.githooks/pre-push`) runs the same, and CI re-checks every push. Copy `.env.example` to `.env.local`; without payment or channel credentials, bookings confirm instantly and notifications are logged as `skipped`. See [docs/testing.md](docs/testing.md).
 
-## Working rules (short form; full list in docs/context/rules.md)
-- **Ask few, decide the rest.** Ask only the 3 to 4 questions that change the design, as multiple choice with a recommended default. Take sensible defaults for everything else and record them.
-- **Never work around credentials or sandboxes.** If a secret, connection string or network route is wrong or blocked, stop and ask the owner for the exact value or command. Do not probe, derive or disable anything to get past it.
-- **Changes go through a pull request** (ADR 020 in [docs/decisions.md](docs/decisions.md)). Branch from `main`, commit, push the branch, and open a PR. Never push to `main`. Pushing a branch creates a Vercel preview. The owner merges, and the merge deploys production. No tags or releases are needed.
-- **Commits are the owner's.** Plain-English messages. **No `Co-Authored-By` or AI attribution trailers.**
-- **Guardrails still apply:** before opening or updating a PR, make sure there are no blatant syntax or type errors (`npm run typecheck`). Ask first before messages to guests or staff, and before changing live prices or policy copy.
-- **Update the docs in the same change** whenever behaviour, schema, settings, env vars or endpoints change.
-- **Report outcomes faithfully.** If a check fails or was not run, say so.
+## Working rules
+- **Ask few, decide the rest.** Ask only the 3 to 4 questions that change the design, as multiple choice with a recommended default. Take sensible defaults for everything else and record them. Act on clear requests.
+- **Never work around credentials or sandboxes.** If a secret, connection string or network route is wrong or blocked, stop and ask the owner for the exact value or command. Do not probe, derive or disable anything to get past it. Name the value needed and where to find it.
+- **Secrets never enter git, logs, chat or PR text.** They are not in git: `.env.local` and `.env.production.local` are local only, production values live in Vercel. If the machine or tool changes, the owner copies them securely.
+- **Changes go through a pull request** (ADR 020). Branch from an up-to-date `main`, commit, push the branch, open a PR. Never push to `main`. A pushed branch gets a Vercel preview; the owner merges, and merging deploys production. One plan slice is one PR. Agents never merge. No tags or releases.
+- **Commits:** plain-English messages. **No `Co-Authored-By` or other AI attribution trailers**, in commits or PR bodies.
+- **Production deploys apply migrations first** (`vercel-build`). Previews never touch the production database. Do not run migrations against production from a laptop unless the owner asks.
+- **Ask first** before messages to guests or staff, before changing live prices or policy copy, and before deleting or overwriting anything you have not looked at.
+- **Owner-only facts are not invented**: pet policy, dish list, prices and business details come from the owner ([docs/owner-checklist.md](docs/owner-checklist.md)).
+- **Don't commit personal media.** `photos/` and env files are gitignored; check `git status` before committing.
+- **Update the docs in the same change** whenever behaviour, schema, settings, env vars or endpoints change, and update [docs/roadmap.md](docs/roadmap.md) when a plan slice or feature changes state. Add an ADR to [docs/decisions.md](docs/decisions.md) when choosing between real alternatives.
+- **Report outcomes faithfully.** Lead with the outcome. If a check failed or was not run, say so. Do not claim a deploy, test or browser check that did not happen.
 
-## Architecture and invariants: do not break these
+## Invariants: do not break these
 - **No double-booking** is enforced by the `booking_rooms_no_overlap` exclusion constraint. `stay` and `blocks_inventory` are maintained by triggers; never set them by hand. Postgres error `23P01` maps to HTTP 409.
 - **Money is integer paise in code** and `numeric(12,2)` rupees in the DB. Use `rupeesToPaise` / `paiseToRupeesString`; display with `formatINR`.
 - **Dates are `YYYY-MM-DD` strings** (`ISODate`). Use `lib/dates.ts`. Wall-clock times go through `zonedTimeToUtc` with `settings.property.timezone`.
@@ -45,18 +48,15 @@ Before committing: `npm run typecheck && npm run lint && npm test`. The pre-push
 - **Price snapshots** on booking lines are fixed at creation. Edits keep existing prices.
 - **Payments are idempotent.** `recordPayment()` is called by the browser callback and the webhook. Keep it safe to repeat.
 - **`notify()` never throws** and runs after the DB commit. Pass a `dedupeKey` for anything that may fire twice.
-- **Build for many partners.** The repo is public. New tables include `partner_id` (see `GLOSSARY.md` and `docs/plans/`); new features must not assume a single property. Never commit secrets, real guest data or the owner's private photos.
+- **Build for many Partners.** New tables include `partner_id` and go into the isolation suite (`src/test/integration/isolation.int.test.ts`, or its meta-test fails). New features must not assume a single property.
+- **Pass JSON to SQL with `sql.json(value)`**, never `${JSON.stringify(value)}::jsonb`: postgres.js encodes it twice, the row becomes a JSON string, and readers silently fall back to defaults.
 - **Business values belong in `settings`** (zod field with a default in `lib/settings.ts`). Secrets belong in env.
-- **Motion respects reduced motion**: use `components/fx` primitives.
-- **Styling uses theme tokens only** (`bg-primary`, `text-muted`, …) from `src/theme/theme.config.ts`. No raw hex or Tailwind palette colours in components.
-- **Pure core, thin shell.** `lib/booking`, `lib/dates.ts`, `lib/money.ts`, `lib/settings.ts`, `lib/notifications/*` (domain), `lib/admin/settings-form.ts` do no I/O. `lib/server/*` has all DB and side effects (`import "server-only"`).
-- **Migrations are append-only.** Never edit an applied `db/migrations/NNNN_*.sql`. Add a new file.
-- Route handlers are thin: zod parse, call a service, `errorResponse()`.
+- **Motion respects reduced motion**: use `components/fx` primitives, not ad-hoc animation libraries.
+- **Styling uses theme tokens only** (`bg-primary`, `text-muted`, `rounded-card`, …) from `src/theme/theme.config.ts`. No raw hex or Tailwind palette colours in components. Mobile first, touch targets at least 44px.
+- **Pure core, thin shell.** `lib/booking`, `lib/dates.ts`, `lib/money.ts`, `lib/settings.ts`, `lib/notifications/{types,config,templates,plan,context}.ts` and `lib/admin/settings-form.ts` do no I/O and are unit-tested. `lib/server/*` has all DB access and side effects (`import "server-only"`).
+- **Every external integration sits behind an interface** with a fake for tests (extension points in [docs/architecture.md](docs/architecture.md)).
+- **Migrations are append-only.** Never edit an applied `db/migrations/NNNN_*.sql`; add a file.
+- **Route handlers are thin**: zod parse (`lib/booking/schemas.ts`), call a service, return errors through `errorResponse()` (`lib/server/http.ts`).
+- Server components load data; client components (`"use client"`) handle interaction. Path alias `@/` = `src/`.
 
-Full domain rules: [docs/booking-rules.md](docs/booking-rules.md). Why things are this way: [docs/decisions.md](docs/decisions.md).
-
-## Secrets
-Secrets are **not in git**. `.env.local` and `.env.production.local` are local only. If you change harness or machine, the owner must copy them securely (password manager or direct transfer). Never print their values, never commit them, never paste them into a prompt or a PR.
-
-## Current state
-See [docs/context/handoff.md](docs/context/handoff.md) for branch, deploy state, what is verified, and what is waiting on the owner.
+Domain rules (stays, meals, cutoff, GST, deposit, status flow): [docs/booking-rules.md](docs/booking-rules.md). Why things are this way: [docs/decisions.md](docs/decisions.md). Layers and module map: [docs/architecture.md](docs/architecture.md).

@@ -1,5 +1,5 @@
 /**
- * Pure rules for WhatsApp and call tap tracking (docs/plans/13-enquiry-tracking.md).
+ * Pure rules for WhatsApp and call tap tracking (plan 13 in docs/roadmap.md).
  * No I/O: the route handler and `lib/server/enquiry-repo.ts` do the work.
  */
 

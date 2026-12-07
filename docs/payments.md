@@ -49,7 +49,7 @@ sequenceDiagram
 | Meal edits after deposit paid | Total changes; deposit stays fixed; balance absorbs the difference. |
 
 ## Setup
-> Owner checklist with screenshots-level detail: [razorpay-onboarding.md](razorpay-onboarding.md).
+> Owner checklist with screenshots-level detail: [owner-checklist.md](owner-checklist.md#razorpay-onboarding).
 
 1. Razorpay Dashboard → **Account & Settings → API Keys** → generate **Test** keys.
 2. Set env: `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`.

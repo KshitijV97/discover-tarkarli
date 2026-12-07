@@ -84,7 +84,7 @@ export const site = {
     { title: "Pay a small deposit", body: "Secure your room online. The balance is settled at the property." },
   ],
   bookingBanner: photo("golden-hour-1"),
-  // Pet policy wording: confirm with the owner before launch (docs/marketing.md).
+  // Pet policy wording: confirm with the owner before launch (docs/owner-checklist.md).
   pets: {
     eyebrow: "Pet friendly",
     title: "Bring your pet. They're family here too.",

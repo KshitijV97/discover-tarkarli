@@ -1,82 +1,90 @@
 # Roadmap
 
-## ✅ Done
-- Project scaffold, schema, migrations, seed, theme system
-- Room booking: calendar with sold-out nights, live availability, multi-room, occupancy, DB-level no-double-booking
-- Meals: breakfast included, lunch/dinner headcounts, per-meal cutoff, price snapshots, guest meal editing
-- GST-exclusive pricing, configurable deposit
-- Notification framework: WhatsApp Cloud API, Telegram, SMS (MSG91/Twilio); outbox, dedupe, retries; daily balance reminders + kitchen summary
-- Razorpay deposit payments: orders, checkout, signature verification, webhook, holds, late-payment handling
-- Redesigned animated site (hero carousel, room carousels, bento, marquees, parallax, reveal-on-scroll)
-- Optional guest accounts + staff roles via Auth.js (Google); `/account` booking history; staff-gated `/admin`
-- **P0 quality foundation** (2026-11-13): pre-push hook, GitHub Actions CI (typecheck, lint, tests, migrations on Postgres 16, build, smoke), `[smoke]/[sanity]` test tags, `scripts/smoke.mjs`. See [quality-gates.md](quality-gates.md).
-- **P1 integration tests + feature matrix** (2026-11-13): 20 tests on real Postgres 16 (no double-booking incl. a race, triggers, snapshots, cutoff at booking, settings, idempotent and late payments, webhook signature, cron holds, kitchen summary), `test:integration:bg`, `test:status`, `test:matrix`, CI job summary.
-- **P2 finished** (2026-11-24): staff change dates, rooms, guests and meals (cutoff bypass); notifications editor (recipients, routes, wording); theme editor with live preview and contrast checks. Fixed a bug where every admin settings save was stored as a JSON string and ignored.
-- **P2 admin, slice 2** (2026-11-14): booking detail with check-in/out and cancel, desk payments (cash/UPI/card/bank), staff notes, message log with resend, rooms and menu editors, `admin_audit_log` with settings change history. See [admin.md](admin.md).
-- Admin dashboard, first slice: overview counts, bookings list filtered by date, and a settings editor for deposit, meals, GST, booking rules and property (admin-only, validated on the server). See [admin.md](admin.md).
+The one place for **what is built, what is in flight and what is planned**. Behaviour of built features lives in the reference docs ([README.md](README.md)); this file never describes how something works, only where it stands.
 
-## 📝 TODO (owner, not code)
-- **Razorpay onboarding**: create an account, test keys, webhook, KYC, live keys. Step-by-step: [razorpay-onboarding.md](razorpay-onboarding.md). Until then bookings confirm without online payment.
-- **Move hosting to India**: Vercel Montreal → Mumbai (`bom1`), Supabase Tokyo → Mumbai (`ap-south-1`). Easiest before go-live. Steps: [region-migration.md](region-migration.md).
-- **Google sign-in setup**: create the OAuth client in Google Cloud and set env vars. Steps: [auth.md](auth.md#todo-set-up-google-sign-in).
-- **Real photography**: replace the Unsplash placeholders in `src/content/site.ts` and `rooms.photos`.
-- **DigiLocker requester registration** (or pick an aggregator) for guest ID; approval takes time. See [guest-checkin.md](guest-checkin.md).
-- **FSSAI scope and GST rates for produce sales**: confirm before the shop goes live. See [produce-shop.md](produce-shop.md).
-- **Policy pages** (terms, cancellation/refund, privacy, contact), required for Razorpay activation.
+Backlog as GitHub issues: **[#47 START HERE](https://github.com/KshitijV97/discover-tarkarli/issues/47)** (labels `plan`, `owner-decision`, `owner-action`, `blocked`, `p1-next`, `p2-soon`, `p3-later`). This file is the source of truth for scope and slice status; the issues are the to-do view.
 
-## 🧭 Vision change (2026-11-23)
-The product becomes **discovertarkarli.com**, a destination marketplace for the Tarkarli / Malvan coast, with Golden Tide Retreat as partner (tenant) #1. See [vision.md](vision.md). Effect on the plan below:
-- **P4 tenancy** and **P11 activities** move up: they are the core of the marketplace, not upsells.
-- **New phase: marketplace layer** (after P4 and P5): partner types (stay, operator, kitchen), cross-tenant search and availability, partner listing pages, trip basket, multi-partner checkout with Razorpay Route split payouts, destination content (guides, seasons).
-- The order of P0 to P3 is unchanged. Exact re-sequencing is an owner decision.
+> The detailed PRDs, designs and legal notes that used to sit in `docs/plans/` and the one-doc-per-idea files were folded into this page on 2026-12-07. Nothing was lost: read an old file with `git show b9021ab:docs/plans/NN-<name>.md` (or `b9021ab:docs/<name>.md`). Before building a planned item, recover its old PRD and refine it into the slice list below.
 
-## 🧭 Discover Tarkarli plans (2026-11-24)
-The marketplace work is now planned slice by slice in [plans/](plans/README.md): 01 tenancy core → 02 consoles and roles → 03 marketplace front → 04 languages, brand and guides → 05 partner PWA offline → 06 partner money. Owner-only steps are in [plans/00](plans/00-owner-actions.md). These replace P4, P5, P8 and P11 below for the marketplace. P2's remaining items, P3 and P9 still apply.
+## Direction
+discovertarkarli.com is a destination marketplace for stays, food and experiences on the Tarkarli / Malvan coast, with local businesses as **Partners**. Golden Tide Retreat is Partner #1. See [vision.md](vision.md), [GLOSSARY.md](../GLOSSARY.md), ADRs 018 and 019 in [decisions.md](decisions.md).
 
-## 🏖 Partners #2 and #3 (2026-11-30)
-Dada Vengurlekar's Beach House and Hotel Vedansh are listed on the new landing page through a lightweight `partners`/`listings` layer (ADR 022, [plans/11](plans/11-onboard-partners-2-and-3.md)). Owner switch built: hide or list a Partner from `/admin/partners`, `npm run partner:status` or SQL (ADR 023). A Platform MCP server for the Owner and Partner admins is a future PRD ([plans/12](plans/12-platform-mcp-server.md)). WhatsApp and call tap tracking for Partner dashboards is a future PRD ([plans/13](plans/13-enquiry-tracking.md)). Sequence diagrams of every persona's flows are a future PRD ([plans/14](plans/14-flow-diagrams.md)). Next: their photos and details from the owners, then plan 01 tenancy, then the listing editor.
+## Built
+- **Booking core:** live availability and calendar, multi-room, occupancy, DB-enforced no double-booking, meals with cutoff, price snapshots, GST-exclusive pricing, configurable deposit.
+- **Payments:** Razorpay deposits (orders, checkout, signature check, webhook, holds, late payments). Online payment switches on once keys are set (see the [owner checklist](owner-checklist.md)).
+- **Notifications:** WhatsApp, Telegram, SMS (MSG91/Twilio); outbox, dedupe, retries; daily balance reminders and kitchen summary.
+- **Site:** animated redesign, real property photos, link previews (Open Graph, canonical URLs), production on discovertarkarli.com.
+- **Sign-in and roles:** Auth.js with Google, `/account`, staff and admin roles from env allow-lists.
+- **Admin (`/admin`):** overview, bookings, booking detail (check-in/out, cancel, change dates/rooms/guests/meals), desk payments, notes, message log with resend, rooms and menu editors, settings editor with audit log, notifications editor, theme editor. See [admin.md](admin.md).
+- **Quality foundation:** pre-push hook, CI, unit tests, integration tests on real Postgres, HTTP smoke script. See [testing.md](testing.md).
+- **Partners layer:** Partners #2 and #3 (Dada Vengurlekar's Beach House, Hotel Vedansh) on a landing page through `partners`/`listings` (ADR 022); owner on/off switch from `/admin/partners`, `npm run partner:status` or SQL (ADR 023); WhatsApp and call tap tracking through counted `/go/` redirects, stored in `usage_events`.
+- **Tenancy core (plan 01, S1 to S4):** `partner_id` on every Partner-owned table, request-scoped Partner context, row-level security under the `app_partner` role, and the standing isolation suite. Golden Tide runs as Partner #1 unchanged.
+- **Performance quick wins:** fonts served from the repo's own packages, cheaper hero preload, per-request settings dedupe.
 
-## 🗺 Phased plan (decided 2026-11-05)
+## Owner actions (not code)
+Tracked in [owner-checklist.md](owner-checklist.md): CA opinion on GST framing, WhatsApp Business account and templates, point goldentideretreat.com at the deployment, pick pilot Partners, brand inputs, move hosting to Mumbai, Razorpay onboarding, Google sign-in setup, policy pages, and content only the owner can supply (pet policy, dish list and prices).
 
-Goal: sell the product to other buyers, each on their own domain, with a small blast radius, admin-configurable features, a full test catalog, built-in tours and an AI assistant. Sizes are relative effort for one developer working with an AI assistant: **S** ≈ 1–2 days, **M** ≈ 3–7 days, **L** ≈ 1–3 weeks.
+## Next, in rough order
+1. **Plan 02 Consoles, roles and support sessions.** Unblocks most of the rest.
+2. **Plan 08 Site performance**, finishing S1, S3 to S8. No dependencies, and it makes every page faster.
+3. **Plan 11 S2/S3** (real details and photos for Partners #2 and #3, then move them onto the tenancy core) once the owners send details.
+4. **Plan 13 S2** (listing views and daily roll-up), then plan 03 S1 to S3 (listing model, browse, Partner sites).
+5. Refunds and GST invoice PDF, phone OTP, à la carte ordering, produce shop v1 for mango season (about Feb 2027).
 
-| Phase | Name | Size | Depends on | Result |
+## Platform and marketplace plans
+Every slice must be finishable alone in one session and proved by tests with `TC-<FEATURE>-<NN>` ids. A plan is **Draft** (open questions remain, do not implement), **Ready** (agents may start) or **In progress**. Slice states: `todo`, `doing`, `in review`, `done`, `blocked: <reason>`.
+
+| # | Plan | Status | Depends on | Slices |
 |---|---|---|---|---|
-| **P0** | Quality foundation | S | – | Pre-push hook and CI; test ID convention, `[smoke]/[sanity]` tags, `test:smoke`; smoke script. [quality-gates.md](quality-gates.md) phase 1, [testing/README.md](testing/README.md) |
-| **P1** | Integration tests + feature matrix | M | P0 | Postgres harness (schema per file), first 8 invariants, `test:integration:bg`, `test:status`, `test:matrix`, CI job summary. You see the feature catalog as results without waiting |
-| **P2** | Finish admin | L | P0 | Booking detail/edit/cancel, check-in/out, manual balance payments, rooms and menu management, notification and theme editors, notification log + resend, settings audit table |
-| **P3** | Refunds + GST invoice PDF | M | P2 | Razorpay refund API on cancel; `InvoiceProvider`, numbering series, SAC codes |
-| **P4** | Tenant-ready core (M0–M2 in [multi-tenancy.md](multi-tenancy.md)) | L | P0, P1 | `tenants`, `domains`, `tenant_id` + RLS, host resolution, per-tenant settings, roles in a table, branding/copy/photos in tenant config (kills the "one branch per buyer" caveat), **F-TEN isolation tests** |
-| **P5** | Feature flags (entitlements + preferences) | M | P4, P2 | Module registry, `isFeatureOn()`, `/admin/features` for tenants, platform console for you |
-| **P6** | Guided walkthroughs | M | P2 (admin tour), P5 | Guest tour and admin tour. [guided-experience.md](guided-experience.md) |
-| **P7** | AI assistant v1 | M | P4, P2 | FAQ, availability, quote, booking lookup, owner handoff, enquiries inbox, per-tenant token budget |
-| **P8** | Cells, onboarding wizard, platform console | L | P4, P5 | Tenant created in < 15 min, domain + TLS steps, cell assignment, canary release order, tenant health view |
-| **P9** | E2E (Playwright) journeys | M | P1 | 5–10 journeys in CI; visual checks per UI pack later |
-| **P10** | Room types + channel sync (iCal first, then OTAs) | L | P4 | [channel-sync.md](channel-sync.md) |
-| **P11** | Third-party activities, then SaaS billing | L | P4, P5 | [future-services.md](future-services.md), [saas-billing.md](saas-billing.md) |
-| **P12** | Phone OTP, à la carte ordering, UI packs | M each | P4 | Slot in wherever needed; none blocks the rest |
-| **P13** | Web check-in, guest ID, guest register | M | P2, plans/01 | Per-Partner. Upload ID first, DigiLocker later; register export and Form C. [guest-checkin.md](guest-checkin.md) |
-| **P14** | Room bill + Konkan produce shop (pickup), then ship-home | M, then M | P2 (plans/01 if live by then) | Per-Partner. Season-windowed catalogue; **v1 live by about Feb 2027 for mango season**. [produce-shop.md](produce-shop.md) |
-| **P15** | Other conveniences: QR room guide, requests, feedback + perks | S–M each | plans/01 | Per-Partner. [convenience-features.md](convenience-features.md). No rewards for public reviews |
+| 01 | **Tenancy core** (F-TEN) | Done | none | S1 partners table and `partner_id`, S2 request-scoped context, S3 row-level security, S4 standing isolation suite. All `done`. |
+| 02 | **Consoles, roles and support sessions** (F-RBAC, F-CON, F-ONB) | Draft | 01 | S1 role and membership tables with a permission module; S2 Partner console shell, move `/admin` into it; S3 Platform console and platform settings; S4 Partner application and approval; S5 support sessions and platform audit log. |
+| 03 | **Marketplace front** (F-LST, F-USE, F-FEAT) | Draft | 01, 02 | S1 listing model and editor; S2 public browse and Listing pages; S3 Partner sites at paths, resolution, domains; S4 click-to-chat and Usage metering (see 13); S5 Usage dashboards; S6 goldentideretreat.com domain (`blocked: O-4`); S7 Featured slots; S8 Trip plan. |
+| 04 | **Languages, brand and guides** (F-I18N, F-BRAND, F-GDE) | Draft | 03 | S1 i18n plumbing and English catalogue; S2 Marathi and Hindi; S3 translatable content and guest language; S4 brand identity and theme (`blocked: O-6`); S5 guides, places of interest, public listings. |
+| 05 | **Partner PWA with offline queue** (F-PWA) | Draft | 02 | S1 installable PWA; S2 offline read cache for the day view; S3 idempotent action endpoint; S4 client queue, replay and "Needs attention". |
+| 06 | **Partner money** (F-PACC, F-TAX, F-UPI, F-WA) | Draft | 02, 03 | S1 payment account settings; S2 tax profiles in pricing and receipts (`blocked: O-1`, pure logic can start); S3 UPI deposit flow; S4 message metering and allowance; S5 per-language utility templates from the platform number (`blocked: O-2, O-3`); S6 owner's turnover tracker. |
+| 07 | **Partner photo uploads** (F-MEDIA) | Draft | 02, 03 for S4 | S1 storage interface and image pipeline; S2 media table and upload API; S3 room photos screen; S4 site and Listing photos. |
+| 08 | **Site performance** | Ready, in progress | none (S8 region needs O-7) | S1 baseline and budgets `todo`; S2 self-hosted fonts `done`; S3 cheaper hero `doing`; S4 cached public reads `doing`; S5 static or ISR public pages; S6 JS diet; S7 static-route regression guard; S8 region and photo CDN. |
+| 09 | **Partner site builder** (low-code) | Draft | 01, 02, 07, 08 S5 | S1 block model and registry (pure); S2 tables, repo, seed from `site.ts`; S3 render public pages from published blocks; S4 console editor with preview, publish, rollback; S5 media picker; S6 guardrails (sanitising, quotas, audit); S7 spike: drag-and-drop editor. |
+| 10 | **Price visibility controls** (ADR 021) | Draft | S1 to S2 none; S3 needs 02 | S1 `display` settings group and pure helper; S2 honour it on the public site; S3 console toggles; S4 close leaks (structured data, OG text, public API). |
+| 11 | **Onboard Partners #2 and #3** | In progress | S1 none; later need 01, 02, 03 | S1 listings layer and landing page `done`; S1b owner on/off switch `done`; S2 real details and photos `blocked: owner`; S3 move onto the tenancy core; S4 listing editor and Usage; S5 online booking for Dada's house. |
+| 12 | **Platform MCP server** (F-MCP, ADR 023) | Draft | 01, 02, 03 S1 | S1 owner skill and script `done` (`partner-listing`); S2 MCP skeleton with OAuth, `list_partners`, `set_partner_status`; S3 Partner read tools; S4 Partner write tools with confirm and audit; S5 "Connect your AI" docs and page; S6 connection management and kill switch. |
+| 13 | **WhatsApp and call tap tracking** (F-ENQ) | In progress | S1 to S2 none; S3 to S4 need 02 | S1 `usage_events` and `/go/wa`, `/go/call` redirects `done`; S2 `listing_view` events and daily roll-up; S3 Partner "Your activity" page; S4 Owner view and CSV export; S5 mark an enquiry "became a booking". |
+| 14 | **Flow diagrams** (F-FLOW) | Draft | none | S1 `docs/flows/` skeleton, conventions, mermaid parse check, pilot sign-in flow; S2 to S4 flows for what is built, per persona; S5 planned flows written with each plan; S6 persona capability maps. |
+| 15 | **Journey analytics** (F-JNY, ADR 025) | Draft | S1 to S3 none; S5 needs 02 | S1 step catalog, `journey_events`, `track()`, `POST /api/track`; S2 server-side steps; S3 browser beacon; S4 daily roll-up, 90-day retention, Owner funnel page; S5 Partner funnel; S6 optional forwarder to a hosted tool. |
 
-### Why this order
-1. **Tests first (P0–P1)**, because P4 rewrites the data model. Without the integration suite there is no safety net for that change.
-2. **Admin before tenancy (P2 before P4)**: every admin page written after P4 is tenant-aware by default, and finishing it first gives the owner day-to-day value. Rule until P4 lands: *new tables must include `tenant_id` from the start* (`enquiries`, `assistant_usage`, anything new), even if it defaults to a single value.
-3. **Refunds and invoices (P3)** follow because real money and tax compliance matter before more buyers do.
-4. **Flags (P5) before tours and assistant (P6, P7)**, so both ship as switchable modules.
-5. **Assistant after tenancy**, so conversations, enquiries and token budgets are tenant-scoped from day one.
-6. **Onboarding and cells (P8)** only pay off once at least two tenants exist; build them against a real second tenant (a pilot buyer).
+### Rules for every slice
+- **Isolation is a regression group.** All `TC-TEN-*` cases stay green. A slice that adds a Partner-owned table adds it to the isolation suite in the same change, or the meta-test fails.
+- **Golden Tide must keep working.** It is the canary; the existing tests are the guard.
+- **Mobile first.** Console screens checked at 375 px with 44 px touch targets.
+- **Metering hook.** An action that is a Usage meter records a Usage event in the same change.
+- **Tests first.** Write the slice's `TC-` rows into [manual-test-plan.md](manual-test-plan.md), then build red to green. Use `*.int.test.ts` for anything only Postgres can prove.
+- **Docs in the same change**, plus the glossary or an ADR when the model changes.
+- **Stop and report instead of guessing** when a slice needs an undecided decision, a secret, an account or DNS (owner's job), breaks an earlier test with no obvious fix, or would edit an applied migration. Mark it `blocked: <reason>` and add the question to the plan.
+- One PR per slice, branch `feat/plan-NN-sM-<slug>`; the owner merges.
 
-### Selling before everything is done
-- **Fastest path to a first paying buyer** (after P0 and the owner TODOs): deploy a second **silo** (separate Vercel project and database, own env vars). It works today with no code change, at the cost of editing `src/content/site.ts` for their branding. Fine for one pilot; don't do it for a third. P4 removes the editing.
-- **Minimum sellable SaaS**: P0, P1, P2, P4, P5. Tours, assistant, billing and channel sync are upsells.
+## Other planned work
+Each was a full design doc; recover it from git (see top) before starting.
 
-### Test plan milestone
-Within P0 and P1, the manual plan ([testing/manual-test-plan.md](testing/manual-test-plan.md)) is already usable today. Each later phase adds its feature rows to the [feature catalog](testing/feature-catalog.md) and its cases **before** coding.
+| Item | Idea | Depends on |
+|---|---|---|
+| **Refunds and GST invoice PDF** | Razorpay refund API on cancel; `InvoiceProvider`, numbering series, SAC codes. | admin (done) |
+| **Phone OTP sign-in** (F-OTP) | India phone OTP next to Google. | none |
+| **À la carte ordering and room bill** (F-ALC, F-FOLIO) | In-stay ordering, one room bill, self checkout; shared by the produce shop. | admin |
+| **Room types and channel sync** (F-RTYPE) | `room_types` with a count; bookings assigned to a physical room inside the transaction so the overlap constraint still holds; iCal first, then a channel manager for OTAs. | tenancy |
+| **Third-party activities** (F-ACT) | Operators list parasailing, scuba, kayaking and so on as configurable offers; guests add them to a stay; operator owns price, slots, waiver. A type is data, not code. | tenancy, flags |
+| **Feature flags** | Module registry, `isFeatureOn()`, tenant `/admin/features`, platform console. | tenancy, admin |
+| **Guided walkthroughs and AI assistant** (F-TOUR, F-ASSIST) | Skippable guest and admin tours; assistant for FAQ, availability, quote, booking lookup, owner handoff, per-tenant token budget. Both are flag modules. | flags, tenancy |
+| **Web check-in, guest ID, guest register** (F-CHK, F-KYC) | Collect ETA, vehicles, allergies, GSTIN and ID before arrival without adding a booking step; upload first, DigiLocker later; register export and Form C. Never a reason to refuse a booking. Legal points need local confirmation. | admin, tenancy |
+| **Konkan produce shop** (F-SHOP, F-SHIP) | Season-windowed catalogue (kokum, mango, jackfruit, cashew); v1 pickup at checkout or add to room bill; v2 split carry-now and ship-home. FSSAI and GST scope to confirm first. Target v1 by about Feb 2027. | room bill |
+| **Guest conveniences** (F-CHK and others) | Switchable per-Partner extras: QR room guide, requests, feedback and perks (never rewards for public reviews). Each `off`/`optional`/`required`, none adds a booking step. | tenancy |
+| **SaaS billing and cost control** | Base subscription plus metered usage per tenant, plans as data, append-only `usage_events`, cost visible per tenant. The Platform is not merchant of record (ADR 018); day-one revenue is hand-sold Featured slots. | tenancy, plan 03 S4 |
+| **Cells, onboarding wizard, platform console** | Tenant in under 15 minutes, domain and TLS steps, canary release order, tenant health view. Pays off once at least two real tenants exist. | tenancy, flags |
+| **E2E journeys (Playwright)** | 5 to 10 journeys in CI, visual checks per UI pack later. | none |
+| **Hosting move to Mumbai** | Vercel `bom1`, Supabase `ap-south-1`, same region. Steps in the [owner checklist](owner-checklist.md). | owner |
 
 ## Later / ideas
-- Seasonal and weekend rates, extra-guest charges, child policy
-- Promo codes
-- Email channel
-- Reviews and guest feedback after checkout (now planned: F-FDBK in [convenience-features.md](convenience-features.md))
-- Assistant on WhatsApp, Hindi and Marathi
+Seasonal and weekend rates, extra-guest charges, child policy, promo codes, email channel, assistant on WhatsApp in Hindi and Marathi, UI packs.
+
+## Selling before everything is done
+- **First paying buyer, fastest:** deploy a second **silo** (separate project, database and env vars). It works today with no code change, at the cost of editing `src/content/site.ts`. Fine for one pilot, not for a third.
+- **Minimum sellable SaaS:** tenancy, consoles and roles, feature flags, finished admin. Tours, assistant, billing and channel sync are upsells.

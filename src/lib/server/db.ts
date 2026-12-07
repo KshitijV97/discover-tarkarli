@@ -76,7 +76,7 @@ export function withPartner<T>(partnerId: string, fn: () => Promise<T>): Promise
       } catch (err) {
         if ((err as { code?: string }).code === "42501") {
           throw new Error(
-            "The database user may not `set role app_partner`. Run as an admin: grant app_partner to <the DATABASE_URL user> with set true; (see docs/multi-tenancy.md)",
+            "The database user may not `set role app_partner`. Run as an admin: grant app_partner to <the DATABASE_URL user> with set true; (see docs/architecture.md)",
             { cause: err },
           );
         }
