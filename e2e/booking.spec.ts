@@ -1,0 +1,125 @@
+import { expect, test } from "@playwright/test";
+import { bookViaApi, bookViaUi, clickNext, isoDaysFromToday, roomId, signInAs, withDb } from "./support";
+
+/** Guest booking journeys (regression). Each test uses its own date window. */
+
+test("TC-E2E-10 guest details are validated before booking", async ({ page }) => {
+  await page.goto(`/book?checkIn=${isoDaysFromToday(50)}&checkOut=${isoDaysFromToday(51)}`);
+  const card = page.locator("article").filter({ has: page.getByRole("heading", { name: "Sunset Room", exact: true }) });
+  await card.getByRole("button", { name: "Select room" }).click();
+  await clickNext(page, "Plan meals");
+  await clickNext(page, "Guest details");
+  await page.getByLabel("Full name").fill("A");
+  await page.getByLabel("Mobile (WhatsApp)").fill("123");
+  await page.getByLabel("Email").fill("not-an-email");
+  await clickNext(page, "Confirm booking");
+  await expect(page.getByText("Please enter your name")).toBeVisible();
+  await expect(page.getByText("Enter a valid mobile number")).toBeVisible();
+  await expect(page.getByText("Enter a valid email")).toBeVisible();
+  await expect(page).toHaveURL(/\/book/);
+});
+
+test("TC-E2E-11 a booked room shows as not available for overlapping dates", async ({ page }) => {
+  const checkIn = isoDaysFromToday(55);
+  const checkOut = isoDaysFromToday(57);
+  const r = await bookViaApi(page, { checkIn, checkOut, roomId: await roomId("Driftwood Room") });
+  expect(r.status).toBe(201);
+
+  // One night overlapping the existing stay.
+  await page.goto(`/book?checkIn=${isoDaysFromToday(56)}&checkOut=${isoDaysFromToday(58)}`);
+  const card = page.locator("article").filter({ has: page.getByRole("heading", { name: "Driftwood Room", exact: true }) });
+  await expect(card.getByText("Not available for these dates")).toBeVisible();
+  // Back-to-back (check-in on the other stay's check-out day) is allowed.
+  await page.goto(`/book?checkIn=${checkOut}&checkOut=${isoDaysFromToday(59)}`);
+  await expect(card.getByRole("button", { name: "Select room" })).toBeEnabled();
+});
+
+test("TC-E2E-12 two guests racing for the same room: one wins, the other gets 409", async ({ page }) => {
+  const room = await roomId("Sunset Room");
+  const body = { checkIn: isoDaysFromToday(60), checkOut: isoDaysFromToday(62), roomId: room };
+  const results = await Promise.all([bookViaApi(page, body), bookViaApi(page, body), bookViaApi(page, body)]);
+  const statuses = results.map((r) => r.status).sort();
+  expect(statuses).toEqual([201, 409, 409]);
+});
+
+test("TC-E2E-13 the server prices the booking; client-sent totals are ignored", async ({ page }) => {
+  const room = await roomId("Coral Room");
+  const res = await page.request.post("/api/bookings", {
+    data: {
+      checkIn: isoDaysFromToday(65), checkOut: isoDaysFromToday(67),
+      rooms: [{ roomId: room, guests: 2, pricePerNight: 1 }],
+      meals: [], total: 1, deposit: 0,
+      guest: { name: "Tamper Guest", phone: "9876500000", email: "tamper@e2e.test" },
+    },
+  });
+  expect(res.status()).toBe(201);
+  const { reference } = await res.json();
+  const [b] = await withDb((sql) => sql`select subtotal_amount::float as sub, total_amount::float as total from bookings where reference = ${reference}`);
+  expect(b.sub).toBe(4200 * 2); // seeded Coral Room price, 2 nights, before GST
+  expect(b.total).toBeGreaterThan(b.sub);
+});
+
+test("TC-E2E-14 invalid stays are refused by the API", async ({ page }) => {
+  const room = await roomId("Coral Room");
+  const past = await bookViaApi(page, { checkIn: isoDaysFromToday(-2), checkOut: isoDaysFromToday(-1), roomId: room });
+  expect(past.status).toBeGreaterThanOrEqual(400);
+  expect(past.status).toBeLessThan(500);
+  const reversed = await bookViaApi(page, { checkIn: isoDaysFromToday(70), checkOut: isoDaysFromToday(69), roomId: room });
+  expect(reversed.status).toBeGreaterThanOrEqual(400);
+  expect(reversed.status).toBeLessThan(500);
+  const tooMany = await bookViaApi(page, { checkIn: isoDaysFromToday(70), checkOut: isoDaysFromToday(71), roomId: room, guests: 9 });
+  expect(tooMany.status).toBeGreaterThanOrEqual(400);
+  expect(tooMany.status).toBeLessThan(500);
+});
+
+test("TC-E2E-15 guest books two rooms with dinner and the total includes both", async ({ page }) => {
+  await page.goto(`/book?checkIn=${isoDaysFromToday(75)}&checkOut=${isoDaysFromToday(77)}`);
+  for (const name of ["Coral Room", "Driftwood Room"]) {
+    const card = page.locator("article").filter({ has: page.getByRole("heading", { name, exact: true }) });
+    await card.getByRole("button", { name: "Select room" }).click();
+    await expect(card.getByRole("button", { name: "Remove" })).toBeVisible();
+  }
+  await clickNext(page, "Plan meals");
+  await page.getByRole("button", { name: "Dinner for everyone, every night" }).click();
+  await clickNext(page, "Guest details");
+  await page.getByLabel("Full name").fill("Family Guest");
+  await page.getByLabel("Mobile (WhatsApp)").fill("9876500000");
+  await page.getByLabel("Email").fill("family@e2e.test");
+  await clickNext(page, "Confirm booking");
+  await page.waitForURL(/\/booking\//);
+  const reference = (await page.getByText(/^GT-[A-Z0-9]+$/).first().textContent())!.trim();
+  const rows = await withDb((sql) => sql`
+    select b.num_guests, b.subtotal_amount::float as sub,
+           (select count(*)::int from booking_rooms br where br.booking_id = b.id) as rooms,
+           (select coalesce(sum(quantity), 0)::int from booking_meals bm where bm.booking_id = b.id and bm.meal_type = 'dinner') as dinners
+    from bookings b where b.reference = ${reference}`);
+  expect(rows[0]).toMatchObject({ num_guests: 4, rooms: 2, dinners: 8 }); // 4 guests × 2 nights
+  expect(rows[0].sub).toBeGreaterThan((4200 + 3900) * 2);
+});
+
+test("TC-E2E-16 guest changes meals later from the private booking link", async ({ page }) => {
+  await bookViaUi(page, { checkIn: isoDaysFromToday(80), checkOut: isoDaysFromToday(82), room: "Sea Breeze Suite", name: "Meal Guest" });
+  const reference = (await page.getByText(/^GT-[A-Z0-9]+$/).first().textContent())!.trim();
+  await page.getByRole("button", { name: /^Increase Dinner on / }).first().click();
+  await page.getByRole("button", { name: "Save meals" }).click();
+  await expect(page.getByRole("button", { name: "Save meals" })).toBeDisabled();
+  const [m] = await withDb((sql) => sql`
+    select coalesce(sum(bm.quantity), 0)::int as dinners from booking_meals bm
+    join bookings b on b.id = bm.booking_id where b.reference = ${reference} and bm.meal_type = 'dinner'`);
+  expect(m.dinners).toBe(1);
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Save meals" })).toBeDisabled();
+});
+
+test("TC-E2E-17 an unknown booking link is a 404", async ({ page }) => {
+  const res = await page.goto("/booking/not-a-real-token-123456");
+  expect(res?.status()).toBe(404);
+});
+
+test("TC-E2E-18 a signed-in guest sees their booking on /account", async ({ page, context }) => {
+  await signInAs(context, "guest");
+  await bookViaUi(page, { checkIn: isoDaysFromToday(85), checkOut: isoDaysFromToday(86), room: "Coral Room", name: "E2E Guest" });
+  const reference = (await page.getByText(/^GT-[A-Z0-9]+$/).first().textContent())!.trim();
+  await page.goto("/account");
+  await expect(page.getByText(reference)).toBeVisible();
+});

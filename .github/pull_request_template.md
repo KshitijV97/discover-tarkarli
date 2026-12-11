@@ -10,7 +10,10 @@
 ## Checks run
 - [ ] `npm run typecheck`
 - [ ] `npm run lint`
-- [ ] `npm test`
+- [ ] `npm test` (unit tests added for new logic)
+- [ ] `npm run test:integration` (integration tests added for anything touching the database)
+- [ ] `npm run e2e:sanity` (required check; E2E test added for each new or changed journey)
+- [ ] `npm run e2e` (full regression, before a release or a risky change)
 - [ ] `npm run build` (required when app code or config changed)
 - [ ] Browser or manual check (describe below, or say "not run")
 

@@ -16,7 +16,7 @@ discovertarkarli.com is a destination marketplace for stays, food and experience
 - **Site:** animated redesign, real property photos, link previews (Open Graph, canonical URLs), production on discovertarkarli.com.
 - **Sign-in and roles:** Auth.js with Google, `/account`, staff and admin roles from env allow-lists.
 - **Admin (`/admin`):** overview, bookings, booking detail (check-in/out, cancel, change dates/rooms/guests/meals), desk payments, notes, message log with resend, rooms and menu editors, settings editor with audit log, notifications editor, theme editor. See [admin.md](admin.md).
-- **Quality foundation:** pre-push hook, CI, unit tests, integration tests on real Postgres, HTTP smoke script. See [testing.md](testing.md).
+- **Quality foundation:** pre-push hook, CI, unit tests, integration tests on real Postgres, HTTP smoke script, Playwright E2E sanity and regression suites on a fresh database; unit tests and E2E sanity are required to merge. See [testing.md](testing.md).
 - **Partners layer:** Partners #2 and #3 (Dada Vengurlekar's Beach House, Hotel Vedansh) on a landing page through `partners`/`listings` (ADR 022); owner on/off switch from `/admin/partners`, `npm run partner:status` or SQL (ADR 023); WhatsApp and call tap tracking through counted `/go/` redirects, stored in `usage_events`.
 - **Tenancy core (plan 01, S1 to S4):** `partner_id` on every Partner-owned table, request-scoped Partner context, row-level security under the `app_partner` role, and the standing isolation suite. Golden Tide runs as Partner #1 unchanged.
 - **Performance quick wins:** fonts served from the repo's own packages, cheaper hero preload, per-request settings dedupe.
@@ -79,7 +79,7 @@ Each was a full design doc; recover it from git (see top) before starting.
 | **Guest conveniences** (F-CHK and others) | Switchable per-Partner extras: QR room guide, requests, feedback and perks (never rewards for public reviews). Each `off`/`optional`/`required`, none adds a booking step. | tenancy |
 | **SaaS billing and cost control** | Base subscription plus metered usage per tenant, plans as data, append-only `usage_events`, cost visible per tenant. The Platform is not merchant of record (ADR 018); day-one revenue is hand-sold Featured slots. | tenancy, plan 03 S4 |
 | **Cells, onboarding wizard, platform console** | Tenant in under 15 minutes, domain and TLS steps, canary release order, tenant health view. Pays off once at least two real tenants exist. | tenancy, flags |
-| **E2E journeys (Playwright)** | 5 to 10 journeys in CI, visual checks per UI pack later. | none |
+| **E2E visual checks** | Screenshot comparison per UI pack, on top of the built E2E suites. | UI packs |
 | **Hosting move to Mumbai** | Vercel `bom1`, Supabase `ap-south-1`, same region. Steps in the [owner checklist](owner-checklist.md). | owner |
 
 ## Later / ideas

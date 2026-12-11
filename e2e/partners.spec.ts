@@ -1,0 +1,84 @@
+import { expect, test } from "@playwright/test";
+import { E2E_CRON_SECRET, signInAs, withDb } from "./support";
+
+/** Partner listings, tap tracking and platform endpoints (regression). */
+
+const DADA = "dada-vengurlekars-beach-house";
+const BROWSER_UA = "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Mobile Safari/537.36";
+
+const taps = async () =>
+  (await withDb((sql) => sql`select count(*)::int as n from usage_events where partner_id = '00000000-0000-4000-8000-000000000002'`))[0].n as number;
+
+test("TC-E2E-30 every Partner stay page loads", async ({ page }) => {
+  for (const slug of ["golden-tide-retreat", DADA, "hotel-vedansh"]) {
+    const res = await page.goto(`/stays/${slug}`);
+    expect(res?.status(), slug).toBe(200);
+    await expect(page.locator("h1").first()).toBeVisible();
+  }
+});
+
+test("TC-E2E-31 a WhatsApp tap redirects to wa.me and is counted once", async ({ request }) => {
+  const before = await taps();
+  const res = await request.get(`/go/wa/${DADA}?src=detail`, { maxRedirects: 0, headers: { "user-agent": BROWSER_UA, "x-forwarded-for": "203.0.113.31" } });
+  expect(res.status()).toBe(302);
+  expect(res.headers()["location"]).toMatch(/^https:\/\/wa\.me\//);
+  await expect.poll(taps).toBe(before + 1);
+  // A bot, or a HEAD request, is redirected but not counted.
+  await request.get(`/go/wa/${DADA}`, { maxRedirects: 0, headers: { "user-agent": "Googlebot/2.1", "x-forwarded-for": "203.0.113.32" } });
+  expect(await taps()).toBe(before + 1);
+});
+
+test("TC-E2E-32 a call tap redirects to tel:", async ({ request }) => {
+  const res = await request.get(`/go/call/${DADA}`, { maxRedirects: 0, headers: { "user-agent": BROWSER_UA, "x-forwarded-for": "203.0.113.33" } });
+  expect(res.status()).toBe(302);
+  expect(res.headers()["location"]).toMatch(/^tel:\+?\d+/);
+});
+
+test("TC-E2E-33 tap links cannot be used as an open redirect", async ({ request }) => {
+  for (const path of ["/go/wa/not-a-partner", "/go/sms/" + DADA, "/go/wa/https%3A%2F%2Fevil.example"]) {
+    const res = await request.get(path, { maxRedirects: 0, headers: { "user-agent": BROWSER_UA } });
+    expect(res.status(), path).toBe(404);
+  }
+});
+
+test("TC-E2E-34 admin hides a Partner and lists it again", async ({ page, context }) => {
+  await signInAs(context, "admin");
+  await page.goto("/admin/partners");
+  const card = page.locator("div").filter({ has: page.getByText("Hotel Vedansh", { exact: true }) }).filter({ has: page.getByRole("button") }).last();
+  await card.getByRole("button", { name: "Hide from the site" }).click();
+  await expect(card.getByRole("button", { name: "List on the site" })).toBeVisible();
+
+  const hidden = await page.request.get("/stays/hotel-vedansh");
+  expect(hidden.status()).toBe(404);
+  const tap = await page.request.get("/go/wa/hotel-vedansh", { maxRedirects: 0 });
+  expect(tap.status()).toBe(404);
+
+  await card.getByRole("button", { name: "List on the site" }).click();
+  await expect(card.getByRole("button", { name: "Hide from the site" })).toBeVisible();
+  expect((await page.request.get("/stays/hotel-vedansh")).status()).toBe(200);
+});
+
+test("TC-E2E-35 unknown pages are 404 and robots.txt is served", async ({ request }) => {
+  expect((await request.get("/this-page-does-not-exist")).status()).toBe(404);
+  expect((await request.get("/stays/not-a-partner")).status()).toBe(404);
+  const robots = await request.get("/robots.txt");
+  expect(robots.status()).toBe(200);
+  expect(await robots.text()).toMatch(/User-Agent/i);
+});
+
+test("TC-E2E-36 cron endpoints need the secret, and run with it", async ({ request }) => {
+  expect((await request.get("/api/cron/daily")).status()).toBe(401);
+  expect((await request.get("/api/cron/daily", { headers: { authorization: "Bearer wrong" } })).status()).toBe(401);
+  const ok = await request.get("/api/cron/daily", { headers: { authorization: `Bearer ${E2E_CRON_SECRET}` } });
+  expect(ok.status()).toBe(200);
+  const notif = await request.get("/api/cron/notifications", { headers: { authorization: `Bearer ${E2E_CRON_SECRET}` } });
+  expect(notif.status()).toBe(200);
+});
+
+test("TC-E2E-37 notifications for a booking are logged, never sent, in E2E", async () => {
+  // Every booking so far queued notifications; with no channel credentials they are skipped, not failed.
+  const rows = await withDb((sql) => sql`select status::text, count(*)::int as n from notifications group by status`);
+  const byStatus = Object.fromEntries(rows.map((r) => [r.status, r.n]));
+  expect(byStatus.sent ?? 0).toBe(0);
+  expect(byStatus.failed ?? 0).toBe(0);
+});

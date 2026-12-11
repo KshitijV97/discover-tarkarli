@@ -10,8 +10,9 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Required to merge (branch protection on main): "Unit tests and build" and "E2E sanity".
   check:
-    name: Typecheck, lint, test, migrate, build
+    name: Unit tests and build
     runs-on: ubuntu-latest
     timeout-minutes: 15
     services:
@@ -79,3 +80,83 @@ jobs:
       - run: npm ci
       - name: Integration tests (real Postgres 16)
         run: npm run test:integration
+
+  e2e-sanity:
+    name: E2E sanity
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      # Throwaway CI database server. e2e/serve.mjs creates golden_tide_e2e on it,
+      # and blanks every payment and messaging credential for the app under test.
+      E2E_DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: E2E sanity
+        run: npm run e2e:sanity
+      - name: Upload the Playwright report on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-sanity-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
+
+  e2e-regression:
+    name: E2E regression
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      # Throwaway CI database server. e2e/serve.mjs creates golden_tide_e2e on it,
+      # and blanks every payment and messaging credential for the app under test.
+      E2E_DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: E2E regression
+        run: npm run e2e
+      - name: Upload the Playwright report on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-regression-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
