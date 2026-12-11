@@ -27,6 +27,16 @@ See `.env.example` (copy to `.env.local` for development).
 | `MSG91_AUTH_KEY` | msg91 | |
 | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM` | twilio | |
 
+**Test-only** (never set in Vercel; see [testing.md](testing.md)):
+
+| Variable | Purpose |
+|---|---|
+| `TEST_DATABASE_URL` | Postgres for integration tests. Unset: a throwaway embedded Postgres on port 54330. |
+| `E2E_DATABASE_URL` | Postgres server for E2E runs (CI's service); `golden_tide_e2e` is created on it. Unset: embedded Postgres on port 54331. |
+| `E2E_NO_BUILD` | `1` reuses the last E2E build in `.next-e2e` instead of rebuilding. |
+| `E2E_REUSE` | `1` (local only) lets Playwright reuse an E2E server already running on port 3100. Its database is not reset, so booking tests may then fail. |
+| `NEXT_DIST_DIR` | Build output folder. Default `.next`; E2E builds use `.next-e2e` so they never clobber `next dev`. |
+
 ## Settings (`settings` table)
 Each group is one row: `key` = group name, `value` = JSON (partial is fine — missing fields use defaults).
 

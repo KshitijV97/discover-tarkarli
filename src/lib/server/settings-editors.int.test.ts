@@ -3,6 +3,7 @@ import { setupTestDb } from "@/test/integration/harness";
 import { PARTNER_1, makeRoom, NOW, guest, withoutPaymentKeys } from "@/test/integration/factories";
 import { saveNotificationSettings, saveThemeOverride } from "./admin-repo";
 import { getSettings, getThemeOverride } from "./settings-repo";
+import { writeAudit } from "./audit-repo";
 import { createBooking } from "./bookings";
 import { notificationsToForm, parseNotificationsForm, recipientField, routeField } from "@/lib/admin/notifications-form";
 import { parseThemeForm, themeToForm } from "@/lib/admin/theme-form";
@@ -58,5 +59,13 @@ describe("double-encoded rows from before the fix", () => {
     await t.sql`insert into settings (partner_id, key, value) values (${PARTNER_1}, 'theme', to_jsonb('{"colors":{"primary":"#145A73"}}'::text))
                 on conflict (partner_id, key) do update set value = excluded.value`;
     expect(await getThemeOverride()).toEqual({ colors: { primary: "#145A73" } });
+  });
+});
+
+describe("audit log writes", () => {
+  it("TC-AUD-01 writeAudit works when called outside a Partner scope (as server actions do)", async () => {
+    await writeAudit({ actorEmail: "owner@example.com", action: "settings.save", entity: "settings", entityId: "meals" });
+    const rows = await t.sql<{ partner_id: string; action: string }[]>`select partner_id, action from admin_audit_log`;
+    expect(rows).toEqual([{ partner_id: PARTNER_1, action: "settings.save" }]);
   });
 });

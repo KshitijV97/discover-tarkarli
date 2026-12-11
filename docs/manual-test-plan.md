@@ -189,6 +189,7 @@ Run after every deploy. Cases are marked **S** below; this is the checklist:
 | TC-SET-05 | Staff blocked | As staff, call the save action | Rejected | R | int |
 | TC-SET-06 | Fallback to defaults | `delete from settings where key='tax'` | Site works with default tax; warning logged. Re-save from admin | R | int |
 | TC-SET-07 | Save is logged | Save any group | Recent changes shows the changed fields and the admin's email | R | unit |
+| TC-AUD-01 | Audit write from a server action | Save settings, theme or notification settings, or resend a message | Saves without an error page; one audit row for Partner #1 | S | int, e2e |
 
 ### F-ADM2 · Booking operations, messages, rooms and menu
 | ID | Case | Steps | Expected | Suite | Auto |
@@ -271,6 +272,46 @@ Run after every deploy. Cases are marked **S** below; this is the checklist:
 | TC-PAR-02 | A change writes one audit row; repeating it changes nothing (integration test) | S |
 | TC-PAR-03 | An unknown slug is rejected and every Partner shows in the console (integration test) | S |
 | TC-PAR-04 | Signed in as admin, `/admin/partners` toggles a Partner and the public site updates; staff cannot open it (manual) | N |
+
+### F-E2E · Browser journeys (automated, `e2e/*.spec.ts`)
+Run with `npm run e2e:sanity` (S, required to merge) and `npm run e2e` (all). These replace the manual run of the matching cases above; the manual plan still covers real providers (Razorpay, WhatsApp, SMS, Google) and look and feel.
+
+| ID | Journey | Suite |
+|---|---|---|
+| TC-E2E-01 | Home page loads with a booking link (desktop and phone) | S |
+| TC-E2E-02 | Guest books a room through the UI; confirmed booking stored with the right dates (desktop and phone) | S |
+| TC-E2E-03 | `/admin` sends signed-out visitors to sign-in | S |
+| TC-E2E-04 | Admin sees the overview and bookings | S |
+| TC-E2E-05 | Staff sees bookings but not settings | S |
+| TC-E2E-06 | A guest cannot open admin | S |
+| TC-E2E-07 | Golden Tide stay page and food page load | S |
+| TC-E2E-10 | Guest details are validated | N |
+| TC-E2E-11 | A booked room is unavailable for overlapping dates; back-to-back is allowed | N |
+| TC-E2E-12 | Three simultaneous bookings for one room: one 201, two 409 | N |
+| TC-E2E-13 | Client-sent prices and totals are ignored | N |
+| TC-E2E-14 | Past, reversed and over-occupancy stays are refused | N |
+| TC-E2E-15 | Two rooms plus dinner for everyone: rooms, guests and meals stored | N |
+| TC-E2E-16 | Guest changes meals from the private link | N |
+| TC-E2E-17 | Unknown booking link is a 404 | N |
+| TC-E2E-18 | Signed-in guest sees the booking on `/account` | N |
+| TC-E2E-20 | Staff checks in and out on the day; both audited | N |
+| TC-E2E-21 | Check-in not offered before arrival | N |
+| TC-E2E-22 | Cancelling frees the room | N |
+| TC-E2E-23 | Desk payment clears the balance | N |
+| TC-E2E-24 | Staff saves booking notes | N |
+| TC-E2E-25 | Bookings list shows a booking in range | N |
+| TC-E2E-26 | Admin changes a meal price: saved, shown and audited | N |
+| TC-E2E-27 | Room price change applies to new bookings only | N |
+| TC-E2E-28 | Staff blocked from every admin-only page | N |
+| TC-E2E-29 | Every admin page renders for an admin | N |
+| TC-E2E-30 | Every Partner stay page loads | N |
+| TC-E2E-31 | WhatsApp tap redirects to wa.me and is counted once; bots are not counted | N |
+| TC-E2E-32 | Call tap redirects to `tel:` | N |
+| TC-E2E-33 | Tap links are not an open redirect | N |
+| TC-E2E-34 | Admin hides a Partner (stay page and tap links 404) and lists it again | N |
+| TC-E2E-35 | Unknown pages 404; robots.txt served | N |
+| TC-E2E-36 | Cron endpoints need the secret and run with it | N |
+| TC-E2E-37 | No notification is sent or failed during E2E | N |
 
 ## Running a session
 1. Pick the suite. Record the build (`git rev-parse --short HEAD`) and the mode (A/B/C).

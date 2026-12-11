@@ -23,9 +23,11 @@ npm run db:migrate         # apply db/migrations/*.sql to $DATABASE_URL
 npm run db:seed            # idempotent sample data + default settings
 npm test                   # unit tests (src/**/*.test.ts)
 npm run test:integration   # real Postgres 16 (*.int.test.ts); no Docker needed
+npm run e2e:sanity         # Playwright sanity journeys (@sanity) on a fresh DB; required to merge
+npm run e2e                # full E2E regression suite
 npm run smoke -- <url>     # read-only HTTP check of a running site, safe on production
 ```
-Before committing: `npm run typecheck && npm run lint && npm test`. The pre-push hook (`.githooks/pre-push`) runs the same, and CI re-checks every push. Copy `.env.example` to `.env.local`; without payment or channel credentials, bookings confirm instantly and notifications are logged as `skipped`. See [docs/testing.md](docs/testing.md).
+Before committing: `npm run typecheck && npm run lint && npm test`. The pre-push hook (`.githooks/pre-push`) runs the same, and CI re-checks every push. **Merging needs green "Unit tests and build" and "E2E sanity" checks** (branch protection); integration and E2E regression also run on every PR. Copy `.env.example` to `.env.local`; without payment or channel credentials, bookings confirm instantly and notifications are logged as `skipped`. See [docs/testing.md](docs/testing.md).
 
 ## Working rules
 - **Ask few, decide the rest.** Ask only the 3 to 4 questions that change the design, as multiple choice with a recommended default. Take sensible defaults for everything else and record them. Act on clear requests.
@@ -37,6 +39,7 @@ Before committing: `npm run typecheck && npm run lint && npm test`. The pre-push
 - **Ask first** before messages to guests or staff, before changing live prices or policy copy, and before deleting or overwriting anything you have not looked at.
 - **Owner-only facts are not invented**: pet policy, dish list, prices and business details come from the owner ([docs/owner-checklist.md](docs/owner-checklist.md)).
 - **Don't commit personal media.** `photos/` and env files are gitignored; check `git status` before committing.
+- **Every feature ships with its tests**: unit tests for the pure logic, integration tests for anything touching the database, and an E2E test for each user-visible journey (`@sanity` if a break would stop guests booking or staff working). See [docs/testing.md](docs/testing.md).
 - **Update the docs in the same change** whenever behaviour, schema, settings, env vars or endpoints change, and update [docs/roadmap.md](docs/roadmap.md) when a plan slice or feature changes state. Add an ADR to [docs/decisions.md](docs/decisions.md) when choosing between real alternatives.
 - **Report outcomes faithfully.** Lead with the outcome. If a check failed or was not run, say so. Do not claim a deploy, test or browser check that did not happen.
 

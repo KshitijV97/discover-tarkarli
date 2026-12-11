@@ -18,3 +18,8 @@ tsconfig.tsbuildinfo
 # Local test database and test reports
 /.cache/
 /reports/
+
+# Playwright E2E build and reports
+/.next-e2e/
+/test-results/
+/playwright-report/

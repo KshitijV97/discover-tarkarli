@@ -14,13 +14,22 @@ export interface AuditEntry {
 
 type Runner = ReturnType<typeof partnerSql> | TransactionSql<{}>;
 
-/** Writes one audit row. Pass the transaction when the change itself runs in one. */
-export async function writeAudit(
-  e: { partnerId?: string; actorEmail: string; action: string; entity: string; entityId?: string | null; detail?: Record<string, unknown> },
-  sql: Runner = partnerSql(),
-): Promise<void> {
+type AuditInput = { partnerId?: string; actorEmail: string; action: string; entity: string; entityId?: string | null; detail?: Record<string, unknown> };
+
+async function insertAudit(e: AuditInput, sql: Runner): Promise<void> {
   await sql`insert into admin_audit_log (partner_id, actor_email, action, entity, entity_id, detail)
             values (${e.partnerId ?? currentPartnerId()}, ${e.actorEmail}, ${e.action}, ${e.entity}, ${e.entityId ?? null}, ${sql.json((e.detail ?? {}) as never)})`;
+}
+
+const insertScoped = scoped(async (e: AuditInput) => insertAudit(e, partnerSql()));
+
+/**
+ * Writes one audit row. Pass the transaction when the change itself runs in one; the row then
+ * joins it. Without one, it runs in the caller's Partner scope, or (from a server action)
+ * opens one for the request's Partner instead of throwing.
+ */
+export function writeAudit(e: AuditInput, sql?: Runner): Promise<void> {
+  return sql ? insertAudit(e, sql) : insertScoped(e);
 }
 
 export const listAudit = scoped(async function listAudit(filter: { entity?: string; entityId?: string; limit?: number } = {}): Promise<AuditEntry[]> {
