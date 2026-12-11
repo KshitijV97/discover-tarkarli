@@ -84,8 +84,21 @@ Accounts for optional guest sign-in and staff access. See [auth.md](auth.md).
 | `email` (unique, lower-case), `email_verified_at` | null for future phone-only users |
 | `phone` (unique, E.164), `phone_verified_at` | future phone OTP |
 | `name`, `image` | from Google profile |
-| `role` | `guest · staff · admin`, set from env allow-lists at each sign-in |
+| `role` | `guest · staff · admin`, set from env allow-lists at each Google sign-in |
+| `is_platform_admin` | runs discovertarkarli.com; admin at every Partner (set by `npm run auth:invite --platform-admin`) |
+| `failed_signins`, `locked_until` | wrong authenticator codes in a row; code sign-in paused until `locked_until` |
 `user_identities (provider, provider_account_id) → user_id` links several sign-in methods to one user.
+
+### `partner_memberships`, `user_totp`, `passkeys`, `auth_invites`, `auth_challenges`
+Staff and Partner sign-in (migration 0013, ADR 028, [auth.md](auth.md)).
+| Table | Notes |
+|---|---|
+| `partner_memberships (partner_id, user_id)` | `role` `owner` (admin at that Partner) or `staff`. Has `partner_id` and row-level security; Partner code may read but not write it |
+| `user_totp (user_id)` | `secret_enc` (AES-GCM sealed, key from `AUTH_SECRET`), `last_step` (newest 30-second step used, so a code works once) |
+| `passkeys (id)` | WebAuthn credential id, `public_key`, `counter`, `transports`, `name`, `last_used_at` |
+| `auth_invites` | `token_hash` (SHA-256 of the link token), `pending_secret_enc` (QR secret until confirmed), `expires_at` (24 h), `used_at` |
+| `auth_challenges` | single-use WebAuthn challenges with the `origin` that asked, 5-minute `expires_at` |
+The credential tables are not readable by `app_partner`.
 `bookings.user_id` (nullable) links bookings made while signed in.
 
 ### `menu_items`, `ala_carte_orders`, `ala_carte_order_items`

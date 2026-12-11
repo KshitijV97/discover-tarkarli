@@ -1,11 +1,13 @@
-# Sign-in (Auth.js · Google now, phone OTP next)
+# Sign-in (Auth.js · Google, authenticator code and passkeys; phone OTP planned)
 
 ## Overview
 - **Library:** Auth.js (NextAuth v5), configured in `src/auth.ts`. It is open source and host-agnostic, and users live in our own Postgres.
 - **Sessions:** signed JWT cookies (`AUTH_SECRET`), so there is no sessions table.
 - **Who signs in:**
   - **Guests (optional):** see all their bookings at `/account`, and get name and email prefilled when booking. Booking without an account still works.
-  - **Staff / admin:** access `/admin` (dashboard, first slice built; see [admin.md](admin.md)). Roles come only from env allow-lists (`ADMIN_EMAILS`, `STAFF_EMAILS`) and are refreshed at each sign-in. Nobody can grant themselves a role. Staff can see bookings; only admins can change settings (`requireAdmin()`).
+  - **Partner owners, staff and platform admins:** invited accounts that sign in with an authenticator-app code or a passkey (below). A Partner owner is admin at its own Partner, staff see its bookings, a platform admin is admin everywhere and alone sees `/admin/partners`. They land on `/console`.
+  - **Staff / admin by Google:** env allow-lists (`ADMIN_EMAILS`, `STAFF_EMAILS`), refreshed at each Google sign-in. `ADMIN_EMAILS` counts as platform admin. Nobody can grant themselves a role. Staff can see bookings; only admins can change settings (`requireAdmin()`).
+- **Access checks:** `requireStaff()`, `requireAdmin()`, `requirePlatformAdmin()` and `requireConsole()` read memberships and the platform flag from the database on every call, so removing someone works at once. The role in the JWT only decides which header links show.
 - **Booking linkage:** bookings made while signed in get `bookings.user_id`. `/account` shows bookings linked to the user **or** made with their (Google-verified) email.
 
 ## Data
@@ -24,8 +26,34 @@
 | `src/components/site/actions.ts` | `signInWithGoogle`, `signOutAction` server actions |
 | `src/app/signin`, `src/app/account`, `src/app/admin` | Pages |
 | `src/lib/auth/otp.ts` | **Phone OTP extension point** (interface + policy) |
+| `src/lib/auth/{totp,secret-box,access,tokens}.ts` | Pure: RFC 6238 codes, AES-GCM sealing, roles from memberships and lockout, link-token hashing (unit-tested) |
+| `src/lib/server/platform-staff-auth.ts` | Setup links, code sign-in with lockout, memberships, passkey storage, challenges |
+| `src/lib/server/passkeys.ts` | WebAuthn options and verification (SimpleWebAuthn) |
+| `src/app/api/passkey/*` | Passkey registration and sign-in options (JSON, same origin only) |
+| `src/components/auth/*` | Sign-in forms, passkey buttons, setup form and their server actions |
+| `src/app/setup/[token]`, `src/app/console` | Setup link page, console landing page |
+| `scripts/invite.mjs`, `scripts/lib/invite.mjs` | `npm run auth:invite` |
 
 Gate a page: `const user = await requireStaff();` at the top of the server component. There's no edge middleware, because the DB driver runs on Node only and this keeps it portable.
+
+## Partner and staff sign-in (authenticator code and passkeys)
+Built so the team can sign in without Google (ADR 028). There is no open sign-up: every account starts with an invite.
+
+**Invite someone** (on the machine whose `DATABASE_URL` points at the right database):
+```bash
+npm run auth:invite -- --email owner@example.com --partner golden-tide-retreat --role owner --name "Owner name"
+npm run auth:invite -- --email dada@example.com --partner dada-vengurlekars-beach-house --role owner
+npm run auth:invite -- --email you@example.com --platform-admin
+```
+Add `--base https://discovertarkarli.com` when inviting someone on production (and point `DATABASE_URL` there). The command prints a link that works once, for 24 hours. **The link is a password until it is used**: send it to that person directly. Running the command again for the same email closes the old link and, once the new one is confirmed, replaces their authenticator (use this when someone loses their phone). It never removes a passkey; they can do that on `/account`.
+
+**What the person does:**
+1. Opens the link and installs an authenticator app (Google Authenticator, Microsoft Authenticator, 1Password…).
+2. Scans the QR code (or types the key shown), enters the code, presses **Finish setup**.
+3. On `/signin`, under **Partner and staff sign-in**, enters their email and the next code. They land on `/console`.
+4. Optional, recommended: on `/account`, **Add a passkey** (fingerprint, face or phone lock). Next time, **Sign in with a passkey** needs no typing.
+
+**Rules:** a code works once; five wrong codes in a row pause code sign-in for 15 minutes (a passkey still works); a passkey made on one site (for example a Vercel preview) works only on that site; TOTP secrets are encrypted with a key derived from `AUTH_SECRET`, so changing `AUTH_SECRET` means inviting everyone again. **Remove access:** `delete from partner_memberships where user_id = …` or `update users set is_platform_admin = false …`; it applies on the next page load.
 
 ## TODO: Set up Google sign-in
 > **Status: not started.** Until this is done, `/signin` shows "Google sign-in isn't set up yet" and everything else works.

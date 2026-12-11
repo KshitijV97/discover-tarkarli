@@ -68,6 +68,7 @@ export function Header({ user }: { user: SessionUser | null }) {
                   <motion.div initial={{ opacity: 0, y: -6, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -6, scale: 0.98 }}
                     className="absolute right-0 mt-2 w-52 overflow-hidden rounded-card border border-border bg-surface p-1.5 text-foreground shadow-raised">
                     <MenuLink href="/account">My bookings</MenuLink>
+                    {user.console && <MenuLink href="/console">Console</MenuLink>}
                     {(user.role === "staff" || user.role === "admin") && <MenuLink href="/admin">Admin</MenuLink>}
                     <form action={signOutAction}><button className="w-full rounded-md px-3 py-2 text-left text-sm hover:bg-surface-muted">Sign out</button></form>
                   </motion.div>
@@ -105,6 +106,7 @@ export function Header({ user }: { user: SessionUser | null }) {
                   <>
                     <div className="flex items-center gap-3 px-3 py-2"><Avatar user={user} /><span className="text-sm">{user.email}</span></div>
                     <Link href="/account" className="block rounded-md px-3 py-3">My bookings</Link>
+                    {user.console && <Link href="/console" className="block rounded-md px-3 py-3">Console</Link>}
                     {(user.role === "staff" || user.role === "admin") && <Link href="/admin" className="block rounded-md px-3 py-3">Admin</Link>}
                     <form action={signOutAction}><button className="w-full rounded-md px-3 py-3 text-left">Sign out</button></form>
                   </>

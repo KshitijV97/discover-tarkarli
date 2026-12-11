@@ -1,12 +1,12 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireAdmin } from "@/lib/server/session";
+import { requirePlatformAdmin } from "@/lib/server/session";
 import { PartnerError, setPartnerStatus } from "@/lib/server/platform-partners-repo";
 
 /** Owner-only: list or hide a Partner on the public site. */
 export async function setPartnerStatusAction(data: FormData): Promise<void> {
-  const admin = await requireAdmin("/admin/partners");
+  const admin = await requirePlatformAdmin("/admin/partners");
   const slug = String(data.get("slug") ?? "");
   const status = data.get("status") === "active" ? "active" : "suspended";
   try {

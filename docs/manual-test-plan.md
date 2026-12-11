@@ -174,6 +174,10 @@ Run after every deploy. Cases are marked **S** below; this is the checklist:
 | TC-AUTH-05 | Staff rights | Sign in as staff | `/admin` and bookings open; `/admin/settings` redirects to `/account` | N | e2e |
 | TC-AUTH-06 | Admin rights | Sign in as admin | Settings open | N | e2e |
 | TC-AUTH-07 | No self-elevation | As guest, craft a request to the settings server action | Rejected | R | int |
+| TC-AUTH-08 | Invite and set up an authenticator | `npm run auth:invite -- --email you@… --partner golden-tide-retreat --role owner`; open the link on a phone; scan with Google Authenticator; enter the code | "Your authenticator app is set up" on `/signin` | S | e2e |
+| TC-AUTH-09 | Code sign-in | `/signin` → Partner and staff sign-in → email and the next code | Lands on `/console`; Golden Tide card links to `/admin` | S | e2e |
+| TC-AUTH-10 | Passkey on a real phone | Signed in, `/account` → Add a passkey (Face ID / fingerprint); sign out; Sign in with a passkey | Signed in without typing anything | S | manual |
+| TC-AUTH-11 | Partner scope | Sign in as Dada's owner | Only Dada's card on `/console`; `/admin` redirects to `/account?denied=1` | S | e2e |
 | TC-ACC-01 | History | Book while signed in; open `/account` | Booking listed; link opens the manage page | N | e2e |
 
 ### F-ADM / F-SET · Admin and settings
@@ -312,6 +316,14 @@ Run with `npm run e2e:sanity` (S, required to merge) and `npm run e2e` (all). Th
 | TC-E2E-35 | Unknown pages 404; robots.txt served | N |
 | TC-E2E-36 | Cron endpoints need the secret and run with it | N |
 | TC-E2E-37 | No notification is sent or failed during E2E | N |
+| TC-E2E-40 | Golden Tide owner: invite link, authenticator setup, code sign-in, `/console`, then `/admin` with settings but no Partners switch (desktop and phone) | S |
+| TC-E2E-41 | Dada's Beach House owner sees only their Partner and cannot open `/admin` | S |
+| TC-E2E-42 | Platform admin sees every Partner and the Partners switch | S |
+| TC-E2E-43 | Add a passkey, sign in with it alone (virtual authenticator), remove it | S |
+| TC-E2E-44 | Wrong setup and sign-in codes are refused; a used link is dead; a code works only once | N |
+| TC-E2E-45 | Five wrong codes pause code sign-in with a clear message | N |
+| TC-E2E-46 | Setup page is noindex and no-referrer; passkey endpoints refuse non-JSON and signed-out requests | N |
+| TC-E2E-47 | A signed-in account deleted mid-session is refused, with no redirect loop | N |
 
 ## Running a session
 1. Pick the suite. Record the build (`git rev-parse --short HEAD`) and the mode (A/B/C).

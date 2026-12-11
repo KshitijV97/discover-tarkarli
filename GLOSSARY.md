@@ -86,6 +86,9 @@ Platform-side roles below the Owner. In order, they cover Partner approval and s
 **Partner owner**, **Manager**, **Staff**:
 Partner-side roles. In order, they cover the payout account, plan and team; listings, prices, bookings and settings; and day-to-day bookings and check-in.
 
+**Membership**:
+A person's role at one Partner (`partner_memberships`): today `owner` (Partner owner, runs it) or `staff`. A person can belong to several Partners.
+
 **Support session**:
 A time-boxed, audited window in which a Platform user may see a Partner's guest data. This is the only way Platform staff see it.
 _Avoid_: Impersonation, login-as
