@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { requireAdmin } from "@/lib/server/session";
+import { requirePlatformAdmin } from "@/lib/server/session";
 import { listPartners } from "@/lib/server/platform-partners-repo";
 import { Card } from "@/components/ui/Card";
 import { setPartnerStatusAction } from "./actions";
@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 const LABEL = { active: "Listed", suspended: "Hidden", applied: "Not yet listed" } as const;
 
 export default async function AdminPartnersPage() {
-  await requireAdmin("/admin/partners");
+  await requirePlatformAdmin("/admin/partners");
   const partners = await listPartners();
   return (
     <div className="space-y-6">

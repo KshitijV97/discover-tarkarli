@@ -1,0 +1,185 @@
+import { expect, test, type Page } from "@playwright/test";
+import { createInvite } from "../scripts/lib/invite.mjs";
+import { totpAt, TOTP_PERIOD_MS } from "../src/lib/auth/totp";
+import { withDb } from "./support";
+
+/**
+ * Partner and staff sign-in without Google (ADR 028): invite link → authenticator app → code sign-in,
+ * passkeys, and what each kind of account can reach. Real sign-ins through the UI; nothing is minted.
+ */
+
+type InviteOpts = { partnerSlug?: string; role?: "owner" | "staff"; platformAdmin?: boolean };
+let seq = 0;
+const uniqueEmail = (tag: string) => `${tag}-${Date.now()}-${++seq}@e2e.test`;
+
+/** Create an invite, open the link, scan (read the key), confirm the first code. Returns the key. */
+async function setUp(page: Page, email: string, opts: InviteOpts): Promise<string> {
+  const { token } = await withDb((sql) => createInvite(sql, { email, createdBy: "e2e", ...opts }));
+  await page.goto(`/setup/${token}`);
+  await expect(page.getByRole("heading", { name: "Set up sign-in" })).toBeVisible();
+  await expect(page.getByText(email)).toBeVisible();
+  const secret = (await page.getByTestId("totp-secret").textContent())!.replace(/\s/g, "");
+  await page.getByLabel(/6-digit code your app now shows/).fill(totpAt(secret, Date.now()));
+  await page.getByRole("button", { name: "Finish setup" }).click();
+  await expect(page).toHaveURL(/\/signin\?setup=done/);
+  await expect(page.getByText("Your authenticator app is set up")).toBeVisible();
+  return secret;
+}
+
+/** Sign in with the next code (the one used for setup cannot be used again). */
+async function signInWithCode(page: Page, email: string, secret: string) {
+  await page.goto("/signin");
+  const form = page.getByRole("form", { name: "Sign in with authenticator code" });
+  await form.getByLabel("Email").fill(email);
+  await form.getByLabel(/6-digit code/).fill(totpAt(secret, Date.now() + TOTP_PERIOD_MS));
+  await form.getByRole("button", { name: "Sign in with code" }).click();
+}
+
+test("TC-E2E-40 Golden Tide owner: invite link, authenticator setup, code sign-in, runs the admin @sanity @mobile", async ({ page }) => {
+  const email = uniqueEmail("gtr-owner");
+  const secret = await setUp(page, email, { partnerSlug: "golden-tide-retreat", role: "owner" });
+  await signInWithCode(page, email, secret);
+
+  await expect(page).toHaveURL(/\/console$/);
+  const card = page.getByTestId("console-partner-golden-tide-retreat");
+  await expect(card).toBeVisible();
+  await expect(page.getByTestId("console-partner-dada-vengurlekars-beach-house")).toHaveCount(0);
+  await card.getByRole("link", { name: "Bookings and settings" }).click();
+
+  await expect(page).toHaveURL(/\/admin$/);
+  const nav = page.getByRole("navigation", { name: "Admin" });
+  await expect(nav.getByRole("link", { name: "Settings" })).toBeVisible();
+  await expect(nav.getByRole("link", { name: "Partners" })).toHaveCount(0); // cross-Partner switch is platform-only
+  expect((await page.goto("/admin/partners"))?.url()).toContain("/account?denied=1");
+});
+
+test("TC-E2E-41 Dada's Beach House owner sees only their own Partner and cannot open Golden Tide's admin @sanity", async ({ page }) => {
+  const email = uniqueEmail("dada-owner");
+  const secret = await setUp(page, email, { partnerSlug: "dada-vengurlekars-beach-house", role: "owner" });
+  await signInWithCode(page, email, secret);
+
+  await expect(page).toHaveURL(/\/console$/);
+  const card = page.getByTestId("console-partner-dada-vengurlekars-beach-house");
+  await expect(card).toBeVisible();
+  await expect(card.getByRole("link", { name: "Bookings and settings" })).toHaveCount(0);
+  await expect(page.getByTestId("console-partner-golden-tide-retreat")).toHaveCount(0);
+  await page.goto("/admin");
+  await expect(page).toHaveURL(/\/account\?denied=1/);
+});
+
+test("TC-E2E-42 platform admin sees every Partner and the Partners switch @sanity", async ({ page }) => {
+  const email = uniqueEmail("platform");
+  const secret = await setUp(page, email, { platformAdmin: true });
+  await signInWithCode(page, email, secret);
+
+  await expect(page).toHaveURL(/\/console$/);
+  for (const slug of ["golden-tide-retreat", "dada-vengurlekars-beach-house", "hotel-vedansh"]) {
+    await expect(page.getByTestId(`console-partner-${slug}`)).toBeVisible();
+  }
+  await page.getByRole("link", { name: "List or hide Partners" }).click();
+  await expect(page.getByRole("heading", { name: "Partners", level: 1 })).toBeVisible();
+});
+
+test("TC-E2E-43 add a passkey, sign in with it alone, then remove it @sanity", async ({ page, context, browserName }) => {
+  test.skip(browserName !== "chromium", "virtual authenticator is a Chromium DevTools feature");
+  const cdp = await context.newCDPSession(page);
+  await cdp.send("WebAuthn.enable");
+  await cdp.send("WebAuthn.addVirtualAuthenticator", {
+    options: { protocol: "ctap2", transport: "internal", hasResidentKey: true, hasUserVerification: true, isUserVerified: true, automaticPresenceSimulation: true },
+  });
+
+  const email = uniqueEmail("passkey");
+  const secret = await setUp(page, email, { partnerSlug: "golden-tide-retreat", role: "staff" });
+  await signInWithCode(page, email, secret);
+  await expect(page).toHaveURL(/\/console$/);
+
+  await page.goto("/account#security");
+  await page.getByLabel(/Name it/).fill("E2E laptop");
+  await page.getByRole("button", { name: "Add a passkey" }).click();
+  await expect(page.getByText("Passkey added")).toBeVisible();
+  await expect(page.getByRole("list", { name: "Your passkeys" }).getByText("E2E laptop")).toBeVisible();
+
+  // Signed out, the passkey alone signs back in: no email, no code.
+  await context.clearCookies();
+  await page.goto("/signin");
+  await page.getByRole("button", { name: "Sign in with a passkey" }).click();
+  await expect(page).toHaveURL(/\/console$/);
+  const [pk] = await withDb((sql) => sql`select p.last_used_at from passkeys p join users u on u.id = p.user_id where u.email = ${email}`);
+  expect(pk.last_used_at).not.toBeNull();
+
+  await page.goto("/account#security");
+  await page.getByRole("list", { name: "Your passkeys" }).getByRole("button", { name: "Remove" }).click();
+  await expect(page.getByRole("list", { name: "Your passkeys" })).toHaveCount(0);
+});
+
+test("TC-E2E-44 wrong codes are refused, a used setup link is dead, and a code works only once", async ({ page }) => {
+  const email = uniqueEmail("wrong");
+  const { token } = await withDb((sql) => createInvite(sql, { email, partnerSlug: "golden-tide-retreat", role: "staff", createdBy: "e2e" }));
+  await page.goto(`/setup/${token}`);
+  const secret = (await page.getByTestId("totp-secret").textContent())!.replace(/\s/g, "");
+  const right = totpAt(secret, Date.now());
+  await page.getByLabel(/6-digit code your app now shows/).fill(right === "000000" ? "111111" : "000000");
+  await page.getByRole("button", { name: "Finish setup" }).click();
+  await expect(page.getByRole("form", { name: "Confirm authenticator code" }).getByRole("alert")).toContainText("didn't match");
+  await page.getByLabel(/6-digit code your app now shows/).fill(totpAt(secret, Date.now()));
+  await page.getByRole("button", { name: "Finish setup" }).click();
+  await expect(page).toHaveURL(/\/signin\?setup=done/);
+
+  await page.goto(`/setup/${token}`);
+  await expect(page.getByRole("heading", { name: "This setup link has expired" })).toBeVisible();
+
+  const form = page.getByRole("form", { name: "Sign in with authenticator code" });
+  await page.goto("/signin");
+  await form.getByLabel("Email").fill(email);
+  await form.getByLabel(/6-digit code/).fill("123 456");
+  await form.getByRole("button", { name: "Sign in with code" }).click();
+  await expect(form.getByRole("alert")).toContainText("didn't match");
+
+  // The setup code's step was used up, so the same code cannot sign in.
+  const [{ last_step }] = await withDb((sql) => sql`select t.last_step from user_totp t join users u on u.id = t.user_id where u.email = ${email}`);
+  const used = totpAt(secret, Number(last_step) * TOTP_PERIOD_MS);
+  await form.getByLabel("Email").fill(email);
+  await form.getByLabel(/6-digit code/).fill(used);
+  await form.getByRole("button", { name: "Sign in with code" }).click();
+  await expect(form.getByRole("alert")).toContainText("didn't match");
+  await expect(page).toHaveURL(/\/signin/);
+});
+
+test("TC-E2E-45 five wrong codes pause code sign-in and say so", async ({ page }) => {
+  const email = uniqueEmail("locked");
+  const secret = await setUp(page, email, { partnerSlug: "golden-tide-retreat", role: "staff" });
+  const wrong = totpAt(secret, Date.now() + TOTP_PERIOD_MS) === "000000" ? "111111" : "000000";
+  const form = page.getByRole("form", { name: "Sign in with authenticator code" });
+  for (let i = 0; i < 5; i++) {
+    await form.getByLabel("Email").fill(email);
+    await form.getByLabel(/6-digit code/).fill(wrong);
+    await form.getByRole("button", { name: "Sign in with code" }).click();
+    await expect(form.getByRole("alert")).toContainText("didn't match");
+  }
+  await form.getByLabel("Email").fill(email);
+  await form.getByLabel(/6-digit code/).fill(totpAt(secret, Date.now() + TOTP_PERIOD_MS));
+  await form.getByRole("button", { name: "Sign in with code" }).click();
+  await expect(form.getByRole("alert")).toContainText("paused for 15 minutes");
+});
+
+test("TC-E2E-46 staff sign-in pages are not indexed and the setup page sends no referrer", async ({ page }) => {
+  const { token } = await withDb((sql) => createInvite(sql, { email: uniqueEmail("meta"), platformAdmin: true, createdBy: "e2e" }));
+  await page.goto(`/setup/${token}`);
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+  await expect(page.locator('meta[name="referrer"]')).toHaveAttribute("content", "no-referrer");
+  const res = await page.request.post("/api/passkey/login/options", { data: "x=1", headers: { "content-type": "application/x-www-form-urlencoded" } });
+  expect(res.status()).toBe(400);
+  const reg = await page.request.post("/api/passkey/register/options", { data: {} });
+  expect(reg.status()).toBe(401);
+});
+
+test("TC-E2E-47 a signed-in account that is then deleted is refused, not bounced between pages", async ({ page }) => {
+  const email = uniqueEmail("deleted");
+  const secret = await setUp(page, email, { partnerSlug: "golden-tide-retreat", role: "owner" });
+  await signInWithCode(page, email, secret);
+  await expect(page).toHaveURL(/\/console$/);
+  await withDb((sql) => sql`delete from users where email = ${email}`);
+  const res = await page.goto("/admin");
+  expect(res?.status()).toBe(200);
+  await expect(page).toHaveURL(/\/account\?denied=1/);
+});

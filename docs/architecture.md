@@ -56,12 +56,13 @@ src/
     api/payments/[provider]/verify browser payment callback
     api/webhooks/razorpay          provider webhook
     api/cron/daily|notifications   scheduled jobs (Bearer CRON_SECRET)
-  auth.ts                          Auth.js config (Google; phone OTP planned)
+  auth.ts                          Auth.js config (Google, authenticator code, passkey)
   app/signin|account|admin         sign-in, guest bookings, staff area
   content/site.ts                  marketing copy + placeholder photos
   components/fx                    animation primitives (carousels, reveal, spotlight, marquee…)
   components/home                  landing page sections
-  components/site                  header, footer, auth server actions
+  components/site                  header, footer, Google sign-in actions
+  components/auth                  staff sign-in forms, passkey buttons, their server actions
   components/ui                    Button, Card, Field, Stepper
   components/booking               DateRangeCalendar, RoomCard, MealPlanner, PriceSummary, BookingFlow, ManageMeals, PayDeposit
   lib/

@@ -26,6 +26,7 @@ npm run test:integration   # real Postgres 16 (*.int.test.ts); no Docker needed
 npm run e2e:sanity         # Playwright sanity journeys (@sanity) on a fresh DB; required to merge
 npm run e2e                # full E2E regression suite
 npm run smoke -- <url>     # read-only HTTP check of a running site, safe on production
+npm run auth:invite -- --email <e> --partner <slug> --role owner|staff   # or --platform-admin; prints a one-time setup link
 ```
 Before committing: `npm run typecheck && npm run lint && npm test`. The pre-push hook (`.githooks/pre-push`) runs the same, and CI re-checks every push. **Merging needs green "Unit tests and build" and "E2E sanity" checks** (branch protection); integration and E2E regression also run on every PR. Copy `.env.example` to `.env.local`; without payment or channel credentials, bookings confirm instantly and notifications are logged as `skipped`. See [docs/testing.md](docs/testing.md).
 

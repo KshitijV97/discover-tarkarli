@@ -7,6 +7,8 @@ import { site } from "@/content/site";
 import { img } from "@/lib/images";
 import { safeCallbackUrl } from "@/lib/auth/roles";
 import { Reveal } from "@/components/fx/Reveal";
+import { PasskeySignIn } from "@/components/auth/PasskeySignIn";
+import { TotpSignInForm } from "@/components/auth/TotpSignInForm";
 
 export const metadata: Metadata = { title: "Sign in", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -16,8 +18,10 @@ const ERRORS: Record<string, string> = {
   Configuration: "Sign-in isn't configured correctly yet. Please try again later.",
 };
 
-export default async function SignInPage({ searchParams }: { searchParams: { callbackUrl?: string; error?: string } }) {
+export default async function SignInPage({ searchParams }: { searchParams: { callbackUrl?: string; error?: string; setup?: string } }) {
   const callbackUrl = safeCallbackUrl(searchParams.callbackUrl);
+  // Staff sign-in lands on the console unless a page sent them here.
+  const staffCallbackUrl = safeCallbackUrl(searchParams.callbackUrl, "/console");
   if (await getSessionUser()) redirect(callbackUrl);
   const error = searchParams.error ? ERRORS[searchParams.error] ?? "Sign-in failed. Please try again." : null;
 
@@ -38,6 +42,11 @@ export default async function SignInPage({ searchParams }: { searchParams: { cal
           <p className="mt-2 text-sm text-muted">Sign in to see your bookings, change meals, and book faster. You can always book without an account.</p>
 
           {error && <p className="mt-5 rounded-md bg-danger/10 p-3 text-sm text-danger">{error}</p>}
+          {searchParams.setup === "done" && (
+            <p role="status" className="mt-5 rounded-md bg-success/10 p-3 text-sm text-success">
+              Your authenticator app is set up. Sign in below with your email and the next code it shows.
+            </p>
+          )}
 
           <div className="mt-8 space-y-3">
             {googleEnabled ? (
@@ -60,6 +69,15 @@ export default async function SignInPage({ searchParams }: { searchParams: { cal
               📱 Mobile number (OTP) <span className="rounded-pill bg-surface-muted px-2 py-0.5 text-[11px]">Coming soon</span>
             </button>
           </div>
+
+          <section aria-labelledby="staff-signin" className="mt-10 rounded-card border border-border bg-surface p-5 shadow-card">
+            <h2 id="staff-signin" className="text-lg font-semibold">Partner and staff sign-in</h2>
+            <p className="mt-1 text-sm text-muted">For accounts set up with an invite link.</p>
+            <div className="mt-4 space-y-4">
+              <PasskeySignIn callbackUrl={staffCallbackUrl} />
+              <TotpSignInForm callbackUrl={staffCallbackUrl} />
+            </div>
+          </section>
 
           <p className="mt-8 text-xs text-muted">By continuing you agree to our booking terms. We only use your name and email to manage your stays.</p>
         </Reveal>

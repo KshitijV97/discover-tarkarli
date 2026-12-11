@@ -2,11 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { requireUser } from "@/lib/server/session";
 import { listBookingsForUser } from "@/lib/server/bookings";
-import { formatDate } from "@/lib/dates";
+import { formatDate, todayInTz } from "@/lib/dates";
+import { getSettings } from "@/lib/server/settings-repo";
 import { formatINR } from "@/lib/money";
 import { img } from "@/lib/images";
 import { Avatar } from "@/components/site/Header";
 import { RevealGroup, RevealItem } from "@/components/fx/Reveal";
+import { listPasskeys } from "@/lib/server/platform-staff-auth";
+import { AddPasskey } from "@/components/auth/AddPasskey";
+import { removePasskeyAction } from "@/components/auth/actions";
 
 export const metadata: Metadata = { title: "My bookings", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -18,7 +22,12 @@ const STATUS: Record<string, string> = {
 
 export default async function AccountPage({ searchParams }: { searchParams: { denied?: string } }) {
   const user = await requireUser("/account");
-  const bookings = await listBookingsForUser(user.id, user.email);
+  const [bookings, passkeys, settings] = await Promise.all([
+    listBookingsForUser(user.id, user.email),
+    user.console ? listPasskeys(user.id) : Promise.resolve([]),
+    getSettings(),
+  ]);
+  const dayOf = (d: Date) => formatDate(todayInTz(settings.property.timezone, d));
   const today = new Date().toISOString().slice(0, 10);
   const upcoming = bookings.filter((b) => b.checkOut >= today && !["cancelled", "expired"].includes(b.status));
   const past = bookings.filter((b) => !upcoming.includes(b));
@@ -33,6 +42,30 @@ export default async function AccountPage({ searchParams }: { searchParams: { de
         </div>
       </div>
       {searchParams.denied && <p className="mt-6 rounded-md bg-warning/10 p-3 text-sm">That page is for staff only.</p>}
+
+      {user.console && (
+        <section id="security" className="mt-10 max-w-xl">
+          <h2 className="text-xl font-semibold">Passkeys</h2>
+          <p className="mt-1 text-sm text-muted">Sign in with your fingerprint, face or phone screen lock instead of typing a code. Your authenticator app keeps working as a backup.</p>
+          {passkeys.length > 0 && (
+            <ul className="mt-4 divide-y divide-border rounded-card border border-border bg-surface" aria-label="Your passkeys">
+              {passkeys.map((p) => (
+                <li key={p.id} className="flex items-center justify-between gap-3 p-4">
+                  <div>
+                    <p className="font-medium">{p.name}</p>
+                    <p className="text-xs text-muted">Added {dayOf(p.createdAt)}{p.lastUsedAt ? ` · last used ${dayOf(p.lastUsedAt)}` : ""}</p>
+                  </div>
+                  <form action={removePasskeyAction}>
+                    <input type="hidden" name="id" value={p.id} />
+                    <button type="submit" className="min-h-11 rounded-pill border border-border px-4 text-sm font-semibold hover:bg-surface-muted">Remove</button>
+                  </form>
+                </li>
+              ))}
+            </ul>
+          )}
+          <div className="mt-4"><AddPasskey /></div>
+        </section>
+      )}
 
       <Section title="Upcoming stays" empty="No upcoming stays." bookings={upcoming} cta />
       {past.length > 0 && <Section title="Past & cancelled" bookings={past} />}

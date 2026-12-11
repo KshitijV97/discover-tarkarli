@@ -13,6 +13,7 @@ Also pending, content only the owner can supply: the **pet policy** (which anima
 | O-5 | **Choose 2–3 pilot Partners**, ideally a second homestay, one Food partner and one Shop, plus 3 Public listings. | Plan 03 pilot, plan 04 content | todo |
 | O-6 | **Brand inputs.** Approve a direction from the plan 04 prototype. Provide or approve photos (beach, water sports, fort, food). | Plan 04 slice 4 | todo |
 | O-7 | **Hosting region move** (already planned): see the Hosting move section below. Best done before the first non-Golden-Tide Partner goes live. | none (recommended before pilot) | todo |
+| O-8 | **Invite the first three accounts on production** (Golden Tide owner, Dada's Beach House owner, yourself as platform admin) with `npm run auth:invite` against the production database, as in [auth.md](auth.md#partner-and-staff-sign-in-authenticator-code-and-passkeys). Send each link privately. | Partners signing in on discovertarkarli.com | todo |
 
 ## Razorpay onboarding
 
