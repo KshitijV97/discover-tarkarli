@@ -39,6 +39,9 @@ export const E2E_ENV = {
   TWILIO_ACCOUNT_SID: "",
   TWILIO_AUTH_TOKEN: "",
   TWILIO_FROM: "",
+  EMAIL_PROVIDER: "",
+  EMAIL_FROM: "",
+  RESEND_API_KEY: "",
   VERCEL_OIDC_TOKEN: "",
 };
 

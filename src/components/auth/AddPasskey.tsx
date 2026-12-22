@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { browserSupportsWebAuthn, startRegistration } from "@simplewebauthn/browser";
+import { passkeyErrorText } from "@/lib/auth/passkey-errors";
 
 const json = { "content-type": "application/json" };
 
@@ -30,8 +31,7 @@ export function AddPasskey() {
       setMsg({ ok: true, text: "Passkey added. Next time, tap “Sign in with a passkey”." });
       router.refresh();
     } catch (err) {
-      const e = err as Error;
-      setMsg({ ok: false, text: e.name === "NotAllowedError" ? "Cancelled." : e.name === "InvalidStateError" ? "This device already has a passkey for your account." : e.message });
+      setMsg({ ok: false, text: passkeyErrorText(err, "add") });
     } finally {
       setBusy(false);
     }

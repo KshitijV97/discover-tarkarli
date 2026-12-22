@@ -109,4 +109,5 @@ Partner-owned data is reached through one choke point, `src/lib/server/db.ts`:
 | A business setting | Add a field (with default) to the zod schema in `lib/settings.ts`; it's immediately readable via `getSettings()`. |
 | A schema change | New file `db/migrations/NNNN_description.sql`; never edit applied migrations. |
 | External invoicing (Frappe Books…) | Planned `InvoiceProvider` interface fed from `bookings` + `booking_rooms` + `booking_meals` + `payments` (all carry price and GST snapshots). |
+| An account-email provider | Implement `EmailProvider` in `src/lib/email/index.ts` and add it to `PROVIDERS`. |
 | A sign-in method (phone OTP, email link…) | Add an Auth.js provider in `src/auth.ts` and call `upsertIdentityUser()`; see [auth.md](auth.md). |

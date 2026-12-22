@@ -179,6 +179,8 @@ Run after every deploy. Cases are marked **S** below; this is the checklist:
 | TC-AUTH-09 | Code sign-in | `/signin` → Partner and staff sign-in → email and the next code | Lands on `/console`; Golden Tide card links to `/admin` | S | e2e |
 | TC-AUTH-10 | Passkey on a real phone | Signed in, `/account` → Add a passkey (Face ID / fingerprint); sign out; Sign in with a passkey | Signed in without typing anything | S | manual |
 | TC-AUTH-11 | Partner scope | Sign in as Dada's owner | Only Dada's card on `/console`; `/admin` redirects to `/account?denied=1` | S | e2e |
+| TC-AUTH-12 | Invite from the site | As a platform admin, `/admin/team` → invite an email as Partner owner → Share on WhatsApp; open the link on a phone and set up | They land on `/console` with that Partner; Remove takes the access away on their next page | S | e2e |
+| TC-AUTH-13 | Invited person uses Google | Invite a Gmail address, then `/signin` → Partner sign-in with Google with it | Lands on `/console` with the invited access | S | manual |
 | TC-ACC-01 | History | Book while signed in; open `/account` | Booking listed; link opens the manage page | N | e2e |
 
 ### F-ADM / F-SET · Admin and settings
@@ -332,6 +334,8 @@ Run with `npm run e2e:sanity` (S, required to merge) and `npm run e2e` (all). Th
 | TC-E2E-45 | Five wrong codes pause code sign-in with a clear message | N |
 | TC-E2E-46 | Setup page is noindex and no-referrer; passkey endpoints refuse non-JSON and signed-out requests | N |
 | TC-E2E-47 | A signed-in account deleted mid-session is refused, with no redirect loop | N |
+| TC-E2E-49 | Platform admin invites someone from `/admin/team`; they set up and sign in; Remove takes access away (desktop and phone) | S |
+| TC-E2E-50 | Only platform admins open `/admin/team` | N |
 
 ## Running a session
 1. Pick the suite. Record the build (`git rev-parse --short HEAD`) and the mode (A/B/C).

@@ -59,22 +59,21 @@ export default async function SignInPage({ searchParams }: { searchParams: { cal
             ) : (
               <p className="rounded-md bg-surface-muted p-3 text-sm text-muted">Google sign-in isn&apos;t set up yet.</p>
             )}
-
-            <div className="relative py-2 text-center text-xs text-muted">
-              <span className="absolute inset-x-0 top-1/2 h-px bg-border" />
-              <span className="relative bg-background px-3">or</span>
-            </div>
-
-            <button disabled className="flex min-h-12 w-full cursor-not-allowed items-center justify-center gap-2 rounded-pill border border-dashed border-border px-5 text-sm font-medium text-muted">
-              📱 Mobile number (OTP) <span className="rounded-pill bg-surface-muted px-2 py-0.5 text-[11px]">Coming soon</span>
-            </button>
           </div>
 
           <section aria-labelledby="staff-signin" className="mt-10 rounded-card border border-border bg-surface p-5 shadow-card">
             <h2 id="staff-signin" className="text-lg font-semibold">Partner and staff sign-in</h2>
-            <p className="mt-1 text-sm text-muted">For accounts set up with an invite link.</p>
+            <p className="mt-1 text-sm text-muted">For businesses on Discover Tarkarli and their teams. A passkey is quickest once you have added one from your account page.</p>
             <div className="mt-4 space-y-4">
               <PasskeySignIn callbackUrl={staffCallbackUrl} />
+              {googleEnabled && (
+                <form action={signInWithGoogle}>
+                  <input type="hidden" name="callbackUrl" value={staffCallbackUrl} />
+                  <button className="flex min-h-12 w-full items-center justify-center gap-3 rounded-pill border border-border bg-surface px-5 font-semibold transition hover:bg-surface-muted">
+                    <GoogleIcon /> Partner sign-in with Google
+                  </button>
+                </form>
+              )}
               <TotpSignInForm callbackUrl={staffCallbackUrl} />
             </div>
           </section>
