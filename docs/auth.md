@@ -63,8 +63,10 @@ Add `--base https://discovertarkarli.com` when inviting someone on production (a
 
 **Rules:** a code works once; five wrong codes in a row pause code sign-in for 15 minutes (a passkey still works); a passkey made on one site (for example a Vercel preview) works only on that site; TOTP secrets are encrypted with a key derived from `AUTH_SECRET`, so changing `AUTH_SECRET` means inviting everyone again. **Remove access** on `/admin/team`; it applies on the next page load.
 
+**Partners who apply themselves** need no invite: they sign in with Google, apply at `/partners/apply`, and approval gives that account the owner role (ADR 030).
+
 ## TODO: Set up Google sign-in
-> **Status: not started.** Until this is done, `/signin` shows "Google sign-in isn't set up yet" and everything else works.
+> **Status: not started.** Until this is done, `/signin` shows "Google sign-in isn't set up yet", `/partners` says applications open soon, and everything else works.
 
 - [ ] 1. Go to https://console.cloud.google.com → create (or pick) a project, e.g. "Golden Tide Retreat".
 - [ ] 2. **APIs & Services → OAuth consent screen**: User type **External**. App name, support email, logo (optional), app domain `https://discovertarkarli.com`. Scopes: `openid`, `email`, `profile` (the defaults, so no Google verification review is needed). **Publish** the app ("In production"), or only test users can sign in.

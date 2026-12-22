@@ -8,7 +8,8 @@ import { formatINR } from "@/lib/money";
 import { img } from "@/lib/images";
 import { Avatar } from "@/components/site/Header";
 import { RevealGroup, RevealItem } from "@/components/fx/Reveal";
-import { listPasskeys } from "@/lib/server/platform-staff-auth";
+import { hasConsole } from "@/lib/auth/access";
+import { listPasskeys, loadAccess } from "@/lib/server/platform-staff-auth";
 import { AddPasskey } from "@/components/auth/AddPasskey";
 import { removePasskeyAction } from "@/components/auth/actions";
 
@@ -22,11 +23,13 @@ const STATUS: Record<string, string> = {
 
 export default async function AccountPage({ searchParams }: { searchParams: { denied?: string } }) {
   const user = await requireUser("/account");
-  const [bookings, passkeys, settings] = await Promise.all([
+  const [bookings, passkeys, settings, access] = await Promise.all([
     listBookingsForUser(user.id, user.email),
-    user.console ? listPasskeys(user.id) : Promise.resolve([]),
+    listPasskeys(user.id),
     getSettings(),
+    loadAccess(user.id), // fresh, so a newly approved Partner can add a passkey without signing in again
   ]);
+  const isPartner = !!access && hasConsole(access);
   const dayOf = (d: Date) => formatDate(todayInTz(settings.property.timezone, d));
   const today = new Date().toISOString().slice(0, 10);
   const upcoming = bookings.filter((b) => b.checkOut >= today && !["cancelled", "expired"].includes(b.status));
@@ -43,7 +46,7 @@ export default async function AccountPage({ searchParams }: { searchParams: { de
       </div>
       {searchParams.denied && <p className="mt-6 rounded-md bg-warning/10 p-3 text-sm">That page is for staff only.</p>}
 
-      {user.console && (
+      {isPartner && (
         <section id="security" className="mt-10 max-w-xl">
           <h2 className="text-xl font-semibold">Passkeys</h2>
           <p className="mt-1 text-sm text-muted">Sign in with your fingerprint, face or phone screen lock instead of typing a code. Your authenticator app keeps working as a backup.</p>

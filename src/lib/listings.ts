@@ -31,14 +31,17 @@ export interface Listing {
   bookPath: string | null;
 }
 
-/** Where a visitor reads about a stay listing. */
-export const listingPath = (l: Pick<Listing, "partnerSlug">) => `/stays/${l.partnerSlug}`;
+/** Where a visitor reads about a listing. Stays keep `/stays/`; every other kind of Partner is under `/local/`. */
+export const listingPath = (l: Pick<Listing, "partnerSlug" | "partnerType">) =>
+  `/${l.partnerType === "stay" ? "stays" : "local"}/${l.partnerSlug}`;
+
+export const TYPE_LABEL: Record<PartnerType, string> = { stay: "Stay", food: "Food", shop: "Shop", experience: "Experience" };
 
 const digits = (phone: string) => phone.replace(/\D/g, "");
 
 /** Pre-filled first message for an enquiry. Moves to platform settings later (plan 03). */
-export const enquiryText = (title: string) =>
-  `Hi, I found ${title} on Discover Tarkarli and would like to know about rooms and rates.`;
+export const enquiryText = (title: string, type: PartnerType = "stay") =>
+  `Hi, I found ${title} on Discover Tarkarli and would like to know about ${type === "stay" ? "rooms and rates" : "what you offer and your rates"}.`;
 
 /** wa.me click-to-chat link, or null when the Partner has no number. */
 export function whatsappLink(phone: string | null, text: string): string | null {
@@ -58,5 +61,6 @@ export const acLabel = (ac: AcKind | null): string | null =>
 export const roomsLabel = (n: number | null): string | null =>
   n == null ? null : `${n} ${n === 1 ? "room" : "rooms"}`;
 
-/** "From ₹x / night" or an honest "Ask for rates". */
-export const priceFromLabel = (p: Paise | null): string => (p == null ? "Ask for rates" : `From ${formatINR(p)} / night`);
+/** "From ₹x / night" (just "From ₹x" when it is not a stay) or an honest "Ask for rates". */
+export const priceFromLabel = (p: Paise | null, type: PartnerType = "stay"): string =>
+  p == null ? "Ask for rates" : `From ${formatINR(p)}${type === "stay" ? " / night" : ""}`;

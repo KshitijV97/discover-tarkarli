@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { googleEnabled } from "@/auth";
 import { getSessionUser } from "@/lib/server/session";
@@ -76,6 +77,7 @@ export default async function SignInPage({ searchParams }: { searchParams: { cal
               )}
               <TotpSignInForm callbackUrl={staffCallbackUrl} />
             </div>
+            <p className="mt-4 text-sm text-muted">Not listed yet? <Link href="/partners" className="font-semibold text-primary underline">List your business</Link></p>
           </section>
 
           <p className="mt-8 text-xs text-muted">By continuing you agree to our booking terms. We only use your name and email to manage your stays.</p>

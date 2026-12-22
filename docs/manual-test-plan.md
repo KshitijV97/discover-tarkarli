@@ -183,6 +183,13 @@ Run after every deploy. Cases are marked **S** below; this is the checklist:
 | TC-AUTH-13 | Invited person uses Google | Invite a Gmail address, then `/signin` → Partner sign-in with Google with it | Lands on `/console` with the invited access | S | manual |
 | TC-ACC-01 | History | Book while signed in; open `/account` | Booking listed; link opens the manage page | N | e2e |
 
+### F-ONB · Partner onboarding
+| ID | Case | Steps | Expected | Suite | Auto |
+|---|---|---|---|---|---|
+| TC-ONB-20 | Apply with Google on a phone | `/partners` → sign in with Google → fill the form → Send | "We have your application"; it appears in `/admin/applications` | S | manual |
+| TC-ONB-01 to 06 | Form rules, map links, slugs, wording, emails | | | N | unit |
+| TC-ONB-10 to 14 | Approve, changes, decline, stale review, limits | | | N | int |
+
 ### F-ADM / F-SET · Admin and settings
 | ID | Case | Steps | Expected | Suite | Auto |
 |---|---|---|---|---|---|
@@ -336,6 +343,8 @@ Run with `npm run e2e:sanity` (S, required to merge) and `npm run e2e` (all). Th
 | TC-E2E-47 | A signed-in account deleted mid-session is refused, with no redirect loop | N |
 | TC-E2E-49 | Platform admin invites someone from `/admin/team`; they set up and sign in; Remove takes access away (desktop and phone) | S |
 | TC-E2E-50 | Only platform admins open `/admin/team` | N |
+| TC-E2E-51 | A business applies, saves, fixes mistakes, is asked for changes, is approved; console, passkey section, public page and WhatsApp button work (desktop and phone) | S |
+| TC-E2E-52 | Applying needs a sign-in; reviewing needs a platform admin | N |
 
 ## Running a session
 1. Pick the suite. Record the build (`git rev-parse --short HEAD`) and the mode (A/B/C).
@@ -345,7 +354,7 @@ Run with `npm run e2e:sanity` (S, required to merge) and `npm run e2e` (all). Th
 5. A suite passes only when **every** case in it passes.
 
 ## Planned features (cases to be written with the feature)
-F-OTP, F-REF, F-INV, F-ALC, F-ACT, F-TOUR, F-ASSIST, F-CHK, F-KYC, F-REG, F-SHOP, F-SHIP, F-FOLIO, F-QRG, F-REQ, F-FDBK, F-PERK, F-CHN, F-TEN, F-FLG, F-ONB, F-BILL, and the Discover Tarkarli features in [roadmap](roadmap.md). For each, write the cases first (see [testing.md](testing.md)). Multi-tenancy brings a **standing isolation group** that every release must pass:
+F-OTP, F-REF, F-INV, F-ALC, F-ACT, F-TOUR, F-ASSIST, F-CHK, F-KYC, F-REG, F-SHOP, F-SHIP, F-FOLIO, F-QRG, F-REQ, F-FDBK, F-PERK, F-CHN, F-TEN, F-FLG, F-BILL, and the Discover Tarkarli features in [roadmap](roadmap.md). For each, write the cases first (see [testing.md](testing.md)). Multi-tenancy brings a **standing isolation group** that every release must pass:
 
 | ID | Case | Suite |
 |---|---|---|
