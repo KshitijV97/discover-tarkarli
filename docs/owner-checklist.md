@@ -16,6 +16,8 @@ Golden Tide's room names, prices, phone, email and address are the owner's (migr
 | O-6 | **Brand inputs.** Approve a direction from the plan 04 prototype. Provide or approve photos (beach, water sports, fort, food). | Plan 04 slice 4 | todo |
 | O-7 | **Hosting region move** (already planned): see the Hosting move section below. Best done before the first non-Golden-Tide Partner goes live. | none (recommended before pilot) | todo |
 | O-8 | **Invite the first three accounts on production** (Golden Tide owner, Dada's Beach House owner, yourself as platform admin) with `npm run auth:invite` against the production database, as in [auth.md](auth.md#partner-and-staff-sign-in-authenticator-code-and-passkeys). Send each link privately. | Partners signing in on discovertarkarli.com | todo |
+| O-9 | **Set up Google sign-in** ([steps](auth.md#todo-set-up-google-sign-in)). | Customers signing in, and businesses applying at `/partners` | todo |
+| O-10 | **Optional: account email.** Open a Resend account, verify a sending domain, set `EMAIL_PROVIDER`, `EMAIL_FROM` and `RESEND_API_KEY` in Vercel, redeploy. | Emailed invites and application news (links and WhatsApp work without it) | todo |
 
 ## Razorpay onboarding
 

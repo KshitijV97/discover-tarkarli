@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { CHANNEL_BY_SEGMENT, isUncountedRequest, parseSource } from "@/lib/enquiry";
 import { enquiryText, telLink, whatsappLink } from "@/lib/listings";
 import { allowTap, recordEnquiryClick } from "@/lib/server/enquiry-repo";
-import { getPublishedStayBySlug } from "@/lib/server/platform-listings-repo";
+import { getPublishedListingBySlug } from "@/lib/server/platform-listings-repo";
 
 export const dynamic = "force-dynamic";
 
@@ -19,11 +19,11 @@ const clientIp = (req: NextRequest) => req.headers.get("x-forwarded-for")?.split
 async function handle(req: NextRequest, { params }: Ctx, method: string) {
   const channel = CHANNEL_BY_SEGMENT[params.channel];
   if (!channel) return new NextResponse("Not found", { status: 404 });
-  const listing = await getPublishedStayBySlug(params.slug);
+  const listing = await getPublishedListingBySlug(params.slug);
   if (!listing) return new NextResponse("Not found", { status: 404 });
 
   const target = channel === "whatsapp"
-    ? whatsappLink(listing.phoneWhatsapp, enquiryText(listing.title))
+    ? whatsappLink(listing.phoneWhatsapp, enquiryText(listing.title, listing.partnerType))
     : telLink(listing.phoneCall);
   if (!target) return new NextResponse("Not found", { status: 404 });
 

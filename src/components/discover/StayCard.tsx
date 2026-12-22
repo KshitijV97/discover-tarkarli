@@ -21,7 +21,7 @@ export function StayImage({ listing, w = 900, className = "" }: { listing: Listi
 export function StayCard({ listing }: { listing: Listing }) {
   const facts = [roomsLabel(listing.roomCount), acLabel(listing.ac)].filter(Boolean) as string[];
   // Only offer WhatsApp when a number exists; the tap goes through our tracked link (plan 13).
-  const hasWa = whatsappLink(listing.phoneWhatsapp, enquiryText(listing.title)) !== null;
+  const hasWa = whatsappLink(listing.phoneWhatsapp, enquiryText(listing.title, listing.partnerType)) !== null;
   const wa = hasWa ? trackedLink("whatsapp", listing.partnerSlug, "card") : null;
   const tel = telLink(listing.phoneCall);
   const btn = "inline-flex min-h-11 flex-1 items-center justify-center rounded-pill px-4 text-sm font-semibold transition";
@@ -39,7 +39,7 @@ export function StayCard({ listing }: { listing: Listing }) {
           </ul>
         )}
         <p className="mt-3 text-sm text-muted">{listing.summary}</p>
-        <p className="mt-auto pt-4 text-sm font-semibold">{priceFromLabel(listing.priceFrom)}</p>
+        <p className="mt-auto pt-4 text-sm font-semibold">{priceFromLabel(listing.priceFrom, listing.partnerType)}</p>
         <div className="mt-3 flex flex-wrap gap-2">
           {listing.bookPath ? (
             <Link href={listing.bookPath} className={`${btn} bg-accent text-accent-foreground hover:bg-accent/90`}>Book online</Link>

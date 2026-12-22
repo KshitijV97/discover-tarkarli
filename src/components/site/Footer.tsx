@@ -19,6 +19,7 @@ export function Footer({ property }: { property: AppSettings["property"] }) {
           <Link href="/food" className="block text-ink-foreground/70 hover:text-ink-foreground">Local food</Link>
           <Link href="/book" className="block text-ink-foreground/70 hover:text-ink-foreground">Book {property.name}</Link>
           <Link href="/account" className="block text-ink-foreground/70 hover:text-ink-foreground">My bookings</Link>
+          <Link href="/partners" className="block text-ink-foreground/70 hover:text-ink-foreground">List your business</Link>
         </div>
         <div className="space-y-2 text-sm">
           <p className="font-semibold">Contact {property.name}</p>

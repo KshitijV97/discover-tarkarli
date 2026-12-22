@@ -38,6 +38,35 @@ export function StaysSection({ stays }: { stays: Listing[] }) {
   );
 }
 
+/** Food, shop and experience Partners. Shows nothing until there is one. */
+export function LocalSection({ listings }: { listings: Listing[] }) {
+  if (listings.length === 0) return null;
+  return (
+    <section id="local" className="container-page scroll-mt-20 pb-20 md:pb-28">
+      <SectionHeading eyebrow="Local businesses" title="Food, trips and shops nearby" body="Run by people who live here. Message them directly to order, book or ask." />
+      <RevealGroup className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {listings.map((l) => (
+          <RevealItem key={l.id}><StayCard listing={l} /></RevealItem>
+        ))}
+      </RevealGroup>
+    </section>
+  );
+}
+
+export function ListYourBusiness() {
+  return (
+    <section className="container-page pb-20 md:pb-28">
+      <div className="flex flex-col gap-5 rounded-card border border-border bg-surface p-8 md:flex-row md:items-center md:justify-between md:p-10">
+        <div>
+          <h2 className="text-2xl font-semibold">Run a business in Tarkarli or Malvan?</h2>
+          <p className="mt-2 text-muted">List your stay, kitchen, boat trips or shop. A basic listing is free.</p>
+        </div>
+        <Link href="/partners" className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-pill bg-primary px-6 font-semibold text-primary-foreground transition hover:bg-primary/90">List your business</Link>
+      </div>
+    </section>
+  );
+}
+
 export function FoodTeaser() {
   return (
     <section className="container-page pb-20 md:pb-28">
