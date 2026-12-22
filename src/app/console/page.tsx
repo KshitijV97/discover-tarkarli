@@ -43,6 +43,7 @@ export default async function ConsolePage() {
               <p className="mt-4 text-sm"><strong className="text-2xl font-semibold">{p.taps30d}</strong> WhatsApp and call taps in the last 30 days</p>
               <div className="mt-4 flex flex-wrap gap-2">
                 {manages && <Link href="/admin" className="inline-flex min-h-11 items-center rounded-pill bg-primary px-5 text-sm font-semibold text-primary-foreground">Bookings and settings</Link>}
+                {p.listingStatus && p.role !== "staff" && <Link href={`/console/${p.slug}/listing`} className="inline-flex min-h-11 items-center rounded-pill border border-border px-5 text-sm font-semibold">Edit listing</Link>}
                 {p.status === "active" && <Link href={listingPath({ partnerSlug: p.slug, partnerType: p.partnerType })} className="inline-flex min-h-11 items-center rounded-pill border border-border px-5 text-sm font-semibold">View public page</Link>}
               </div>
             </Card>

@@ -91,3 +91,50 @@ test("TC-E2E-37 notifications for a booking are logged, never sent, in E2E", asy
   expect(byStatus.sent ?? 0).toBe(0);
   expect(byStatus.failed ?? 0).toBe(0);
 });
+
+test("TC-E2E-54 an owner edits their own listing from the console and it is public at once @sanity @mobile", async ({ page, context }, info) => {
+  const slug = `edit-me-${info.project.name}-${Date.now()}`;
+  await withDb(async (sql) => {
+    const [p] = await sql`insert into partners (slug, name, partner_type, status) values (${slug}, 'Edit Me Homestay', 'stay', 'active') returning id`;
+    await sql`insert into listings (partner_id, partner_type, title, tagline, summary, area, phone_whatsapp, status, sort_order)
+              values (${p.id}, 'stay', 'Edit Me Homestay', 'Old line', 'An old description that is long enough to pass.', 'Devbag', '+919876543210', 'published', 900)`;
+    await sql`insert into partner_memberships (partner_id, user_id, role) values (${p.id}, '00000000-0000-4000-8000-0000000000a3', 'owner') on conflict do nothing`;
+  });
+  try {
+    await signInAs(context, "guest");
+    await page.goto("/console");
+    await page.getByTestId(`console-partner-${slug}`).getByRole("link", { name: "Edit listing" }).click();
+    const form = page.getByRole("form", { name: "Edit listing" });
+
+    await form.getByLabel(/Lowest price per night/).fill("cheap");
+    await form.getByLabel("One line about it").fill("Mango trees and a quiet lane");
+    await form.getByRole("button", { name: "Save changes" }).click();
+    await expect(form.getByText("Enter rupees, for example 2500.")).toBeVisible();
+    await expect(form.getByLabel("One line about it")).toHaveValue("Mango trees and a quiet lane"); // nothing typed is lost
+
+    await form.getByLabel(/Lowest price per night/).fill("2500");
+    await form.getByLabel("More details (optional)").fill("First paragraph.\n\nSecond paragraph.");
+    await form.getByRole("button", { name: "Save changes" }).click();
+    await expect(form.getByRole("status")).toContainText("Saved");
+    // A second save from the same screen works: it starts from the version just saved.
+    await form.getByLabel("Number of rooms (optional)").fill("3");
+    await form.getByRole("button", { name: "Save changes" }).click();
+    await expect.poll(() => withDb(async (sql) => (await sql`select l.room_count from listings l join partners p on p.id = l.partner_id where p.slug = ${slug}`)[0].room_count)).toBe(3);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+
+    await page.goto(`/stays/${slug}`);
+    await expect(page.getByText("Mango trees and a quiet lane")).toBeVisible();
+    await expect(page.getByText(/From ₹2,500/)).toBeVisible();
+    await expect(page.getByText("Second paragraph.", { exact: true })).toBeVisible(); // still its own paragraph
+
+    // Someone else's listing is out of reach.
+    await page.goto("/console/hotel-vedansh/listing");
+    await expect(page).toHaveURL(/\/account\?denied=1/);
+  } finally {
+    // Audit rows keep a Partner from being deleted, so hide it and drop the access.
+    await withDb(async (sql) => {
+      await sql`delete from partner_memberships where partner_id = (select id from partners where slug = ${slug})`;
+      await sql`update partners set status = 'suspended' where slug = ${slug}`;
+    });
+  }
+});
