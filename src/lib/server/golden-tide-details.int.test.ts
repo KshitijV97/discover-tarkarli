@@ -22,7 +22,8 @@ describe("migration 0014 on a database holding the sample data", () => {
       ["Room 1", "room-1", 3500], ["Room 2", "room-2", 3500], ["Room 3", "room-3", 4500],
       ["Room 4", "room-4", 4500], ["Room 5", "room-5", 3500], ["Room 6", "room-6", 3500],
     ]);
-    expect(first.every((r) => r.sleeps === 2 && r.amenities.join() === "AC")).toBe(true);
+    expect(first.every((r) => r.amenities.join() === "AC")).toBe(true);
+    expect(first.map((r) => r.sleeps)).toEqual([2, 2, 4, 4, 2, 2]);
     await migrate();
     expect(await rooms()).toEqual(first);
   });

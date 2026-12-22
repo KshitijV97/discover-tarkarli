@@ -4,7 +4,7 @@ Everything only the owner can do: accounts, keys, DNS, legal advice and content.
 
 Also pending, content only the owner can supply: the **pet policy** (which animals, how many, extra charges, rules; `src/content/site.ts` `pets` promises pets in every room), the **dish list and prices** (`site.localFood.dishes` and `menu_items`), whether **Solkadhi** is served with meals, and **where to host the owner's private photos** (`photos/` is gitignored). Policy pages (terms, cancellation and refund, privacy, contact) are needed for Razorpay activation. Check each against the live site before assuming it is still open.
 
-Golden Tide's room names, prices, phone, email and address are the owner's (migration 0014, 2026-12-22). **Still needed for the rooms:** how many guests each sleeps (every room is set to 2 until confirmed), bed type, view, and a photo set per room. Lunch and dinner prices are still the sample values.
+Golden Tide's room names, prices, capacities (Rooms 3 and 4 sleep 4, the rest 2), phone, email and address are the owner's (migration 0014, 2026-12-22). **Still needed for the rooms:** whether a child counts towards those limits (the site counts every guest the same), bed type, view, and a photo set per room. Lunch and dinner prices are still the sample values.
 
 | ID | Action | Blocks | Status |
 |---|---|---|---|

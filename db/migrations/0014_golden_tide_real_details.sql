@@ -5,20 +5,20 @@
 -- /admin is kept, and a fresh database (no rooms yet) is unchanged. Room ids stay the same,
 -- so bookings keep their room, and their price snapshots are not affected.
 --
--- Beds, views and capacity are not confirmed by the owner yet. The sample claims are removed,
--- and every room sleeps 2 until the owner gives the real number (edit it in /admin/rooms).
+-- Rooms 3 and 4 sleep 4, the rest sleep 2 (owner, 2026-12-22). Beds and views are not confirmed
+-- yet, so the sample claims are removed.
 update rooms r set
-  name = v.name, slug = v.slug, base_price = v.price, max_occupancy = 2,
+  name = v.name, slug = v.slug, base_price = v.price, max_occupancy = v.sleeps,
   description = 'Air-conditioned room at our beachfront homestay, with breakfast included.',
   amenities = '{"AC"}'
 from (values
-  ('sea-breeze-suite',   'Sea Breeze Suite',   6500, 'Room 1', 'room-1', 3500),
-  ('sunset-room',        'Sunset Room',        5200, 'Room 2', 'room-2', 3500),
-  ('coral-room',         'Coral Room',         4200, 'Room 3', 'room-3', 4500),
-  ('driftwood-room',     'Driftwood Room',     3900, 'Room 4', 'room-4', 4500),
-  ('lagoon-family-room', 'Lagoon Family Room', 7800, 'Room 5', 'room-5', 3500),
-  ('palm-nook',          'Palm Nook',          3200, 'Room 6', 'room-6', 3500)
-) as v(old_slug, old_name, old_price, name, slug, price)
+  ('sea-breeze-suite',   'Sea Breeze Suite',   6500, 'Room 1', 'room-1', 3500, 2),
+  ('sunset-room',        'Sunset Room',        5200, 'Room 2', 'room-2', 3500, 2),
+  ('coral-room',         'Coral Room',         4200, 'Room 3', 'room-3', 4500, 4),
+  ('driftwood-room',     'Driftwood Room',     3900, 'Room 4', 'room-4', 4500, 4),
+  ('lagoon-family-room', 'Lagoon Family Room', 7800, 'Room 5', 'room-5', 3500, 2),
+  ('palm-nook',          'Palm Nook',          3200, 'Room 6', 'room-6', 3500, 2)
+) as v(old_slug, old_name, old_price, name, slug, price, sleeps)
 where r.partner_id = '00000000-0000-4000-8000-000000000001'
   and r.slug = v.old_slug and r.name = v.old_name and r.base_price = v.old_price;
 
