@@ -20,6 +20,7 @@ interface Props {
   available: boolean | null; // null = dates not chosen / loading
   guests: number | null; // null = not selected
   nights: number;
+  plusGst: boolean;
   onToggle: () => void;
   onGuestsChange: (n: number) => void;
 }
@@ -38,7 +39,7 @@ export function RoomPhoto({ room, className = "" }: { room: Pick<RoomView, "name
   );
 }
 
-export function RoomCard({ room, available, guests, nights, onToggle, onGuestsChange }: Props) {
+export function RoomCard({ room, available, guests, nights, plusGst, onToggle, onGuestsChange }: Props) {
   const selected = guests !== null;
   const soldOut = available === false;
   return (
@@ -55,7 +56,7 @@ export function RoomCard({ room, available, guests, nights, onToggle, onGuestsCh
             </div>
             <div className="text-right">
               <div className="font-semibold">{formatINR(room.basePrice)}</div>
-              <div className="text-xs text-muted">per night + GST</div>
+              <div className="text-xs text-muted">per night{plusGst && " + GST"}</div>
             </div>
           </div>
           <p className="text-sm text-foreground/80">{room.description}</p>

@@ -21,6 +21,12 @@ export async function setSetting(sql: Sql, key: string, value: unknown) {
             on conflict (partner_id, key) do update set value = excluded.value`;
 }
 
+/** Make Partner #1 GST-registered (regular), so prices carry GST. Without this it is unregistered and charges none. */
+export async function registerForGst(sql: Sql) {
+  await setSetting(sql, "tax", { profile: "regular" });
+  await setSetting(sql, "property", { gstin: "27ABCDE1234F1Z5" });
+}
+
 /** A fixed "now" (10 Jan 2027, 09:00 IST) so dates and cutoffs are deterministic. */
 export const NOW = zonedTimeToUtc("2027-01-10", "09:00", "Asia/Kolkata");
 export const istTime = (date: ISODate, time: string) => zonedTimeToUtc(date, time, "Asia/Kolkata");

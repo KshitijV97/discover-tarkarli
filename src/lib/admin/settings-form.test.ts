@@ -51,6 +51,15 @@ describe("parseGroupForm", () => {
     expect(result.ok).toBe(false);
   });
 
+  it("TC-TAX-05 rejects a GSTIN of the wrong shape, tidies a good one, and allows none", () => {
+    const base = groupToFormValues(defaultSettings, "property");
+    const bad = parseGroupForm(group("property"), { ...base, gstin: "applied for" });
+    expect(bad.ok).toBe(false);
+    if (!bad.ok) expect(bad.errors.gstin).toMatch(/15 characters/);
+    expect(parseGroupForm(group("property"), { ...base, gstin: " 27abcde1234f1z5 " })).toEqual({ ok: true, value: expect.objectContaining({ gstin: "27ABCDE1234F1Z5" }) });
+    expect(parseGroupForm(group("property"), base).ok).toBe(true);
+  });
+
   it("rejects negative prices", () => {
     const result = parseGroupForm(group("meals"), { ...groupToFormValues(defaultSettings, "meals"), lunchPrice: "-5" });
     expect(result.ok).toBe(false);

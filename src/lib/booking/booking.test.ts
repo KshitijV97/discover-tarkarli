@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { defaultSettings, type AppSettings } from "@/lib/settings";
 import { mealSlots, planMeals, mealCutoff, isMealLocked } from "./meals";
-import { computeQuote, computeDeposit, roomGstRate } from "./pricing";
+import { chargesGst, computeQuote, computeDeposit, roomGstRate } from "./pricing";
 import { normalizePhone, validateStay } from "./rules";
 import { zonedTimeToUtc, todayInTz, eachDate } from "@/lib/dates";
 
@@ -10,6 +10,9 @@ const S = (o: Partial<{ [K in keyof AppSettings]: Partial<AppSettings[K]> }> = {
   for (const k of Object.keys(o) as (keyof AppSettings)[]) Object.assign(s[k], o[k]);
   return s;
 };
+/** A GST-registered (regular) Partner. The default Partner is unregistered and charges no GST. */
+const GSTIN = "27ABCDE1234F1Z5"; // made up, right shape
+const REGISTERED = { tax: { profile: "regular" as const }, property: { gstin: GSTIN } };
 // 1 Nov 2026 09:00 IST — well before any cutoff for a 10 Nov stay.
 const EARLY = zonedTimeToUtc("2026-11-01", "09:00", "Asia/Kolkata");
 
@@ -48,7 +51,7 @@ describe("planMeals", () => {
 
   it("adds paid lunch/dinner headcounts at current prices", () => {
     const { lines } = planMeals({
-      ...base, settings: S(),
+      ...base, settings: S(REGISTERED),
       selections: [{ date: "2026-11-10", mealType: "dinner", quantity: 2 }, { date: "2026-11-11", mealType: "lunch", quantity: 0 }],
     });
     const dinner = lines.find((l) => l.mealType === "dinner")!;
@@ -100,12 +103,40 @@ describe("planMeals", () => {
 
 describe("pricing", () => {
   it("applies room GST slab by tariff", () => {
-    expect(roomGstRate(750000, S())).toBe(5);
-    expect(roomGstRate(750100, S())).toBe(18);
+    expect(roomGstRate(750000, S(REGISTERED))).toBe(5);
+    expect(roomGstRate(750100, S(REGISTERED))).toBe(18);
+  });
+
+  it("TC-TAX-02 an unregistered Partner charges no GST: ₹6,000 room × 2 nights + dinner for 2 = ₹13,300", () => {
+    const settings = S();
+    const { lines } = planMeals({
+      checkIn: "2026-11-10", checkOut: "2026-11-12", numGuests: 2, now: EARLY, settings,
+      selections: [{ date: "2026-11-10", mealType: "dinner", quantity: 2 }],
+    });
+    const q = computeQuote({
+      checkIn: "2026-11-10", checkOut: "2026-11-12", settings, meals: lines,
+      rooms: [{ roomId: "r1", name: "Room", guests: 2, pricePerNight: 600000, gstRate: roomGstRate(600000, settings) }],
+    });
+    expect(q.tax).toBe(0);
+    expect(q.taxBreakdown.filter((b) => b.tax > 0)).toEqual([]);
+    expect(q.total).toBe(1330000);
+    expect(q.deposit).toBe(399000); // 30%
+  });
+
+  it("TC-TAX-03 a composition Partner charges no GST either, even with a GSTIN", () => {
+    expect(roomGstRate(750100, S({ tax: { profile: "composition" }, property: { gstin: GSTIN } }))).toBe(0);
+  });
+
+  it("TC-TAX-06 GST is charged only once the profile is regular and the GSTIN is valid", () => {
+    expect(chargesGst(S())).toBe(false);
+    expect(chargesGst(S({ tax: { profile: "regular" } }))).toBe(false);
+    expect(chargesGst(S({ tax: { profile: "regular" }, property: { gstin: "applied for" } }))).toBe(false);
+    expect(chargesGst(S({ property: { gstin: GSTIN } }))).toBe(false);
+    expect(chargesGst(S(REGISTERED))).toBe(true);
   });
 
   it("[sanity] computes totals, tax buckets and 30% deposit", () => {
-    const settings = S();
+    const settings = S(REGISTERED);
     const { lines } = planMeals({
       checkIn: "2026-11-10", checkOut: "2026-11-12", numGuests: 2, now: EARLY, settings,
       selections: [{ date: "2026-11-10", mealType: "dinner", quantity: 2 }],

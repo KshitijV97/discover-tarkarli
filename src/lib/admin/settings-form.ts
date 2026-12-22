@@ -1,4 +1,5 @@
 import { settingsSchema, type AppSettings, type SettingsKey } from "@/lib/settings";
+import { isGstin } from "@/lib/booking/pricing";
 
 /**
  * Pure mapping between the admin settings forms and the typed `settings`
@@ -34,7 +35,7 @@ export const SETTINGS_GROUPS: SettingsGroupDef[] = [
       { name: "phone", label: "Phone", kind: "text" },
       { name: "email", label: "Email", kind: "text" },
       { name: "address", label: "Address", kind: "text" },
-      { name: "gstin", label: "GSTIN", kind: "text" },
+      { name: "gstin", label: "GSTIN", kind: "text", hint: "Leave empty if the business isn't registered for GST" },
     ],
   },
   {
@@ -65,8 +66,17 @@ export const SETTINGS_GROUPS: SettingsGroupDef[] = [
   {
     key: "tax",
     title: "Tax (GST)",
-    description: "Prices exclude GST. Rates are applied per line.",
+    description: "Rates apply only to a business registered for GST. Existing bookings keep the GST they were made with.",
     fields: [
+      {
+        name: "profile", label: "GST registration", kind: "select",
+        options: [
+          { value: "unregistered", label: "Not registered: no GST charged" },
+          { value: "regular", label: "Registered (regular): GST added" },
+          { value: "composition", label: "Composition scheme: no GST charged" },
+        ],
+        hint: "GST is added only when this is Registered (regular) and the GSTIN is saved under Property",
+      },
       { name: "roomRateLow", label: "Room GST below threshold (%)", kind: "number", step: 0.01 },
       { name: "roomRateHigh", label: "Room GST above threshold (%)", kind: "number", step: 0.01 },
       { name: "roomThreshold", label: "Threshold (₹ per room per night)", kind: "number", step: 1 },
@@ -126,6 +136,11 @@ export function parseGroupForm(group: SettingsGroupDef, raw: FormValues): ParseR
       default:
         input[field.name] = value;
     }
+  }
+  // Checked here, not in the settings schema: an old bad value must not make the whole group unreadable.
+  if (group.key === "property" && input.gstin) {
+    input.gstin = String(input.gstin).toUpperCase();
+    if (!isGstin(input.gstin as string)) return { ok: false, errors: { gstin: "A GSTIN has 15 characters, like 27ABCDE1234F1Z5" } };
   }
 
   const schema = settingsSchema.shape[group.key];

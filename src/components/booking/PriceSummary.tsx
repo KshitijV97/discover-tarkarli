@@ -39,7 +39,7 @@ export function PriceSummary({ quote, checkIn, checkOut, intraState, compact }: 
           <span className={`tabular-nums ${m.free ? "text-success" : ""}`}>{m.free ? "Included" : formatINR(m.amount)}</span>
         </div>
       ))}
-      {!compact && quote.subtotal > 0 && (
+      {!compact && quote.tax > 0 && (
         <div className="space-y-1 border-t border-border pt-3 text-muted">
           <div className={row}><span>Subtotal</span><span className="tabular-nums">{formatINR(quote.subtotal)}</span></div>
           {quote.taxBreakdown.filter((b) => b.tax > 0).map((b) =>
