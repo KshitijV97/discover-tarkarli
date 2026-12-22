@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { AppSettings } from "@/lib/settings";
 import { Aurora } from "@/components/fx/Aurora";
 import { brand } from "@/content/brand";
+import { site } from "@/content/site";
 
 export function Footer({ property }: { property: AppSettings["property"] }) {
   return (
@@ -18,6 +19,7 @@ export function Footer({ property }: { property: AppSettings["property"] }) {
           <Link href="/#stays" className="block text-ink-foreground/70 hover:text-ink-foreground">All stays</Link>
           <Link href="/food" className="block text-ink-foreground/70 hover:text-ink-foreground">Local food</Link>
           <Link href="/book" className="block text-ink-foreground/70 hover:text-ink-foreground">Book {property.name}</Link>
+          <Link href={site.policies.path} className="block text-ink-foreground/70 hover:text-ink-foreground">{site.policies.title}</Link>
           <Link href="/account" className="block text-ink-foreground/70 hover:text-ink-foreground">My bookings</Link>
           <Link href="/partners" className="block text-ink-foreground/70 hover:text-ink-foreground">List your business</Link>
         </div>

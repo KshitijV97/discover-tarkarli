@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
+import { site } from "@/content/site";
 import { getBookingByToken } from "@/lib/server/bookings";
 import { getSettings } from "@/lib/server/settings-repo";
 import { formatDate } from "@/lib/dates";
@@ -98,6 +100,7 @@ export default async function BookingPage({ params, searchParams }: { params: { 
             {booking.status === "expired" && (
               <p className="rounded-md bg-danger/10 p-3 text-xs text-danger">This booking expired because the deposit wasn&apos;t paid in time. Please make a new booking.</p>
             )}
+            <Link href={site.policies.path} className="inline-flex min-h-11 items-center font-semibold text-primary underline">{site.policies.title}</Link>
           </Card>
         </aside>
       </div>

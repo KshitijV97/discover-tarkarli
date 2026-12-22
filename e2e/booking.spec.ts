@@ -123,3 +123,39 @@ test("TC-E2E-18 a signed-in guest sees their booking on /account", async ({ page
   await page.goto("/account");
   await expect(page.getByText(reference)).toBeVisible();
 });
+
+test("TC-UI-09 the cancellation and pet policy is readable before and after booking @mobile", async ({ page }, info) => {
+  const policy = "Cancellation and pet policy";
+  const heading = { name: policy, level: 1 } as const;
+  const offset = info.project.name === "mobile" ? 94 : 90;
+
+  await page.goto("/");
+  await page.locator("footer").getByRole("link", { name: policy }).click();
+  await expect(page.getByRole("heading", heading)).toBeVisible();
+  const refundFor = (when: string) => page.locator("dl > div").filter({ hasText: when }).locator("dd");
+  await expect(refundFor("7 days or more before check-in")).toHaveText("Full refund of your deposit");
+  await expect(refundFor("3 to 6 days before check-in")).toHaveText("50% of your deposit");
+  await expect(refundFor("Less than 3 days before check-in, or no-show")).toHaveText("No refund");
+  await expect(page.getByText("If your pet makes anything dirty or breaks anything, we may charge you extra for it.")).toBeVisible();
+
+  await page.goto("/stays/golden-tide-retreat");
+  await expect(page.getByRole("link", { name: "Read the pet policy" })).toHaveAttribute("href", "/stays/golden-tide-retreat/policies");
+
+  // On the details step it opens in a new tab, so what the guest typed is kept.
+  await page.goto(`/book?checkIn=${isoDaysFromToday(offset)}&checkOut=${isoDaysFromToday(offset + 2)}`);
+  await page.getByRole("button", { name: "Select room" }).first().click();
+  await clickNext(page, "Plan meals");
+  await clickNext(page, "Guest details");
+  await page.getByLabel("Full name").fill("Policy Guest");
+  const [tab] = await Promise.all([page.waitForEvent("popup"), page.locator("main").getByRole("link", { name: policy }).click()]);
+  await expect(tab.getByRole("heading", heading)).toBeVisible();
+  await tab.close();
+  await expect(page.getByLabel("Full name")).toHaveValue("Policy Guest");
+  await page.getByLabel("Mobile (WhatsApp)").fill("9876500000");
+  await page.getByLabel("Email").fill("policy@e2e.test");
+  await clickNext(page, "Confirm booking");
+  await page.waitForURL(/\/booking\//);
+
+  await page.locator("main").getByRole("link", { name: policy }).click();
+  await expect(page.getByRole("heading", heading)).toBeVisible();
+});

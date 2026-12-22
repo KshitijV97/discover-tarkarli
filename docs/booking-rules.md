@@ -54,6 +54,17 @@ All rules are implemented in pure functions (`src/lib/booking/*`) shared by the 
 - Before the deposit is paid, the deposit follows the total (e.g. after meal edits). Once paid, it's fixed.
 - Balance = total − deposit, settled at the property (admin marks paid — upcoming).
 
+## Cancellation and refunds
+Published at `/stays/golden-tide-retreat/policies`; the wording is `policies` in `src/content/site.ts`. The app does not calculate or send refunds: staff cancel in `/admin` and refund by hand.
+
+| Cancelled | Refund of the deposit |
+|---|---|
+| 7 days or more before check-in | 100% |
+| 3 to 6 days before | 50% |
+| Less than 3 days before, or no-show | None |
+
+Extra charges for mess or damage by a pet are agreed and collected by staff, outside the app.
+
 ## Booking status lifecycle
 
 ```mermaid
