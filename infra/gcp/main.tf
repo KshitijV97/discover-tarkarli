@@ -5,11 +5,13 @@ locals {
   services = toset([
     "artifactregistry.googleapis.com",
     "billingbudgets.googleapis.com",
+    "cloudresourcemanager.googleapis.com",
     "cloudscheduler.googleapis.com",
     "iam.googleapis.com",
     "iamcredentials.googleapis.com",
     "run.googleapis.com",
     "secretmanager.googleapis.com",
+    "serviceusage.googleapis.com",
     "sts.googleapis.com",
   ])
   placeholder = "us-docker.pkg.dev/cloudrun/container/hello" # until the first deploy
@@ -57,16 +59,19 @@ resource "google_artifact_registry_repository" "site" {
 resource "google_service_account" "site" {
   account_id   = "site-runtime"
   display_name = "Runs the site; reads its secrets and nothing else"
+  depends_on   = [google_project_service.api]
 }
 
 resource "google_service_account" "deployer" {
   account_id   = "github-deployer"
   display_name = "Deploys from the main branch on GitHub"
+  depends_on   = [google_project_service.api]
 }
 
 resource "google_service_account" "scheduler" {
   account_id   = "daily-scheduler"
   display_name = "Starts the daily job"
+  depends_on   = [google_project_service.api]
 }
 
 # --- Secrets: created empty, filled by hand ---------------------------------
