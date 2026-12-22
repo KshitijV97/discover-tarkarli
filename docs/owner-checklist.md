@@ -4,6 +4,8 @@ Everything only the owner can do: accounts, keys, DNS, legal advice and content.
 
 Also pending, content only the owner can supply: the **pet policy** (which animals, how many, extra charges, rules; `src/content/site.ts` `pets` promises pets in every room), the **dish list and prices** (`site.localFood.dishes` and `menu_items`), whether **Solkadhi** is served with meals, and **where to host the owner's private photos** (`photos/` is gitignored). Policy pages (terms, cancellation and refund, privacy, contact) are needed for Razorpay activation. Check each against the live site before assuming it is still open.
 
+Golden Tide's room names, prices, phone, email and address are the owner's (migration 0014, 2026-12-22). **Still needed for the rooms:** how many guests each sleeps (every room is set to 2 until confirmed), bed type, view, and a photo set per room. Lunch and dinner prices are still the sample values.
+
 | ID | Action | Blocks | Status |
 |---|---|---|---|
 | O-1 | **CA opinion (about 1 hour).** Ask four questions. (1) Is the SaaS framing in ADR 019 enough to keep the Platform outside GST Section 9(5) and TCS, given that Partner sites live at paths under discovertarkarli.com? (2) Can the owner stay unregistered as a proprietor while earning Featured fees below ₹20 lakh a year? (3) What wording must an unregistered Partner's receipt carry ("bill of supply")? (4) What wording must a composition Partner's receipt carry? Save the answers in `docs/research/gst-ca-opinion.md`, leaving out personal details. | Public launch of plan 03 (Stays bookable from the marketplace), plan 06 slice 2 | todo |
@@ -84,7 +86,7 @@ Switch the dashboard to **Live Mode** → generate live keys → replace `RAZORP
 - [ ] 5. Deploy and verify
 - [ ] 6. Retire the Tokyo project
 
-> **Tip:** do this **before go-live** (path A). It takes about 15 minutes and needs no data copy.
+> **Use path B.** Since migration 0014, production holds the owner's real rooms, prices and contact details. Path A would start again from the sample rooms and prices, so use it only for a throwaway copy.
 
 ---
 
@@ -106,6 +108,8 @@ Supabase can't change an existing project's region, so you create a new project.
    ```
 
 ### 2A. Before launch: fresh schema + seed (no data copy)
+> Not for production any more: it creates sample rooms and prices, and migration 0014 will not correct them. Use 2B.
+
 On the hotspot:
 ```bash
 node --env-file=.env.mumbai.local scripts/migrate.mjs
