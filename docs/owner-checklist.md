@@ -8,7 +8,7 @@ Golden Tide's room names, prices, phone, email and address are the owner's (migr
 
 | ID | Action | Blocks | Status |
 |---|---|---|---|
-| O-1 | **CA opinion (about 1 hour).** Ask four questions. (1) Is the SaaS framing in ADR 019 enough to keep the Platform outside GST Section 9(5) and TCS, given that Partner sites live at paths under discovertarkarli.com? (2) Can the owner stay unregistered as a proprietor while earning Featured fees below ₹20 lakh a year? (3) What wording must an unregistered Partner's receipt carry ("bill of supply")? (4) What wording must a composition Partner's receipt carry? Save the answers in `docs/research/gst-ca-opinion.md`, leaving out personal details. | Public launch of plan 03 (Stays bookable from the marketplace), plan 06 slice 2 | todo |
+| O-1 | **CA opinion (about 1 hour). Do this first.** (1) Settle Golden Tide's own GST registration and what its receipts must say. (2) Does the Platform owe GST under Section 9(5) when an unregistered stay takes bookings on a path under discovertarkarli.com, today and under the CGST (Amendment) Bill, 2026? (3) Does a listing with WhatsApp and call buttons fall within the Bill's advertising or listing exceptions, and does a flat fee keep it there? (4) If a Partner is registered or liable to be, does it alone owe the tax? (5) Can the owner stay unregistered while earning flat fees below the threshold, and does TCS apply if we never handle guest money? (6) What wording must unregistered and composition Partners' receipts carry? Save the general answers in `docs/research/gst-ca-opinion.md`, leaving out personal and business details (the repo is public). | Online booking for any Partner beyond Golden Tide, plan 06 slice 2 | todo |
 | O-2 | **WhatsApp Business account for "Discover Tarkarli".** A dedicated phone number, Meta business verification, INR billing (required by 31 Dec 2026), and a display name. Store the credentials as env vars, as today. | Plan 06 slices 4–5 (sending automatic messages from the platform number) | todo |
 | O-3 | **Template approval.** Submit the utility templates listed in plan 06 in English, Marathi and Hindi. | Plan 06 slice 5 | todo |
 | O-4 | **Point goldentideretreat.com at the deployment.** Add the domain to the hosting project and set DNS records. | Plan 03 slice 6 (custom domain for Partner #1) | todo |
@@ -18,6 +18,7 @@ Golden Tide's room names, prices, phone, email and address are the owner's (migr
 | O-8 | **Invite the first three accounts on production** (Golden Tide owner, Dada's Beach House owner, yourself as platform admin) with `npm run auth:invite` against the production database, as in [auth.md](auth.md#partner-and-staff-sign-in-authenticator-code-and-passkeys). Send each link privately. | Partners signing in on discovertarkarli.com | todo |
 | O-9 | **Set up Google sign-in** ([steps](auth.md#todo-set-up-google-sign-in)). | Customers signing in, and businesses applying at `/partners` | todo |
 | O-10 | **Optional: account email.** Open a Resend account, verify a sending domain, set `EMAIL_PROVIDER`, `EMAIL_FROM` and `RESEND_API_KEY` in Vercel, redeploy. | Emailed invites and application news (links and WhatsApp work without it) | todo |
+| O-11 | **Staff alerts.** Create a Telegram bot and staff group ([steps](notifications.md#telegram-recommended-for-staff--free-instant)), set `TELEGRAM_BOT_TOKEN` in Vercel, and add the group under Admin → Settings → Notifications. Then make a test booking and check that the alert arrives. | Staff hearing about new bookings (needs O-8 first) | todo |
 
 ## Razorpay onboarding
 
@@ -78,7 +79,7 @@ Switch the dashboard to **Live Mode** → generate live keys → replace `RAZORP
 ## Hosting move to Mumbai
 
 > **Status: not started.**
-> Today the app runs on Vercel in **Montreal (`yul1`)** and the database is on Supabase in **Tokyo (`ap-northeast-1`)**. Guests and staff are in India, so both should move to **Mumbai**: Vercel `bom1` and Supabase `ap-south-1`. The app and database must end up in the **same region**, because every page makes several database round trips.
+> Today the app runs on Vercel in **Tokyo (`hnd1`)**, next to the database on Supabase in **Tokyo (`ap-northeast-1`)**. (Checked 2026-12-22: the `x-vercel-id` response header reads `<edge>::<function region>::…`, and the second part is `hnd1`.) Guests and staff are in India, so both should move to **Mumbai**: Vercel `bom1` and Supabase `ap-south-1`. The app and database must end up in the **same region**, because every page makes several database round trips.
 
 ### Checklist
 - [ ] 1. Decide which path applies: **A** (before launch, no real bookings) or **B** (after launch, real data)
@@ -155,7 +156,7 @@ Re-apply any settings you changed in the old database (property details, notific
    ```
 2. Switch the function region:
    - In the repo: `vercel.json` → `"regions": ["bom1"]`, then commit.
-   - In the dashboard: Vercel → Project → **Settings → Functions → Function Region → Mumbai, India (bom1)**. The dashboard setting is what actually applied: the `hnd1` value in `vercel.json` was ignored and functions ran in `yul1`, so set both.
+   - In the dashboard: Vercel → Project → **Settings → Functions → Function Region → Mumbai, India (bom1)**. Set both, and only as part of the switch: moving the functions before the database would put them in different regions.
 3. Update `.env.production.local` to the Mumbai URL, so local scripts target the new database.
 
 ### 4. Deploy and verify

@@ -26,15 +26,33 @@ discovertarkarli.com is a destination marketplace for stays, food and experience
 ## Owner actions (not code)
 Tracked in [owner-checklist.md](owner-checklist.md): CA opinion on GST framing, WhatsApp Business account and templates, point goldentideretreat.com at the deployment, pick pilot Partners, brand inputs, move hosting to Mumbai, Razorpay onboarding, Google sign-in setup, policy pages, and content only the owner can supply (pet policy, dish list and prices).
 
-## Next, in rough order
-1. **Plan 02 Consoles, roles and support sessions** (S1 started: memberships and staff sign-in). Unblocks most of the rest.
-2. **Plan 08 Site performance**, finishing S1, S3 to S8. No dependencies, and it makes every page faster.
-3. **Plan 11 S2/S3** (real details and photos for Partners #2 and #3, then move them onto the tenancy core) once the owners send details.
-4. **Plan 13 S2** (listing views and daily roll-up), then plan 03 S1 to S3 (listing model, browse, Partner sites).
-5. Refunds and GST invoice PDF, à la carte ordering, produce shop v1 for mango season (about Feb 2027).
+## Focus: the next 90 days (to 22 March 2027, ADR 031)
+**The test for all work:** does it help Golden Tide take bookings, or prove demand with 2 to 3 pilot Partners? If not, it waits.
+
+**First, clear the blockers.** Owner tasks, in the [owner checklist](owner-checklist.md):
+1. Staff can sign in and are told about new bookings (O-8, O-11).
+2. Tax: settle Golden Tide's own GST position, then the Platform's (O-1).
+3. Google sign-in (O-9), so businesses can apply.
+4. Hosting and database move to Mumbai (O-7).
+
+**Then build, in this order:**
+1. **Listing editor with photos** for a Partner's own details and rates (plan 11 S4, with the parts of plan 07 it needs), designed for a phone first.
+2. **Listing views next to taps** (plan 13 S2), then the Partner activity page and "became a booking" (S3, S5). Taps alone do not prove a message was sent.
+3. **A few area guides** that bring search traffic to listings (a thin first cut of plan 04 S5, English only).
+4. **Admin on a phone:** today's arrivals and marking a room as booked, each within 10 seconds on a slow mobile connection.
+5. **Tax profile** (plan 06 S2): an unregistered Partner's prices carry no GST line. Then a simple receipt or GST invoice, once Golden Tide needs it.
+6. **Online booking for Partner #2** (`resolvePartner()` by path, plan 03 S3, plus that Partner's payment and message settings). Starts only when the gate below is met.
+
+**Gate for a second bookable Partner:** real room photos, rates, a commitment to use it, and GST-registered or liable to be, unless the CA advises otherwise.
+
+**Payments and messages until then:** offline. Bookings confirm at once, staff arrange the deposit by UPI and WhatsApp, and staff alerts go by Telegram. Razorpay and WhatsApp Business setup can continue in the background, but nothing waits for them.
+
+**What to measure:** Golden Tide bookings made on the site; enquiries per pilot Partner per month (target 20 to 30, checked with the Partner); listing views that lead to a tap.
+
+**Deferred** until the 90-day review: plan 05 (offline PWA), plan 09 (site builder), plan 12 S2 onwards (MCP server), à la carte ordering, produce shop, OTA calendar sync, other destinations, and Razorpay Route or any split payments. Also waiting, because they do not pass the test: plans 10, 14 and 15, the rest of plan 04, feature flags, the AI assistant and SaaS billing.
 
 ## Platform and marketplace plans
-Every slice must be finishable alone in one session and proved by tests with `TC-<FEATURE>-<NN>` ids. A plan is **Draft** (open questions remain, do not implement), **Ready** (agents may start) or **In progress**. Slice states: `todo`, `doing`, `in review`, `done`, `blocked: <reason>`.
+Every slice must be finishable alone in one session and proved by tests with `TC-<FEATURE>-<NN>` ids. A plan is **Draft** (open questions remain, do not implement), **Ready** (agents may start), **In progress** or **Deferred** (do not start before the 90-day review). Slice states: `todo`, `doing`, `in review`, `done`, `blocked: <reason>`.
 
 | # | Plan | Status | Depends on | Slices |
 |---|---|---|---|---|
@@ -42,14 +60,14 @@ Every slice must be finishable alone in one session and proved by tests with `TC
 | 02 | **Consoles, roles and support sessions** (F-RBAC, F-CON, F-ONB) | In progress | 01 | S1 role and membership tables with a permission module (`doing`: memberships, platform admin flag, staff sign-in and `/console` landing done in ADR 028; permission module todo); S2 Partner console shell, move `/admin` into it; S3 Platform console and platform settings; S4 Partner application and approval `done` (ADR 030); S5 support sessions and platform audit log. |
 | 03 | **Marketplace front** (F-LST, F-USE, F-FEAT) | Draft | 01, 02 | S1 listing model and editor; S2 public browse and Listing pages; S3 Partner sites at paths, resolution, domains; S4 click-to-chat and Usage metering (see 13); S5 Usage dashboards; S6 goldentideretreat.com domain (`blocked: O-4`); S7 Featured slots; S8 Trip plan. |
 | 04 | **Languages, brand and guides** (F-I18N, F-BRAND, F-GDE) | Draft | 03 | S1 i18n plumbing and English catalogue; S2 Marathi and Hindi; S3 translatable content and guest language; S4 brand identity and theme (`blocked: O-6`); S5 guides, places of interest, public listings. |
-| 05 | **Partner PWA with offline queue** (F-PWA) | Draft | 02 | S1 installable PWA; S2 offline read cache for the day view; S3 idempotent action endpoint; S4 client queue, replay and "Needs attention". |
+| 05 | **Partner PWA with offline queue** (F-PWA) | Deferred (ADR 031) | 02 | S1 installable PWA; S2 offline read cache for the day view; S3 idempotent action endpoint; S4 client queue, replay and "Needs attention". |
 | 06 | **Partner money** (F-PACC, F-TAX, F-UPI, F-WA) | Draft | 02, 03 | S1 payment account settings; S2 tax profiles in pricing and receipts (`blocked: O-1`, pure logic can start); S3 UPI deposit flow; S4 message metering and allowance; S5 per-language utility templates from the platform number (`blocked: O-2, O-3`); S6 owner's turnover tracker. |
 | 07 | **Partner photo uploads** (F-MEDIA) | Draft | 02, 03 for S4 | S1 storage interface and image pipeline; S2 media table and upload API; S3 room photos screen; S4 site and Listing photos. |
 | 08 | **Site performance** | Ready, in progress | none (S8 region needs O-7) | S1 baseline and budgets `todo`; S2 self-hosted fonts `done`; S3 cheaper hero `doing`; S4 cached public reads `doing`; S5 static or ISR public pages; S6 JS diet; S7 static-route regression guard; S8 region and photo CDN. |
-| 09 | **Partner site builder** (low-code) | Draft | 01, 02, 07, 08 S5 | S1 block model and registry (pure); S2 tables, repo, seed from `site.ts`; S3 render public pages from published blocks; S4 console editor with preview, publish, rollback; S5 media picker; S6 guardrails (sanitising, quotas, audit); S7 spike: drag-and-drop editor. |
+| 09 | **Partner site builder** (low-code) | Deferred (ADR 031) | 01, 02, 07, 08 S5 | S1 block model and registry (pure); S2 tables, repo, seed from `site.ts`; S3 render public pages from published blocks; S4 console editor with preview, publish, rollback; S5 media picker; S6 guardrails (sanitising, quotas, audit); S7 spike: drag-and-drop editor. |
 | 10 | **Price visibility controls** (ADR 021) | Draft | S1 to S2 none; S3 needs 02 | S1 `display` settings group and pure helper; S2 honour it on the public site; S3 console toggles; S4 close leaks (structured data, OG text, public API). |
 | 11 | **Onboard Partners #2 and #3** | In progress | S1 none; later need 01, 02, 03 | S1 listings layer and landing page `done`; S1b owner on/off switch `done`; S2 real details and photos `blocked: owner`; S3 move onto the tenancy core; S4 listing editor and Usage; S5 online booking for Dada's house. |
-| 12 | **Platform MCP server** (F-MCP, ADR 023) | Draft | 01, 02, 03 S1 | S1 owner skill and script `done` (`partner-listing`); S2 MCP skeleton with OAuth, `list_partners`, `set_partner_status`; S3 Partner read tools; S4 Partner write tools with confirm and audit; S5 "Connect your AI" docs and page; S6 connection management and kill switch. |
+| 12 | **Platform MCP server** (F-MCP, ADR 023) | S1 done, rest deferred (ADR 031) | 01, 02, 03 S1 | S1 owner skill and script `done` (`partner-listing`); S2 MCP skeleton with OAuth, `list_partners`, `set_partner_status`; S3 Partner read tools; S4 Partner write tools with confirm and audit; S5 "Connect your AI" docs and page; S6 connection management and kill switch. |
 | 13 | **WhatsApp and call tap tracking** (F-ENQ) | In progress | S1 to S2 none; S3 to S4 need 02 | S1 `usage_events` and `/go/wa`, `/go/call` redirects `done`; S2 `listing_view` events and daily roll-up; S3 Partner "Your activity" page; S4 Owner view and CSV export; S5 mark an enquiry "became a booking". |
 | 14 | **Flow diagrams** (F-FLOW) | Draft | none | S1 `docs/flows/` skeleton, conventions, mermaid parse check, pilot sign-in flow; S2 to S4 flows for what is built, per persona; S5 planned flows written with each plan; S6 persona capability maps. |
 | 15 | **Journey analytics** (F-JNY, ADR 025) | Draft | S1 to S3 none; S5 needs 02 | S1 step catalog, `journey_events`, `track()`, `POST /api/track`; S2 server-side steps; S3 browser beacon; S4 daily roll-up, 90-day retention, Owner funnel page; S5 Partner funnel; S6 optional forwarder to a hosted tool. |
@@ -65,7 +83,7 @@ Every slice must be finishable alone in one session and proved by tests with `TC
 - One PR per slice, branch `feat/plan-NN-sM-<slug>`; the owner merges.
 
 ## Other planned work
-Each was a full design doc; recover it from git (see top) before starting.
+Each was a full design doc; recover it from git (see top) before starting. Check the focus section above first: most of these are deferred.
 
 | Item | Idea | Depends on |
 |---|---|---|
@@ -77,7 +95,7 @@ Each was a full design doc; recover it from git (see top) before starting.
 | **Feature flags** | Module registry, `isFeatureOn()`, tenant `/admin/features`, platform console. | tenancy, admin |
 | **Guided walkthroughs and AI assistant** (F-TOUR, F-ASSIST) | Skippable guest and admin tours; assistant for FAQ, availability, quote, booking lookup, owner handoff, per-tenant token budget. Both are flag modules. | flags, tenancy |
 | **Web check-in, guest ID, guest register** (F-CHK, F-KYC) | Collect ETA, vehicles, allergies, GSTIN and ID before arrival without adding a booking step; upload first, DigiLocker later; register export and Form C. Never a reason to refuse a booking. Legal points need local confirmation. | admin, tenancy |
-| **Konkan produce shop** (F-SHOP, F-SHIP) | Season-windowed catalogue (kokum, mango, jackfruit, cashew); v1 pickup at checkout or add to room bill; v2 split carry-now and ship-home. FSSAI and GST scope to confirm first. Target v1 by about Feb 2027. | room bill |
+| **Konkan produce shop** (F-SHOP, F-SHIP) | Season-windowed catalogue (kokum, mango, jackfruit, cashew); v1 pickup at checkout or add to room bill; v2 split carry-now and ship-home. FSSAI and GST scope to confirm first. Deferred (ADR 031). | room bill |
 | **Guest conveniences** (F-CHK and others) | Switchable per-Partner extras: QR room guide, requests, feedback and perks (never rewards for public reviews). Each `off`/`optional`/`required`, none adds a booking step. | tenancy |
 | **SaaS billing and cost control** | Base subscription plus metered usage per tenant, plans as data, append-only `usage_events`, cost visible per tenant. The Platform is not merchant of record (ADR 018); day-one revenue is hand-sold Featured slots. | tenancy, plan 03 S4 |
 | **Cells, onboarding wizard, platform console** | Tenant in under 15 minutes, domain and TLS steps, canary release order, tenant health view. Pays off once at least two real tenants exist. | tenancy, flags |
