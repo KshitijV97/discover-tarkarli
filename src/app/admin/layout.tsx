@@ -8,12 +8,13 @@ const NAV = [
   { href: "/admin/bookings", label: "Bookings", adminOnly: false },
   { href: "/admin/notifications", label: "Messages", adminOnly: false },
   { href: "/admin/partners", label: "Partners", adminOnly: true, platformOnly: true },
+  { href: "/admin/team", label: "Team", adminOnly: true, platformOnly: true },
   { href: "/admin/rooms", label: "Rooms", adminOnly: true },
   { href: "/admin/menu", label: "Menu", adminOnly: true },
   { href: "/admin/settings", label: "Settings", adminOnly: true },
 ];
 
-/** Every admin page is staff-only; settings is additionally admin-only; Partners is for platform admins. */
+/** Every admin page is staff-only; settings is additionally admin-only; Partners and Team are for platform admins. */
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const user = await requireStaff();
   const links = NAV.filter((n) => (!n.adminOnly || user.role === "admin") && (!("platformOnly" in n) || user.platformAdmin));

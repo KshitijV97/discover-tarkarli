@@ -32,6 +32,8 @@
 | `src/app/api/passkey/*` | Passkey registration and sign-in options (JSON, same origin only) |
 | `src/components/auth/*` | Sign-in forms, passkey buttons, setup form and their server actions |
 | `src/app/setup/[token]`, `src/app/console` | Setup link page, console landing page |
+| `src/app/admin/team`, `src/lib/server/platform-team-repo.ts` | Invite, list and remove people from the site |
+| `src/lib/auth/invite.ts`, `src/lib/email` | Invite form rules and message (pure); account email provider |
 | `scripts/invite.mjs`, `scripts/lib/invite.mjs` | `npm run auth:invite` |
 
 Gate a page: `const user = await requireStaff();` at the top of the server component. There's no edge middleware, because the DB driver runs on Node only and this keeps it portable.
@@ -39,7 +41,13 @@ Gate a page: `const user = await requireStaff();` at the top of the server compo
 ## Partner and staff sign-in (authenticator code and passkeys)
 Built so the team can sign in without Google (ADR 028). There is no open sign-up: every account starts with an invite.
 
-**Invite someone** (on the machine whose `DATABASE_URL` points at the right database):
+**Invite someone from the site:** sign in as a platform admin and open **Admin → Team** (`/admin/team`). Enter their email, choose Partner owner, staff or platform admin, and press **Create invite**. The setup link is shown once, with **Copy message** and **Share on WhatsApp**; it is also emailed when email is set up (below). The same page lists everyone with access, how they sign in, and a **Remove** button that takes effect on their next page load. You cannot remove your own platform access. Access that comes from `ADMIN_EMAILS` / `STAFF_EMAILS` is shown but changed in the hosting settings.
+
+**Invited people who use Google** can skip the authenticator: signing in with Google on the invited email address gives the same access. The setup page and the message offer this when Google sign-in is on.
+
+**Email (optional):** set `EMAIL_PROVIDER=resend`, `EMAIL_FROM` (an address on a domain verified with the provider) and `RESEND_API_KEY`. `src/lib/email` is the interface; add a provider there. A failed email never loses the invite: the page says so and still shows the link.
+
+**Invite someone from a terminal** (needed for the very first platform admin; on the machine whose `DATABASE_URL` points at the right database):
 ```bash
 npm run auth:invite -- --email owner@example.com --partner golden-tide-retreat --role owner --name "Owner name"
 npm run auth:invite -- --email dada@example.com --partner dada-vengurlekars-beach-house --role owner
@@ -53,7 +61,7 @@ Add `--base https://discovertarkarli.com` when inviting someone on production (a
 3. On `/signin`, under **Partner and staff sign-in**, enters their email and the next code. They land on `/console`.
 4. Optional, recommended: on `/account`, **Add a passkey** (fingerprint, face or phone lock). Next time, **Sign in with a passkey** needs no typing.
 
-**Rules:** a code works once; five wrong codes in a row pause code sign-in for 15 minutes (a passkey still works); a passkey made on one site (for example a Vercel preview) works only on that site; TOTP secrets are encrypted with a key derived from `AUTH_SECRET`, so changing `AUTH_SECRET` means inviting everyone again. **Remove access:** `delete from partner_memberships where user_id = …` or `update users set is_platform_admin = false …`; it applies on the next page load.
+**Rules:** a code works once; five wrong codes in a row pause code sign-in for 15 minutes (a passkey still works); a passkey made on one site (for example a Vercel preview) works only on that site; TOTP secrets are encrypted with a key derived from `AUTH_SECRET`, so changing `AUTH_SECRET` means inviting everyone again. **Remove access** on `/admin/team`; it applies on the next page load.
 
 ## TODO: Set up Google sign-in
 > **Status: not started.** Until this is done, `/signin` shows "Google sign-in isn't set up yet" and everything else works.
@@ -80,6 +88,8 @@ Add `--base https://discovertarkarli.com` when inviting someone on production (a
 - [ ] 7. If you add another domain later (for example goldentideretreat.com), add its origin and callback URL to the OAuth client (step 3).
 
 ## Phone OTP (India), planned
+> **Parked (2026-12-22):** the owner wants it only if it is free, and it is not (ADR 029). The "Coming soon" button was removed from `/signin`.
+
 Indian guests often prefer a mobile number to a Google account. The schema (`users.phone`, `user_identities` with `provider = 'phone'`) and the interface (`src/lib/auth/otp.ts`) are already in place.
 
 **Implementation plan**

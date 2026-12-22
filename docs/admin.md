@@ -1,6 +1,6 @@
 # Admin dashboard
 
-Staff and admins manage the property at `/admin`. Sign-in is the same Google sign-in as guests (see [auth.md](auth.md)). Access comes only from the `STAFF_EMAILS` and `ADMIN_EMAILS` environment variables.
+Staff and admins manage the property at `/admin`. Sign-in is by passkey, authenticator code or Google (see [auth.md](auth.md)). Access comes from an invitation (`/admin/team`, platform admins only) or the `STAFF_EMAILS` and `ADMIN_EMAILS` environment variables.
 
 ## Who can do what
 

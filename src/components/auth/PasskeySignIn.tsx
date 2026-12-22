@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { browserSupportsWebAuthn, startAuthentication } from "@simplewebauthn/browser";
+import { passkeyErrorText } from "@/lib/auth/passkey-errors";
 import { signInWithPasskey } from "./actions";
 
 export function PasskeySignIn({ callbackUrl }: { callbackUrl: string }) {
@@ -20,8 +21,7 @@ export function PasskeySignIn({ callbackUrl }: { callbackUrl: string }) {
       const result = await signInWithPasskey(challengeId, JSON.stringify(answer), callbackUrl);
       if (result?.error) setError(result.error);
     } catch (err) {
-      const e = err as Error;
-      setError(e.name === "NotAllowedError" ? "Passkey sign-in was cancelled." : e.message || "Passkey sign-in failed.");
+      setError(passkeyErrorText(err, "sign-in"));
     } finally {
       setBusy(false);
     }

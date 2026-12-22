@@ -17,6 +17,7 @@ See `.env.example` (copy to `.env.local` for development).
 | `CRON_SECRET` | ✅ prod | Bearer token for `/api/cron/*`. Vercel Cron sends it automatically when set. |
 | `AUTH_SECRET` | ✅ prod | Signs session cookies. `openssl rand -base64 32`. |
 | `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET` | for Google sign-in | OAuth client; see [auth.md](auth.md). |
+| `EMAIL_PROVIDER`, `EMAIL_FROM`, `RESEND_API_KEY` | | Optional email for setup links (`resend`). Without them `/admin/team` shows a link to copy or share. |
 | `ADMIN_EMAILS`, `STAFF_EMAILS` | | Comma-separated allow-lists for staff/admin roles. |
 | `PAYMENT_PROVIDER` | | `razorpay` (default). |
 | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | for payments | Enables online deposits. |

@@ -3,6 +3,8 @@ import Link from "next/link";
 import QRCode from "qrcode";
 import { getInvite } from "@/lib/server/platform-staff-auth";
 import { otpauthUri } from "@/lib/auth/totp";
+import { googleEnabled } from "@/auth";
+import { signInWithGoogle } from "@/components/site/actions";
 import { SetupCodeForm } from "@/components/auth/SetupCodeForm";
 
 // The token in the URL is the secret: never index, cache or leak it in a Referer.
@@ -30,6 +32,14 @@ export default async function SetupPage({ params }: { params: { token: string } 
     <div className="container-page max-w-lg pb-16 pt-28">
       <h1 className="text-3xl font-semibold">Set up sign-in</h1>
       <p className="mt-2 text-muted">For <strong className="text-foreground">{invite.email}</strong>{invite.name ? ` (${invite.name})` : ""}.</p>
+
+      {googleEnabled && (
+        <form action={signInWithGoogle} className="mt-6 rounded-card border border-border bg-surface p-5">
+          <input type="hidden" name="callbackUrl" value="/console" />
+          <p className="text-sm text-muted">Is this a Google account? You can skip the steps below.</p>
+          <button className="mt-3 min-h-12 rounded-pill bg-primary px-5 font-semibold text-primary-foreground hover:bg-primary/90">Continue with Google</button>
+        </form>
+      )}
 
       <ol className="mt-8 space-y-8">
         <li>

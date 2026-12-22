@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { createInvite } from "../scripts/lib/invite.mjs";
 import { totpAt, TOTP_PERIOD_MS } from "../src/lib/auth/totp";
-import { withDb } from "./support";
+import { signInAs, withDb } from "./support";
 
 /**
  * Partner and staff sign-in without Google (ADR 028): invite link → authenticator app → code sign-in,
@@ -181,5 +181,43 @@ test("TC-E2E-47 a signed-in account that is then deleted is refused, not bounced
   await withDb((sql) => sql`delete from users where email = ${email}`);
   const res = await page.goto("/admin");
   expect(res?.status()).toBe(200);
+  await expect(page).toHaveURL(/\/account\?denied=1/);
+});
+
+test("TC-E2E-49 a platform admin invites someone from the site, and removes them again @sanity @mobile", async ({ page, context, browser }) => {
+  const email = uniqueEmail("ui-invite");
+  await signInAs(context, "admin");
+  await page.goto("/admin/team");
+  const form = page.getByRole("form", { name: "Invite someone" });
+  await form.getByLabel("Email").fill(email);
+  await form.getByLabel("Partner", { exact: true }).selectOption("hotel-vedansh");
+  await form.getByRole("button", { name: "Create invite" }).click();
+  const link = (await page.getByTestId("invite-link").textContent())!;
+  expect(link).toMatch(/\/setup\/[\w-]{40,}$/);
+  await expect(page.getByRole("link", { name: "Share on WhatsApp" })).toHaveAttribute("href", /^https:\/\/wa\.me\/\?text=/);
+
+  // The invited person, in their own browser, sets up and signs in.
+  const theirs = await browser.newContext();
+  const p2 = await theirs.newPage();
+  await p2.goto(link);
+  const secret = (await p2.getByTestId("totp-secret").textContent())!.replace(/\s/g, "");
+  await p2.getByLabel(/6-digit code your app now shows/).fill(totpAt(secret, Date.now()));
+  await p2.getByRole("button", { name: "Finish setup" }).click();
+  await expect(p2).toHaveURL(/\/signin\?setup=done/);
+  await signInWithCode(p2, email, secret);
+  await expect(p2.getByTestId("console-partner-hotel-vedansh")).toBeVisible();
+
+  await page.reload();
+  await expect(page.getByTestId("invite-link")).toHaveCount(0); // shown once
+  await page.getByRole("button", { name: `Remove Owner at Hotel Vedansh from ${email}` }).click();
+  await expect(page.getByText(email)).toHaveCount(0);
+  await p2.goto("/console");
+  await expect(p2).toHaveURL(/\/account\?denied=1/);
+  await theirs.close();
+});
+
+test("TC-E2E-50 only platform admins can open the Team page", async ({ page, context }) => {
+  await signInAs(context, "staff");
+  await page.goto("/admin/team");
   await expect(page).toHaveURL(/\/account\?denied=1/);
 });

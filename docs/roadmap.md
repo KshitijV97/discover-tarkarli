@@ -14,7 +14,7 @@ discovertarkarli.com is a destination marketplace for stays, food and experience
 - **Payments:** Razorpay deposits (orders, checkout, signature check, webhook, holds, late payments). Online payment switches on once keys are set (see the [owner checklist](owner-checklist.md)).
 - **Notifications:** WhatsApp, Telegram, SMS (MSG91/Twilio); outbox, dedupe, retries; daily balance reminders and kitchen summary.
 - **Site:** animated redesign, real property photos, link previews (Open Graph, canonical URLs), production on discovertarkarli.com.
-- **Sign-in and roles:** Auth.js with Google, `/account`, staff and admin roles from env allow-lists. Invited Partner owners, staff and platform admins sign in with an authenticator-app code or a passkey, through one-time setup links (`npm run auth:invite`), with Partner memberships and a first `/console` (ADR 028).
+- **Sign-in and roles:** Auth.js with Google, `/account`, staff and admin roles from env allow-lists. Invited Partner owners, staff and platform admins sign in with an authenticator-app code or a passkey, through one-time setup links (`npm run auth:invite`), with Partner memberships and a first `/console` (ADR 028). Platform admins invite and remove people from `/admin/team`, by link, WhatsApp or optional email (ADR 029).
 - **Admin (`/admin`):** overview, bookings, booking detail (check-in/out, cancel, change dates/rooms/guests/meals), desk payments, notes, message log with resend, rooms and menu editors, settings editor with audit log, notifications editor, theme editor. See [admin.md](admin.md).
 - **Quality foundation:** pre-push hook, CI, unit tests, integration tests on real Postgres, HTTP smoke script, Playwright E2E sanity and regression suites on a fresh database; unit tests and E2E sanity are required to merge. See [testing.md](testing.md).
 - **Partners layer:** Partners #2 and #3 (Dada Vengurlekar's Beach House, Hotel Vedansh) on a landing page through `partners`/`listings` (ADR 022); owner on/off switch from `/admin/partners`, `npm run partner:status` or SQL (ADR 023); WhatsApp and call tap tracking through counted `/go/` redirects, stored in `usage_events`.
@@ -30,7 +30,7 @@ Tracked in [owner-checklist.md](owner-checklist.md): CA opinion on GST framing, 
 2. **Plan 08 Site performance**, finishing S1, S3 to S8. No dependencies, and it makes every page faster.
 3. **Plan 11 S2/S3** (real details and photos for Partners #2 and #3, then move them onto the tenancy core) once the owners send details.
 4. **Plan 13 S2** (listing views and daily roll-up), then plan 03 S1 to S3 (listing model, browse, Partner sites).
-5. Refunds and GST invoice PDF, phone OTP, à la carte ordering, produce shop v1 for mango season (about Feb 2027).
+5. Refunds and GST invoice PDF, à la carte ordering, produce shop v1 for mango season (about Feb 2027).
 
 ## Platform and marketplace plans
 Every slice must be finishable alone in one session and proved by tests with `TC-<FEATURE>-<NN>` ids. A plan is **Draft** (open questions remain, do not implement), **Ready** (agents may start) or **In progress**. Slice states: `todo`, `doing`, `in review`, `done`, `blocked: <reason>`.
@@ -69,7 +69,7 @@ Each was a full design doc; recover it from git (see top) before starting.
 | Item | Idea | Depends on |
 |---|---|---|
 | **Refunds and GST invoice PDF** | Razorpay refund API on cancel; `InvoiceProvider`, numbering series, SAC codes. | admin (done) |
-| **Phone OTP sign-in** (F-OTP) | India phone OTP next to Google. | none |
+| **Phone OTP sign-in** (F-OTP) | India phone OTP next to Google. Parked: wanted only if free, and SMS in India is not (ADR 029). | a free channel |
 | **À la carte ordering and room bill** (F-ALC, F-FOLIO) | In-stay ordering, one room bill, self checkout; shared by the produce shop. | admin |
 | **Room types and channel sync** (F-RTYPE) | `room_types` with a count; bookings assigned to a physical room inside the transaction so the overlap constraint still holds; iCal first, then a channel manager for OTAs. | tenancy |
 | **Third-party activities** (F-ACT) | Operators list parasailing, scuba, kayaking and so on as configurable offers; guests add them to a stay; operator owns price, slots, waiver. A type is data, not code. | tenancy, flags |
