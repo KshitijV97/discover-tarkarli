@@ -71,9 +71,9 @@ These turn the single-property app into the platform. Most are planned in the [r
 ## Decisions (2026-11-24)
 These were settled in a grilling session. The vocabulary is in [GLOSSARY.md](../GLOSSARY.md), the ADRs are 018 and 019 in [decisions.md](decisions.md), and the build plans are in the [roadmap](roadmap.md).
 - **Money:** each Partner is the merchant of record and is paid directly (pay at property or UPI, Razorpay later). The Platform holds no guest money. It stays ready to pivot to a Razorpay Route marketplace (ADR 018).
-- **GST:** the owner starts as an unregistered proprietor. Stays are booked on the Partner's own Partner site (SaaS framing), to stay outside GST Section 9(5) (ADR 019). Each Partner has a Tax profile: unregistered, regular or composition. A CA must confirm before launch.
+- **GST:** the owner starts as an unregistered proprietor. Stays are booked on the Partner's own Partner site (ADR 019). The software-provider framing is no longer relied on: until a CA advises otherwise, online booking is only for Partners that are GST-registered or liable to be. Each Partner has a Tax profile: unregistered, regular or composition.
 - **Revenue:** free basic Listings for Partners, with Usage metered from day one so it can be charged later, plus paid Featured slots. Public listings (government or non-profit) and Places of interest are always free.
-- **Day-1 scope:** Stays are bookable. Food, Shop and Experience are Listings with WhatsApp and call buttons. Rental comes later.
+- **Day-1 scope:** enquiry-first (ADR 031). Golden Tide and up to two pilot stays are bookable. Every other business is a Listing with WhatsApp and call buttons. Rental comes later.
 - **Partner sites** live at paths (`/stays/<slug>`). goldentideretreat.com is the one custom domain. Subdomains stay possible later.
 - **Languages:** English, Marathi and Hindi from day 1, with Malvani and Konkani flavour phrases.
 - **Brand:** water sports, Malvani food, beach life, Maratha navy history and Sindhudurg Fort.
