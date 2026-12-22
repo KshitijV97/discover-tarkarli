@@ -35,6 +35,34 @@ describe("no double-booking", () => {
     expect(rejected.reason.code).toBe("UNAVAILABLE");
   });
 
+  it("TC-BKG-13 a deadlock in a race is retried, and never shown to the guest as a server error", async () => {
+    const room = await makeRoom(t.sql);
+    // Real deadlocks depend on timing, so a trigger raises the same Postgres error for the first `failures`
+    // inserts. A sequence keeps counting across the savepoint rollbacks.
+    const failNext = (failures: number) => t.sql.unsafe(`
+      drop sequence if exists test_deadlocks cascade;
+      create sequence test_deadlocks;
+      create or replace function test_deadlock() returns trigger language plpgsql as $$
+      begin
+        if nextval('test_deadlocks') <= ${failures} then raise exception 'deadlock detected' using errcode = '40P01'; end if;
+        return new;
+      end $$;
+      drop trigger if exists test_deadlock on booking_rooms;
+      create trigger test_deadlock before insert on booking_rooms for each row execute function test_deadlock();`);
+    try {
+      await failNext(1); // the retry gets through and the room is free
+      await expect(book(room, "2027-02-01", "2027-02-03")).resolves.toMatchObject({ paymentRequired: false });
+      await failNext(1); // the retry gets through and finds the room taken
+      await expect(book(room, "2027-02-01", "2027-02-03")).rejects.toMatchObject({ code: "UNAVAILABLE" });
+      await failNext(99); // it never gets through
+      await expect(book(room, "2027-03-01", "2027-03-03")).rejects.toMatchObject({ code: "UNAVAILABLE" });
+    } finally {
+      await t.sql.unsafe("drop trigger if exists test_deadlock on booking_rooms; drop function if exists test_deadlock; drop sequence if exists test_deadlocks");
+    }
+    const [{ n }] = await t.sql<{ n: number }[]>`select count(*)::int as n from bookings`;
+    expect(n).toBe(1);
+  });
+
   it("[sanity] TC-AVL-03 same-day turnover is allowed (check-out day = next check-in day)", async () => {
     const room = await makeRoom(t.sql);
     await book(room, "2027-02-01", "2027-02-03");

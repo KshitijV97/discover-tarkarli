@@ -17,6 +17,15 @@ test("TC-E2E-30 every Partner stay page loads", async ({ page }) => {
   }
 });
 
+test("TC-E2E-48 Golden Tide's card offers both online booking and WhatsApp", async ({ page, request }) => {
+  await page.goto("/");
+  const card = page.locator("article").filter({ has: page.getByRole("heading", { name: "Golden Tide Retreat" }) });
+  await expect(card.getByRole("link", { name: "Book online" })).toHaveAttribute("href", "/book");
+  const href = await card.getByRole("link", { name: "WhatsApp" }).getAttribute("href");
+  const res = await request.get(href!, { maxRedirects: 0, headers: { "user-agent": BROWSER_UA, "x-forwarded-for": "203.0.113.42" } });
+  expect(res.headers()["location"]).toMatch(/^https:\/\/wa\.me\/917028846840\?/);
+});
+
 test("TC-E2E-31 a WhatsApp tap redirects to wa.me and is counted once", async ({ request }) => {
   const before = await taps();
   const res = await request.get(`/go/wa/${DADA}?src=detail`, { maxRedirects: 0, headers: { "user-agent": BROWSER_UA, "x-forwarded-for": "203.0.113.31" } });

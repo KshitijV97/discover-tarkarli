@@ -99,6 +99,7 @@ Run after every deploy. Cases are marked **S** below; this is the checklist:
 | TC-BKG-10 | Pending hold (Mode B) | Create booking | Status `pending`; room blocked for others; deposit prompt shown | N | int |
 | TC-BKG-11 | Hold expiry (Mode B) | `holdMinutes`=1; create booking; wait; run cron | Status `expired`; room bookable again | R | int |
 | TC-BKG-12 | Malformed body | `curl -X POST /api/bookings -d 'not json'` | 400 JSON error | R | unit |
+| TC-BKG-13 | Deadlock in a race | Postgres reports a deadlock while guests race for one room | The booking is retried; a loser gets 409 "just booked", never a 500 | R | int |
 
 ### F-MEAL · Meals
 | ID | Case | Steps | Expected | Suite | Auto |
@@ -255,6 +256,13 @@ Run after every deploy. Cases are marked **S** below; this is the checklist:
 | TC-LST-14 | A Partner with no number gets no WhatsApp or call link (unit) | S |
 | TC-LST-15 | Unknown rooms, AC or price show honest labels (unit) | S |
 | TC-LST-16 | `/stays/<slug>` resolves by Partner slug and unknown slugs return 404 | S |
+| TC-LST-18 | Golden Tide's listing has its own WhatsApp and call number (integration) | S |
+| TC-E2E-48 | Golden Tide's card offers both "Book online" and WhatsApp (e2e) | R |
+| TC-CAT-20 | Migration 0014 turns the sample rooms into the owner's rooms and prices, and is safe to repeat (integration) | S |
+| TC-CAT-21 | Migration 0014 keeps anything already edited in admin (integration) | S |
+| TC-CAT-22 | Migration 0014 fills in blank contact details, also on an old string-encoded row (integration) | S |
+| TC-CAT-23 | Migration 0014 adds contact details when no property settings were ever saved (integration) | S |
+| TC-CAT-24 | Seeding again after migration 0014 does not bring the sample rooms back (integration) | S |
 
 ### Tap tracking (F-ENQ, plan 13 S1)
 | ID | Case | Suite |

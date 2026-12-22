@@ -1,25 +1,28 @@
--- Sample data. Re-runnable: rooms/menu upsert by unique key, settings upsert.
+-- Sample data. Re-runnable: rooms and menu only when the Partner has none (so renamed
+-- rooms never get sample ones beside them), settings only when missing.
 
-insert into rooms (partner_id, name, slug, description, max_occupancy, base_price, amenities, sort_order) values
-  ('00000000-0000-4000-8000-000000000001', 'Sea Breeze Suite', 'sea-breeze-suite',
+insert into rooms (partner_id, name, slug, description, max_occupancy, base_price, amenities, sort_order)
+select '00000000-0000-4000-8000-000000000001'::uuid, v.name, v.slug, v.description, v.occ, v.price, v.amenities::text[], v.sort_order from (values
+  ('Sea Breeze Suite', 'sea-breeze-suite',
    'Our largest room, with a private balcony facing the Arabian Sea and a king bed.',
    4, 6500, '{"Sea view","Balcony","King bed","AC"}', 1),
-  ('00000000-0000-4000-8000-000000000001', 'Sunset Room', 'sunset-room',
+  ('Sunset Room', 'sunset-room',
    'West-facing room with the best sunset light in the house. Queen bed and day lounger.',
    3, 5200, '{"Sea view","Queen bed","AC"}', 2),
-  ('00000000-0000-4000-8000-000000000001', 'Coral Room', 'coral-room',
+  ('Coral Room', 'coral-room',
    'Bright, airy double opening onto the garden, a short walk from the sand.',
    2, 4200, '{"Garden view","Double bed","AC"}', 3),
-  ('00000000-0000-4000-8000-000000000001', 'Driftwood Room', 'driftwood-room',
+  ('Driftwood Room', 'driftwood-room',
    'Rustic timber interiors, twin or double setup, ideal for friends travelling together.',
    2, 3900, '{"Garden view","Twin/Double","AC"}', 4),
-  ('00000000-0000-4000-8000-000000000001', 'Lagoon Family Room', 'lagoon-family-room',
+  ('Lagoon Family Room', 'lagoon-family-room',
    'Two connected spaces with a double bed and two singles. Great for families.',
    5, 7800, '{"Partial sea view","Family","AC"}', 5),
-  ('00000000-0000-4000-8000-000000000001', 'Palm Nook', 'palm-nook',
+  ('Palm Nook', 'palm-nook',
    'A cosy hideaway under the coconut palms, perfect for solo travellers or couples.',
    2, 3200, '{"Garden view","Double bed","Fan + AC"}', 6)
-on conflict do nothing;
+) as v(name, slug, description, occ, price, amenities, sort_order)
+where not exists (select 1 from rooms where partner_id = '00000000-0000-4000-8000-000000000001');
 
 insert into menu_items (partner_id, name, description, category, price, veg, sort_order)
 select '00000000-0000-4000-8000-000000000001'::uuid, * from (values

@@ -46,6 +46,7 @@ export function StayCard({ listing }: { listing: Listing }) {
           ) : wa ? (
             <a href={wa} rel="nofollow" className={`${btn} bg-accent text-accent-foreground hover:bg-accent/90`}>WhatsApp</a>
           ) : null}
+          {listing.bookPath && wa && <a href={wa} rel="nofollow" className={`${btn} border border-border hover:bg-surface-muted`}>WhatsApp</a>}
           {tel && !listing.bookPath && <a href={tel} className={`${btn} border border-border hover:bg-surface-muted`}>Call</a>}
           <Link href={listingPath(listing)} className={`${btn} border border-border hover:bg-surface-muted`}>Details</Link>
         </div>
