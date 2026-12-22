@@ -34,7 +34,7 @@ Tracked in [owner-checklist.md](owner-checklist.md): CA opinion on GST framing, 
 1. Staff can sign in and are told about new bookings (O-8, O-11).
 2. Tax: settle Golden Tide's own GST position, then the Platform's (O-1).
 3. Google sign-in (O-9), so businesses can apply.
-4. Hosting and database move to Mumbai (O-7).
+4. Hosting and database move to Mumbai (O-7, high priority): code and data-copy tool built (ADR 035), the move itself in progress.
 
 **Then build, in this order:**
 1. **Listing editor with photos** (`done`) for a Partner's own details and rates (plan 11 S4, with the parts of plan 07 it needs), designed for a phone first.

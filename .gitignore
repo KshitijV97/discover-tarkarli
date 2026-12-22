@@ -23,3 +23,8 @@ tsconfig.tsbuildinfo
 /.next-e2e/
 /test-results/
 /playwright-report/
+
+# Hosting setup: values and state stay out of git
+.terraform/
+*.tfvars
+*.tfstate*

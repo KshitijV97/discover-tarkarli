@@ -128,3 +128,12 @@ Partners need their own photos on their page without sending them to the Owner. 
 The order lives in `listings.photos`, as before. The planned `media` table is dropped: it would repeat that list, and who changed what is already in the audit log. Photo changes do not touch `updated_at`, so they never block a text edit that is open. Rejected: uploading straight from the browser to storage (unprocessed files, with location data, would be public) and the host's own image service (lock-in).
 
 Costs accepted: `sharp` becomes a runtime dependency; the storage key opens the whole Supabase project, so it is server-only and production-only; a removed photo may stay in a visitor's browser or a cache for a while; if storage refuses a delete, the photo leaves the page and the person is told to ask us, because there is no automatic clean-up yet. Descriptions for screen readers are the listing's name and the photo's number until Partners can write their own.
+
+### 035 · Google Cloud Run in Mumbai, as code, with hard limits (2026-12-22)
+The current hosting plan is for non-commercial use, guests are in India, and the Owner wants no fixed monthly fee, strict spending limits and one business account. Decision: Cloud Run and Supabase in Mumbai, described in `infra/` with OpenTofu, in one Google Cloud project. A small Cloudflare forwarder gives it the domain, because Google offers no free custom domains in Mumbai. GitHub deploys `main` after every test passes, using short-lived identity rather than a stored key.
+
+Limits: at most two copies of the site, nothing running when idle, a spend cap that pauses Cloud Run, and alerts for the whole project. A guest seeing the site paused is accepted as better than an open-ended bill.
+
+Rejected: Vercel Pro (monthly fee); Google's load balancer (about $18 a month); Cloud Run in Singapore with preview domain mapping (farther, and not production-ready); Netlify (Ohio) and Northflank (Delhi, and its terms restrict commercial use); switching billing off automatically at a limit, because Google warns resources may be lost for good. Separate folders and a staging project need a Google organisation and add upkeep, so they wait.
+
+Costs accepted: a payment method is on file and data sent to visitors is billed after the free allowance; the first visit after a quiet spell is slower; the spend cap is set by hand and acts with a delay; two more accounts to look after. The app itself stays host-neutral: the image runs anywhere.

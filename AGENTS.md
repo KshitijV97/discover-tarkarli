@@ -10,7 +10,7 @@ The single entry point for any AI coding agent or new contributor (Claude Code, 
 ## What this project is
 **Discover Tarkarli** (discovertarkarli.com): a destination platform for booking stays, food and experiences on the Tarkarli / Malvan coast, with local businesses as Partners (tenants). Today the code runs one property, **Golden Tide Retreat** (6-room beachfront homestay with a restaurant), which is Partner #1, plus a lightweight listings layer for Partners #2 and #3. Guests book rooms, plan meals and pay a deposit online. Staff get WhatsApp, Telegram and SMS updates. The codebase is **copyright Kshitij Vengurlekar, under a restricted licence** ([LICENSE](LICENSE)); do not copy, publish or redistribute code outside the owner's direction. **The repo is public.**
 
-Stack: Next.js 14 App Router · TypeScript (strict) · Tailwind · PostgreSQL via `postgres.js` · Razorpay · Auth.js · Vitest. Hosted on Vercel + Supabase, but **portability is a hard requirement**: no supabase-js, no Vercel-only APIs, no vendor lock-in. It must run on any Node host with any Postgres. Indian context throughout: INR, GST, IST, WhatsApp and SMS (DLT rules), UPI via Razorpay.
+Stack: Next.js 14 App Router · TypeScript (strict) · Tailwind · PostgreSQL via `postgres.js` · Razorpay · Auth.js · Vitest. Hosted on Vercel + Supabase, moving to Google Cloud Run + Supabase in Mumbai (`infra/`, ADR 035), but **portability is a hard requirement**: no supabase-js, no Vercel-only APIs, no vendor lock-in. It must run on any Node host with any Postgres. Indian context throughout: INR, GST, IST, WhatsApp and SMS (DLT rules), UPI via Razorpay.
 
 ## Commands
 ```bash
