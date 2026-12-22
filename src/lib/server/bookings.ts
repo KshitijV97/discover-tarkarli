@@ -131,6 +131,12 @@ export const createBooking = scoped(async function createBooking(
         throw new BookingError("UNAVAILABLE", "Sorry — one of your rooms was just booked for these dates. Please pick another.");
       }
       if (code === "23505" && attempt < 2) continue; // reference/token collision → retry
+      // Guests racing for one room can deadlock on the overlap constraint. Only this savepoint is undone:
+      // try again, and the constraint then says whether the room is still free.
+      if (code === "40P01") {
+        if (attempt < 2) continue;
+        throw new BookingError("UNAVAILABLE", "Sorry — one of your rooms was just booked for these dates. Please pick another.");
+      }
       throw err;
     }
   }
