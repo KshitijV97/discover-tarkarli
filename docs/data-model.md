@@ -101,6 +101,9 @@ Staff and Partner sign-in (migration 0013, ADR 028, [auth.md](auth.md)).
 The credential tables are not readable by `app_partner`.
 `bookings.user_id` (nullable) links bookings made while signed in.
 
+### `partner_applications`
+A business's request to join (migration 0015, ADR 030). `user_id` is the applicant, `status` is `draft · submitted · changes_requested · approved · declined`, `details` is the form as typed (strings; rules in `lib/partner-application.ts`), `review_note`, `submitted_at`, `reviewed_at`, `reviewed_by`. `partner_id` is null until approval. At most one open application per person (partial unique index). Partner code may read its own row, never write.
+
 ### `menu_items`, `ala_carte_orders`, `ala_carte_order_items`
 Created for the upcoming à la carte feature. Order items snapshot `price_at_order` and `gst_rate`.
 

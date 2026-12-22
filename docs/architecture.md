@@ -110,4 +110,5 @@ Partner-owned data is reached through one choke point, `src/lib/server/db.ts`:
 | A schema change | New file `db/migrations/NNNN_description.sql`; never edit applied migrations. |
 | External invoicing (Frappe Books…) | Planned `InvoiceProvider` interface fed from `bookings` + `booking_rooms` + `booking_meals` + `payments` (all carry price and GST snapshots). |
 | An account-email provider | Implement `EmailProvider` in `src/lib/email/index.ts` and add it to `PROVIDERS`. |
+| A question on the Partner application | Add it to `APPLICATION_FIELDS` and the schema in `lib/partner-application.ts`, the form in `app/partners/apply/ApplyForm.tsx`, the facts in `app/admin/applications/page.tsx`, and the insert in `decideApplication()`. |
 | A sign-in method (phone OTP, email link…) | Add an Auth.js provider in `src/auth.ts` and call `upsertIdentityUser()`; see [auth.md](auth.md). |

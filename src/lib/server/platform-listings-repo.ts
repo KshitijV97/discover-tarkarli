@@ -18,25 +18,26 @@ const toListing = (r: Row): Listing => ({
   priceFrom: r.price_from == null ? null : rupeesToPaise(r.price_from), bookPath: r.book_path,
 });
 
+const select = () => db()`
+  select l.id, l.partner_id, p.slug as partner_slug, p.name as partner_name, l.partner_type,
+         l.title, l.tagline, l.summary, l.body, l.area, l.maps_url, l.phone_whatsapp, l.phone_call,
+         l.photos, l.highlights, l.room_count, l.ac, l.price_from, l.book_path
+  from listings l join partners p on p.id = l.partner_id
+  where l.status = 'published' and p.status = 'active'`;
+
 /** Public means: the listing is published AND its Partner is active. Drafts and suspended Partners never show. */
-export async function listPublishedListings(type: PartnerType): Promise<Listing[]> {
-  const rows = await db()<Row[]>`
-    select l.id, l.partner_id, p.slug as partner_slug, p.name as partner_name, l.partner_type,
-           l.title, l.tagline, l.summary, l.body, l.area, l.maps_url, l.phone_whatsapp, l.phone_call,
-           l.photos, l.highlights, l.room_count, l.ac, l.price_from, l.book_path
-    from listings l join partners p on p.id = l.partner_id
-    where l.partner_type = ${type} and l.status = 'published' and p.status = 'active'
-    order by l.sort_order, l.title`;
+export async function listPublishedListings(...types: PartnerType[]): Promise<Listing[]> {
+  const rows = await db()<Row[]>`${select()} and l.partner_type = any(${types}) order by l.sort_order, l.title`;
   return rows.map(toListing);
 }
 
-export async function getPublishedStayBySlug(slug: string): Promise<Listing | null> {
-  const rows = await db()<Row[]>`
-    select l.id, l.partner_id, p.slug as partner_slug, p.name as partner_name, l.partner_type,
-           l.title, l.tagline, l.summary, l.body, l.area, l.maps_url, l.phone_whatsapp, l.phone_call,
-           l.photos, l.highlights, l.room_count, l.ac, l.price_from, l.book_path
-    from listings l join partners p on p.id = l.partner_id
-    where p.slug = ${slug} and l.partner_type = 'stay' and l.status = 'published' and p.status = 'active'
-    limit 1`;
+/** Any kind of Partner's public listing. */
+export async function getPublishedListingBySlug(slug: string): Promise<Listing | null> {
+  const rows = await db()<Row[]>`${select()} and p.slug = ${slug} limit 1`;
   return rows[0] ? toListing(rows[0]) : null;
+}
+
+export async function getPublishedStayBySlug(slug: string): Promise<Listing | null> {
+  const l = await getPublishedListingBySlug(slug);
+  return l?.partnerType === "stay" ? l : null;
 }

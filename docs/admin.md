@@ -70,4 +70,6 @@ Prices, tax and the deposit are admin-only. Day-to-day work (arrivals, payments 
 - Editing WhatsApp/SMS provider template mappings (set by SQL; see [notifications.md](notifications.md)).
 
 ## Partners (platform admins only)
+`/admin/applications` (platform admins only) lists businesses that applied at `/partners/apply`. **Approve and publish** puts their listing live at once and makes the applicant its owner. **Ask for changes** and **Decline** need a note, which the applicant sees on their application page. They are emailed too when email is set up; otherwise use **Message them on WhatsApp**. `/admin/team` (platform admins only) invites and removes people, see [auth.md](auth.md).
+
 `/admin/partners` is for platform admins (and `ADMIN_EMAILS` Google users); a Partner's own owner does not see it. It lists every Partner with its state and a switch: **Hide from the site** (`suspended`) or **List on the site** (`active`). Hiding removes the Partner from the landing page, its stay page and, for Golden Tide, its own page; nothing is deleted and existing bookings stay valid. Each change is logged in the audit log. The same switch from a terminal: `npm run partner:status -- list | on <slug> | off <slug>`, or `update partners set status = 'suspended' where slug = '...'` (no audit row). See ADR 023.
