@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import sharp from "sharp";
 import { E2E_CRON_SECRET, signInAs, withDb } from "./support";
 
 /** Partner listings, tap tracking and platform endpoints (regression). */
@@ -132,6 +133,63 @@ test("TC-E2E-54 an owner edits their own listing from the console and it is publ
     await expect(page).toHaveURL(/\/account\?denied=1/);
   } finally {
     // Audit rows keep a Partner from being deleted, so hide it and drop the access.
+    await withDb(async (sql) => {
+      await sql`delete from partner_memberships where partner_id = (select id from partners where slug = ${slug})`;
+      await sql`update partners set status = 'suspended' where slug = ${slug}`;
+    });
+  }
+});
+
+test("TC-E2E-55 an owner adds, orders and removes photos from the console @sanity @mobile", async ({ page, context }, info) => {
+  const slug = `photo-me-${info.project.name}-${Date.now()}`;
+  await withDb(async (sql) => {
+    const [p] = await sql`insert into partners (slug, name, partner_type, status) values (${slug}, 'Photo Me Homestay', 'stay', 'active') returning id`;
+    await sql`insert into listings (partner_id, partner_type, title, tagline, summary, area, phone_whatsapp, status, sort_order)
+              values (${p.id}, 'stay', 'Photo Me Homestay', 'A line', 'A description that is long enough to pass.', 'Devbag', '+919876543210', 'published', 901)`;
+    await sql`insert into partner_memberships (partner_id, user_id, role) values (${p.id}, '00000000-0000-4000-8000-0000000000a3', 'owner') on conflict do nothing`;
+  });
+  const picture = (background: string) => sharp({ create: { width: 3000, height: 2000, channels: 3, background } }).jpeg().toBuffer();
+  const saved = () => withDb(async (sql) => (await sql`select l.photos from listings l join partners p on p.id = l.partner_id where p.slug = ${slug}`)[0].photos as string[]);
+  try {
+    await signInAs(context, "guest");
+    await page.goto("/console");
+    await page.getByTestId(`console-partner-${slug}`).getByRole("link", { name: "Photos" }).click();
+    await page.getByLabel("Choose photos").setInputFiles([
+      { name: "sea.jpg", mimeType: "image/jpeg", buffer: await picture("#3388aa") },
+      { name: "notes.jpg", mimeType: "image/jpeg", buffer: Buffer.from("not a photo") },
+      { name: "room.jpg", mimeType: "image/jpeg", buffer: await picture("#aa8833") },
+    ]);
+    // One bad file is named and does not lose the others.
+    await expect(page.getByRole("status")).toHaveText("2 photos added.");
+    await expect(page.getByText(/notes\.jpg: this photo could not be opened/)).toBeVisible();
+    const photos = page.getByTestId("listing-photo");
+    await expect(photos).toHaveCount(2);
+    await expect.poll(() => photos.first().locator("img").evaluate((el: HTMLImageElement) => el.naturalWidth)).toBe(800);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    const [sea, room] = await saved();
+
+    // By keyboard.
+    await photos.nth(1).getByRole("button", { name: "Make cover" }).focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("status")).toHaveText("This is now the cover photo.");
+    expect(await saved()).toEqual([room, sea]);
+
+    await page.goto(`/stays/${slug}`);
+    await expect(page.getByRole("img", { name: "Photo Me Homestay, Devbag" })).toHaveAttribute("src", room.replace(".webp", "-1800.webp"));
+    await expect(page.getByRole("img", { name: "Photo Me Homestay, photo 2" })).toBeVisible();
+
+    await page.goto(`/console/${slug}/photos`);
+    await photos.nth(0).getByRole("button", { name: "Remove" }).click();
+    await photos.nth(0).getByRole("button", { name: "Yes, remove it" }).click();
+    await expect(photos).toHaveCount(1);
+    expect(await saved()).toEqual([sea]);
+    expect((await page.request.get(room)).status()).toBe(404); // the file is gone too
+    expect((await page.request.get(sea)).status()).toBe(200);
+
+    // Someone else's photos are out of reach.
+    await page.goto("/console/hotel-vedansh/photos");
+    await expect(page).toHaveURL(/\/account\?denied=1/);
+  } finally {
     await withDb(async (sql) => {
       await sql`delete from partner_memberships where partner_id = (select id from partners where slug = ${slug})`;
       await sql`update partners set status = 'suspended' where slug = ${slug}`;

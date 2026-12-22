@@ -44,6 +44,7 @@ export default async function ConsolePage() {
               <div className="mt-4 flex flex-wrap gap-2">
                 {manages && <Link href="/admin" className="inline-flex min-h-11 items-center rounded-pill bg-primary px-5 text-sm font-semibold text-primary-foreground">Bookings and settings</Link>}
                 {p.listingStatus && p.role !== "staff" && <Link href={`/console/${p.slug}/listing`} className="inline-flex min-h-11 items-center rounded-pill border border-border px-5 text-sm font-semibold">Edit listing</Link>}
+                {p.listingStatus && p.role !== "staff" && <Link href={`/console/${p.slug}/photos`} className="inline-flex min-h-11 items-center rounded-pill border border-border px-5 text-sm font-semibold">Photos</Link>}
                 {p.status === "active" && <Link href={listingPath({ partnerSlug: p.slug, partnerType: p.partnerType })} className="inline-flex min-h-11 items-center rounded-pill border border-border px-5 text-sm font-semibold">View public page</Link>}
               </div>
             </Card>

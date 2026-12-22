@@ -4,4 +4,5 @@
 node_modules
 .next
 .claude
-photos
+# Only the top-level folder of private originals, not src/app/console/[slug]/photos
+/photos

@@ -45,4 +45,12 @@ describe("images", () => {
     const url = new URL(img(unsplash("123"), 640));
     expect(url.searchParams.get("w")).toBe("640");
   });
+
+  it("TC-MEDIA-14 an uploaded Partner photo is served at its stored widths, on any host", async () => {
+    const { img, srcSet } = await import("./images");
+    const p = "http://localhost:3101/x/partners/00000000-0000-4000-8000-000000000002/7b2c1d3e-0000-4000-8000-abcdefabcdef";
+    expect(img(`${p}.webp`, 900)).toBe(`${p}-1200.webp`);
+    expect(srcSet(`${p}.webp`)).toContain(`${p}-800.webp 800w`);
+    expect(img(`${p}-800.webp`, 900)).toBe(`${p}-800.webp`);
+  });
 });
