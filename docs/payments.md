@@ -2,7 +2,7 @@
 
 ## Overview
 - At booking, the guest pays a **deposit** online (configurable % or fixed amount — see [booking-rules.md](booking-rules.md)).
-- The **balance** is settled at the property and marked paid by staff (admin dashboard — upcoming; will write a `payments` row with `provider = 'manual'`).
+- The **balance** is settled at the property and recorded by staff on the booking page in `/admin`, as a `payments` row with `provider = 'manual'`.
 - Online payment is active only when **both** `settings.booking.paymentsEnabled` is true **and** a provider is configured (`RAZORPAY_KEY_ID` + `RAZORPAY_KEY_SECRET`). Otherwise bookings are confirmed immediately and staff collect the deposit offline.
 
 ## Flow

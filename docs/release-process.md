@@ -1,93 +1,43 @@
 # Release process
 
-> **Partly back in force (2026-11-24, ADR 020).** Steps 1–5 apply: branch, commits (plain English rather than conventional prefixes), checks, push for a preview, and PR. The owner merges. Version tags and GitHub releases (the later steps) stay optional.
+How a change reaches the live site (ADR 020). One requirement is one branch and one pull request. There are no version tags or releases.
 
-How a requirement becomes a merged change, a version tag and a production deploy. It applies to every change, from the owner's request to the live site.
-
-> **Who approves:** the owner (Kshitij Vengurlekar). Nothing is merged, tagged or deployed to production until the owner approves in chat. The rules below are the process. GitHub does not enforce them (see [Limits](#limits)).
-
-## The flow at a glance
 ```
-owner request
-  → branch  feat/<slug> from main
-  → commits (owner's git identity; conventional messages)
-  → checks: typecheck, lint, test, build
-  → push branch → Vercel creates a PREVIEW deployment automatically
-  → open PR (detailed, from .github/pull_request_template.md)
-  → owner reviews and says "approved"
-  → merge to main (squash, PR title as the commit message)
-  → tag vX.Y.Z on main + GitHub release with notes
-  → Vercel creates the PRODUCTION deployment from main automatically
-  → verify the production deployment and report
+request → branch from main → commits → checks → push (preview) → pull request
+        → owner merges → main deploys → check the live site
 ```
 
-## 1. Branch
-- One requirement per branch, created from an up-to-date `main`.
-- Name: `<type>/<short-kebab-slug>`, where type is `feat`, `fix`, `docs`, `chore` or `refactor`. Examples: `feat/food-page`, `fix/booking-cutoff-timezone`, `docs/release-process`.
-- Several requirements that already share a branch are split before a PR is opened.
+## 1. Branch and commit
+- Branch from an up-to-date `main`: `<type>/<short-slug>`, with type `feat`, `fix`, `docs` or `chore`. Roadmap slices use `feat/plan-NN-sM-<slug>`.
+- Commit messages are plain English, with no AI attribution lines.
 
-## 2. Commits
-- Conventional messages: `feat:`, `fix:`, `docs:`, `refactor:`, `chore:`, `build:`, `test:`.
-- Commits are authored by the owner's git identity (the owner's name and email in `git config`), so GitHub and Vercel attribute them to the owner.
-- **No AI co-author trailers** (no `Co-Authored-By:` lines). This is the owner's rule.
-
-## 3. Checks before the PR
-Run from the repo root. All must pass:
+## 2. Check
 ```bash
-npm run typecheck && npm run lint && npm test && npm run build
+npm run typecheck && npm run lint && npm test
 ```
-`npm run build` is required when app code, config or migrations change. Run a browser check for anything visible, and say in the PR if it was not run.
+The pre-push hook runs the same. Add `npm run test:integration` for anything touching the database, `npm run e2e:sanity` for a changed journey, and `npm run build` for app code or config. See [testing.md](testing.md).
 
-## 4. Push and preview
-```bash
-git push -u origin <branch>
-```
-Vercel builds a **preview** for every pushed branch (it does not touch the production database). Its URL appears in the PR.
+## 3. Pull request
+- `gh pr create --base main`, with the [template](../.github/pull_request_template.md) filled in. Use a draft while work continues.
+- Vercel builds a preview for each pushed branch. It never touches the production database.
+- `main` is protected: the branch must be up to date, and **"Unit tests and build"** and **"E2E sanity"** must pass. Integration, E2E regression and the container check run on every pull request too.
+- The owner merges, by squash. Agents never merge.
 
-## 5. Pull request
-- Open the PR with `gh pr create --base main --head <branch>` and the template filled in. The PR is **detailed**: requirement, what changed, why, checks, database impact, risk and rollback, docs updated, release proposal, open owner items.
-- Title: conventional, under 70 characters, becomes the squash commit message.
-- Open as a **draft** while work continues. Mark ready when the owner should review.
-- Do not merge it yourself, even if checks are green.
-
-## 6. Owner approval and merge
-- The owner reviews the PR and replies in chat with approval (for example "approved" or "merge it").
-- Then merge with squash: `gh pr merge <number> --squash --delete-branch`. Confirm the merge commit on `main` and that the working tree is clean.
-- A review comment is not approval until the owner says so. Ask if unsure.
-
-## 7. Versioning and tag
-Semantic versioning, `vMAJOR.MINOR.PATCH`. The version in `package.json` must equal the tag.
-
-| Change | Bump |
+## 4. Deploy
+| Host | What happens on merge |
 |---|---|
-| New feature, new page, new setting, new migration | MINOR |
-| Fix, copy, styling, docs only | PATCH |
-| Breaking change for guests, staff or data | MAJOR (none so far; pre-1.0 we still use MINOR for big features) |
+| Vercel (serves the domain today) | `scripts/vercel-build.mjs` applies pending migrations, then builds and goes live |
+| Google Cloud Run (once set up, ADR 035) | The CI job **"Deploy to Mumbai"** runs after every test passes: it stores the image, applies migrations, then switches the site over. It is skipped until the repository variable `GCP_PROJECT_ID` exists |
 
-The version bump is part of the PR (so the merged `main` already has it). After merge:
+Between stages 3 and 5 of the [hosting move](owner-checklist.md#hosting-move-to-mumbai) both run on each merge and share one database, so a migration must work with the version still running on the other host.
+
+## 5. Check the live site
 ```bash
-git checkout main && git pull --ff-only
-git tag -a vX.Y.Z -m "vX.Y.Z: <short summary>"
-git push origin vX.Y.Z
-gh release create vX.Y.Z --title "vX.Y.Z" --notes-from-tag   # or --notes "<release notes>"
+npm run smoke -- https://discovertarkarli.com
 ```
-Release notes list the PR title, the requirement and any owner-facing changes.
+Then open the changed page. If a Vercel deployment is **Blocked** because of the commit author, fix the team membership or the author email; do not work around it.
 
-## 8. Production deploy
-- Vercel's Git integration deploys **production from `main`** when the merge lands. Nothing is deployed by hand.
-- Production builds run `scripts/vercel-build.mjs`, which applies pending migrations **before** `next build`. A migration in the PR therefore goes live with the merge.
-- Verify after the merge: `npx vercel ls golden-tide-retreat` should show a new **Production** deployment that is `Ready`, built from the merge commit. Check the site loads and the changed page works.
-- If a deployment shows **Blocked** with "the commit author doesn't have permission", the commit's author email is not allowed to deploy this Vercel project. Fix the Vercel team membership or the author email; do not work around it.
-- Fallback only, with the owner's approval in chat: `npx vercel --prod` from `main` (`npm run build` must pass first).
-
-## 9. Rollback
-- **Code:** in the Vercel dashboard, promote the previous production deployment, or revert the merge commit with a new PR.
-- **Database:** migrations are forward-only. A rollback needs a new migration that undoes the change, written and approved through the same PR process. Review destructive migrations before approval.
-
-## Limits
-- The repository is **private** on a free GitHub plan. **Branch protection and required reviews are not available** (the API returns 403). Approval is enforced by this process, not by GitHub. Enabling protection needs GitHub Pro (or a public repo, which the owner has not chosen).
-- Vercel's Git integration must stay connected to `KshitijV97/discover-tarkarli`. Production deployments are blocked if the commit author is not allowed to deploy.
-- The tag and release commands need `gh` logged in as the owner's account, which is the case on this machine.
-
-## History note
-Commits made before this process have AI co-author trailers. Those were not rewritten, because rewriting pushed history is not reversible for others. New commits follow rule 2.
+## 6. Roll back
+- **Code, on Vercel:** promote the previous production deployment in the dashboard, or revert with a new pull request.
+- **Code, on Cloud Run:** send traffic back to the earlier revision ([command](deployment.md#google-cloud-in-mumbai)), then revert with a pull request.
+- **Database:** migrations only go forward. Undo with a new migration, reviewed the same way.

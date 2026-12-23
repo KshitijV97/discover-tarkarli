@@ -33,10 +33,10 @@ Before committing: `npm run typecheck && npm run lint && npm test`. The pre-push
 ## Working rules
 - **Ask few, decide the rest.** Ask only the 3 to 4 questions that change the design, as multiple choice with a recommended default. Take sensible defaults for everything else and record them. Act on clear requests.
 - **Never work around credentials or sandboxes.** If a secret, connection string or network route is wrong or blocked, stop and ask the owner for the exact value or command. Do not probe, derive or disable anything to get past it. Name the value needed and where to find it.
-- **Secrets never enter git, logs, chat or PR text.** They are not in git: `.env.local` and `.env.production.local` are local only, production values live in Vercel. If the machine or tool changes, the owner copies them securely.
+- **Secrets never enter git, logs, chat or PR text.** They are not in git: `.env.local` and `.env.production.local` are local only, production values live in Vercel (and Google Secret Manager once the move is done). If the machine or tool changes, the owner copies them securely.
 - **Changes go through a pull request** (ADR 020). Branch from an up-to-date `main`, commit, push the branch, open a PR. Never push to `main`. A pushed branch gets a Vercel preview; the owner merges, and merging deploys production. One plan slice is one PR. Agents never merge. No tags or releases.
 - **Commits:** plain-English messages. **No `Co-Authored-By` or other AI attribution trailers**, in commits or PR bodies.
-- **Production deploys apply migrations first** (`vercel-build`). Previews never touch the production database. Do not run migrations against production from a laptop unless the owner asks.
+- **Production deploys apply migrations first** (`vercel-build` on Vercel, the `migrate` job on Google Cloud). Previews never touch the production database. Do not run migrations against production from a laptop unless the owner asks.
 - **Ask first** before messages to guests or staff, before changing live prices or policy copy, and before deleting or overwriting anything you have not looked at.
 - **Owner-only facts are not invented**: pet policy, dish list, prices and business details come from the owner ([docs/owner-checklist.md](docs/owner-checklist.md)).
 - **Don't commit personal media.** `photos/` and env files are gitignored; check `git status` before committing.
