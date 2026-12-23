@@ -8,9 +8,9 @@ export function passkeyErrorText(err: unknown, action: "sign-in" | "add"): strin
   const refused = e.name === "NotAllowedError" || /timed out or was not allowed/i.test(e.message ?? "");
   if (refused) {
     return action === "sign-in"
-      ? "No passkey was used. If you haven't added one on this device yet, sign in another way first, then add a passkey from your account page."
-      : "Cancelled. No passkey was added.";
+      ? "Not signed in. If you haven't turned on fingerprint sign-in on this device yet, sign in another way first, then turn it on from your account page."
+      : "Cancelled. Nothing was added.";
   }
-  if (action === "add" && e.name === "InvalidStateError") return "This device already has a passkey for your account.";
-  return e.message || (action === "sign-in" ? "Passkey sign-in failed." : "The passkey could not be saved.");
+  if (action === "add" && e.name === "InvalidStateError") return "Fingerprint sign-in is already on for this device.";
+  return e.message || (action === "sign-in" ? "Fingerprint sign-in failed." : "It could not be saved. Please try again.");
 }

@@ -11,7 +11,7 @@ export function PasskeySignIn({ callbackUrl }: { callbackUrl: string }) {
 
   async function go() {
     setError(null);
-    if (!browserSupportsWebAuthn()) return setError("This browser doesn't support passkeys. Use your authenticator code instead.");
+    if (!browserSupportsWebAuthn()) return setError("This browser doesn't support fingerprint sign-in. Use your authenticator code instead.");
     setBusy(true);
     try {
       const res = await fetch("/api/passkey/login/options", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" });
@@ -31,7 +31,7 @@ export function PasskeySignIn({ callbackUrl }: { callbackUrl: string }) {
     <div>
       <button type="button" onClick={go} disabled={busy}
         className="flex min-h-12 w-full items-center justify-center gap-2 rounded-pill border border-border bg-surface px-5 font-semibold shadow-card transition hover:-translate-y-0.5 hover:shadow-raised disabled:opacity-60">
-        <span aria-hidden>🔑</span> {busy ? "Waiting for your passkey…" : "Sign in with a passkey"}
+        <span aria-hidden>🔑</span> {busy ? "Waiting for your device…" : "Sign in with fingerprint or face"}
       </button>
       {error && <p role="alert" className="mt-3 rounded-md bg-danger/10 p-3 text-sm text-danger">{error}</p>}
     </div>

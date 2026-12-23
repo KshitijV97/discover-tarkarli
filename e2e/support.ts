@@ -12,12 +12,12 @@ const COOKIE = "authjs.session-token"; // Auth.js cookie name on plain http
  * sign-in. It needs the E2E AUTH_SECRET, so it only works against the E2E
  * server; there is no test-only route or backdoor in the app.
  */
-export async function signInAs(context: BrowserContext, who: keyof typeof E2E_USERS) {
-  const u = E2E_USERS[who];
+export async function signInAs(context: BrowserContext, who: keyof typeof E2E_USERS | { id: string; email: string; name: string; role: string }) {
+  const u = typeof who === "string" ? E2E_USERS[who] : who;
   const value = await encode({
     salt: COOKIE,
     secret: E2E_AUTH_SECRET,
-    token: { uid: u.id, role: u.role, name: u.name, email: u.email, sub: u.id },
+    token: { uid: u.id, role: u.role, console: u.role === "admin", name: u.name, email: u.email, sub: u.id },
   });
   await context.addCookies([{ name: COOKIE, value, url: E2E_BASE_URL, httpOnly: true, sameSite: "Lax" }]);
 }
