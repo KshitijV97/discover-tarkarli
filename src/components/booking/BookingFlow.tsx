@@ -9,7 +9,7 @@ import { addDays, diffDays, formatDate, type ISODate } from "@/lib/dates";
 import { formatINR } from "@/lib/money";
 import type { AppSettings } from "@/lib/settings";
 import { mealSlots, planMeals, slotKey } from "@/lib/booking/meals";
-import { computeQuote, roomGstRate, type RoomPriceInput } from "@/lib/booking/pricing";
+import { chargesGst, computeQuote, roomGstRate, type RoomPriceInput } from "@/lib/booking/pricing";
 import { normalizePhone, validateStay } from "@/lib/booking/rules";
 import { DateRangeCalendar } from "./DateRangeCalendar";
 import { RoomCard, type RoomView } from "./RoomCard";
@@ -252,6 +252,7 @@ export function BookingFlow({ rooms, settings, today, serverNow, initialCheckIn 
                     key={room.id}
                     room={room}
                     nights={nights}
+                    plusGst={chargesGst(settings)}
                     available={availableIds ? availableIds.has(room.id) : null}
                     guests={selected[room.id] ?? null}
                     onToggle={() => toggleRoom(room)}
@@ -353,7 +354,7 @@ function MobileSummary({ quote, checkIn, checkOut, intraState }: { quote: Return
   return (
     <div className="mb-2">
       <button type="button" className="flex w-full items-center justify-between text-left" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
-        <span className="text-sm text-muted">Total incl. GST · <span className="text-primary">Deposit {formatINR(quote.deposit)}</span></span>
+        <span className="text-sm text-muted">Total{quote.tax > 0 && " incl. GST"} · <span className="text-primary">Deposit {formatINR(quote.deposit)}</span></span>
         <span className="font-semibold"><AnimatedNumber value={quote.total} format={(n) => formatINR(Math.round(n / 100) * 100)} /> <span className="text-muted">{open ? "▾" : "▴"}</span></span>
       </button>
       {open && (

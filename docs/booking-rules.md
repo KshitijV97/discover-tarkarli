@@ -42,6 +42,7 @@ All rules are implemented in pure functions (`src/lib/booking/*`) shared by the 
 - All entered prices are **exclusive of GST**. Money is integer **paise** in code, `numeric(12,2)` rupees in the DB.
 - Room charge = `price_per_night × nights` per room.
 - Meal charge = `unit price × quantity` per row (₹0 when included).
+- **GST is added only by a registered Partner:** *tax.profile* is `regular` and *property.gstin* is a valid GSTIN. Unregistered and composition Partners charge none, however the guest pays (ADR 032).
 - **GST** per line, rounded to the paisa:
   - Rooms: *tax.roomRateLow* (5%) when nightly tariff ≤ *tax.roomThreshold* (₹7,500), else *tax.roomRateHigh* (18%).
   - Food: *tax.foodRate* (5%).

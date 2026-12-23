@@ -77,7 +77,7 @@ export default async function BookingPage({ params, searchParams }: { params: { 
         <aside>
           <Card className="space-y-3 p-5 text-sm lg:sticky lg:top-20">
             <h2 className="text-lg font-semibold">Payment</h2>
-            <div className="flex justify-between"><span>Total (incl. GST)</span><span className="font-semibold tabular-nums">{formatINR(booking.quote.total)}</span></div>
+            <div className="flex justify-between"><span>Total{booking.quote.tax > 0 && " (incl. GST)"}</span><span className="font-semibold tabular-nums">{formatINR(booking.quote.total)}</span></div>
             <div className="flex justify-between">
               <span>Deposit</span>
               <span className="tabular-nums">{formatINR(booking.quote.deposit)} {booking.depositPaid ? <span className="text-success">· paid</span> : <span className="text-warning">· due</span>}</span>

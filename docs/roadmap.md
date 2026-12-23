@@ -27,7 +27,9 @@ discovertarkarli.com is a destination marketplace for stays, food and experience
 ## Owner actions (not code)
 Tracked in [owner-checklist.md](owner-checklist.md): CA opinion on GST framing, WhatsApp Business account and templates, point goldentideretreat.com at the deployment, pick pilot Partners, brand inputs, move hosting to Mumbai, Razorpay onboarding, Google sign-in setup, policy pages, and content only the owner can supply (pet policy, dish list and prices).
 
-## Focus: the next 90 days (to 22 March 2027, ADR 031)
+## Focus: ready by Christmas (25 December 2026, ADR 031)
+The owner moved the date from 22 March 2027 to Christmas on 2026-12-22. The scope is unchanged; the order below is the order to cut from the bottom if time runs out.
+
 **The test for all work:** does it help Golden Tide take bookings, or prove demand with 2 to 3 pilot Partners? If not, it waits.
 
 **First, clear the blockers.** Owner tasks, in the [owner checklist](owner-checklist.md):
@@ -37,23 +39,23 @@ Tracked in [owner-checklist.md](owner-checklist.md): CA opinion on GST framing, 
 4. Hosting and database move to Mumbai (O-7).
 
 **Then build, in this order:**
-1. **Listing editor with photos** for a Partner's own details and rates (plan 11 S4, with the parts of plan 07 it needs), designed for a phone first.
-2. **Listing views next to taps** (plan 13 S2), then the Partner activity page and "became a booking" (S3, S5). Taps alone do not prove a message was sent.
-3. **A few area guides** that bring search traffic to listings (a thin first cut of plan 04 S5, English only).
-4. **Admin on a phone:** today's arrivals and marking a room as booked, each within 10 seconds on a slow mobile connection.
-5. **Tax profile** (plan 06 S2): an unregistered Partner's prices carry no GST line. Then a simple receipt or GST invoice, once Golden Tide needs it.
+1. **Tax profile** (plan 06 S2): an unregistered or composition Partner's prices carry no GST. `done` (ADR 032). A receipt or GST invoice waits until Golden Tide needs it.
+2. **Listing editor with photos** for a Partner's own details and rates (plan 11 S4, with the parts of plan 07 it needs), designed for a phone first.
+3. **Listing views next to taps** (plan 13 S2), then the Partner activity page and "became a booking" (S3, S5). Taps alone do not prove a message was sent.
+4. **A few area guides** that bring search traffic to listings (a thin first cut of plan 04 S5, English only).
+5. **Admin on a phone:** today's arrivals and marking a room as booked, each within 10 seconds on a slow mobile connection.
 6. **Online booking for Partner #2** (`resolvePartner()` by path, plan 03 S3, plus that Partner's payment and message settings). Starts only when the gate below is met.
 
 **Gate for a second bookable Partner:** real room photos, rates, a commitment to use it, and GST-registered or liable to be, unless the CA advises otherwise.
 
 **Payments and messages until then:** offline. Bookings confirm at once, staff arrange the deposit by UPI and WhatsApp, and staff alerts go by Telegram. Razorpay and WhatsApp Business setup can continue in the background, but nothing waits for them.
 
-**What to measure:** Golden Tide bookings made on the site; enquiries per pilot Partner per month (target 20 to 30, checked with the Partner); listing views that lead to a tap.
+**What to measure once it is live:** Golden Tide bookings made on the site; enquiries per pilot Partner per month (target 20 to 30, checked with the Partner); listing views that lead to a tap.
 
-**Deferred** until the 90-day review: plan 05 (offline PWA), plan 09 (site builder), plan 12 S2 onwards (MCP server), à la carte ordering, produce shop, OTA calendar sync, other destinations, and Razorpay Route or any split payments. Also waiting, because they do not pass the test: plans 10, 14 and 15, the rest of plan 04, feature flags, the AI assistant and SaaS billing.
+**Deferred** until the owner reviews the focus after Christmas: plan 05 (offline PWA), plan 09 (site builder), plan 12 S2 onwards (MCP server), à la carte ordering, produce shop, OTA calendar sync, other destinations, and Razorpay Route or any split payments. Also waiting, because they do not pass the test: plans 10, 14 and 15, the rest of plan 04, feature flags, the AI assistant and SaaS billing.
 
 ## Platform and marketplace plans
-Every slice must be finishable alone in one session and proved by tests with `TC-<FEATURE>-<NN>` ids. A plan is **Draft** (open questions remain, do not implement), **Ready** (agents may start), **In progress** or **Deferred** (do not start before the 90-day review). Slice states: `todo`, `doing`, `in review`, `done`, `blocked: <reason>`.
+Every slice must be finishable alone in one session and proved by tests with `TC-<FEATURE>-<NN>` ids. A plan is **Draft** (open questions remain, do not implement), **Ready** (agents may start), **In progress** or **Deferred** (do not start until the owner lifts it). Slice states: `todo`, `doing`, `in review`, `done`, `blocked: <reason>`.
 
 | # | Plan | Status | Depends on | Slices |
 |---|---|---|---|---|
@@ -62,7 +64,7 @@ Every slice must be finishable alone in one session and proved by tests with `TC
 | 03 | **Marketplace front** (F-LST, F-USE, F-FEAT) | Draft | 01, 02 | S1 listing model and editor; S2 public browse and Listing pages; S3 Partner sites at paths, resolution, domains; S4 click-to-chat and Usage metering (see 13); S5 Usage dashboards; S6 goldentideretreat.com domain (`blocked: O-4`); S7 Featured slots; S8 Trip plan. |
 | 04 | **Languages, brand and guides** (F-I18N, F-BRAND, F-GDE) | Draft | 03 | S1 i18n plumbing and English catalogue; S2 Marathi and Hindi; S3 translatable content and guest language; S4 brand identity and theme (`blocked: O-6`); S5 guides, places of interest, public listings. |
 | 05 | **Partner PWA with offline queue** (F-PWA) | Deferred (ADR 031) | 02 | S1 installable PWA; S2 offline read cache for the day view; S3 idempotent action endpoint; S4 client queue, replay and "Needs attention". |
-| 06 | **Partner money** (F-PACC, F-TAX, F-UPI, F-WA) | Draft | 02, 03 | S1 payment account settings; S2 tax profiles in pricing and receipts (`blocked: O-1`, pure logic can start); S3 UPI deposit flow; S4 message metering and allowance; S5 per-language utility templates from the platform number (`blocked: O-2, O-3`); S6 owner's turnover tracker. |
+| 06 | **Partner money** (F-PACC, F-TAX, F-UPI, F-WA) | In progress | 02, 03 | S1 payment account settings; S2 tax profiles: pricing `done` (ADR 032), receipt wording `blocked: O-1`; S3 UPI deposit flow; S4 message metering and allowance; S5 per-language utility templates from the platform number (`blocked: O-2, O-3`); S6 owner's turnover tracker. |
 | 07 | **Partner photo uploads** (F-MEDIA) | Draft | 02, 03 for S4 | S1 storage interface and image pipeline; S2 media table and upload API; S3 room photos screen; S4 site and Listing photos. |
 | 08 | **Site performance** | Ready, in progress | none (S8 region needs O-7) | S1 baseline and budgets `todo`; S2 self-hosted fonts `done`; S3 cheaper hero `doing`; S4 cached public reads `doing`; S5 static or ISR public pages; S6 JS diet; S7 static-route regression guard; S8 region and photo CDN. |
 | 09 | **Partner site builder** (low-code) | Deferred (ADR 031) | 01, 02, 07, 08 S5 | S1 block model and registry (pure); S2 tables, repo, seed from `site.ts`; S3 render public pages from published blocks; S4 console editor with preview, publish, rollback; S5 media picker; S6 guardrails (sanitising, quotas, audit); S7 spike: drag-and-drop editor. |
