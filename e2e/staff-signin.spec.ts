@@ -250,6 +250,6 @@ test("TC-E2E-56 a Partner account lands on its console, not on a guest's booking
   await signInAs(context, { id, email, name: "Plain Guest", role: "guest" });
   await page.goto("/signin");
   await expect(page).toHaveURL(/\/account$/);
-  await expect(page.getByText("Upcoming stays")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Upcoming stays" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Open the console" })).toHaveCount(0);
 });
