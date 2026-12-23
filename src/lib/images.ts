@@ -5,6 +5,8 @@
  * - Our own photos (`photo(slug)`) live in object storage as pre-sized WebP
  *   files, `<slug>-<w>.webp` for each width in MEDIA_WIDTHS (made by
  *   `npm run photos:upload`). `img()` picks the smallest file at least `w` wide.
+ * - Photos uploaded by Partners (`…/partners/<partner>/<photo>.webp`) are stored
+ *   the same way, whatever host they are on.
  * - Any other host (room photos in Supabase Storage, S3, R2, /public) is passed
  *   through unchanged.
  */
@@ -20,7 +22,10 @@ export const MEDIA_BASE = (process.env.NEXT_PUBLIC_MEDIA_BASE_URL || DEFAULT_MED
 /** URL of one of our own site photos, by slug. */
 export const photo = (slug: string) => `${MEDIA_BASE}/${slug}.webp`;
 
+const UPLOADED = /\/partners\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.webp$/;
+
 function isMedia(src: string): boolean {
+  if (UPLOADED.test(src)) return true;
   if (MEDIA_BASE === "" || !src.startsWith(`${MEDIA_BASE}/`) || !src.endsWith(".webp")) return false;
   // Already a sized file? Then pass it through as is.
   return !MEDIA_WIDTHS.some((w) => src.endsWith(`-${w}.webp`));

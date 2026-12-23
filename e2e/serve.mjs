@@ -14,6 +14,7 @@ import fs from "node:fs";
 import net from "node:net";
 import path from "node:path";
 import postgres from "postgres";
+import { startFakeStorage } from "./fake-storage.mjs";
 import { E2E_DB_NAME as DB, E2E_ENV, E2E_PG_PORT as PG_PORT, E2E_PORT, E2E_USERS, e2eDatabaseUrls } from "./fixtures.mjs";
 
 
@@ -78,12 +79,14 @@ await sql.end();
 
 if (process.env.E2E_NO_BUILD !== "1") run("npx", ["next", "build"]);
 
+const photos = await startFakeStorage();
 const server = spawn("npx", ["next", "start", "-p", String(E2E_PORT)], { env, stdio: "inherit" });
 const shutdown = async () => {
   server.kill("SIGTERM");
+  photos.close();
   await stopPg?.();
   process.exit(0);
 };
 process.on("SIGINT", shutdown);
 process.on("SIGTERM", shutdown);
-server.on("exit", async (code) => { await stopPg?.(); process.exit(code ?? 0); });
+server.on("exit", async (code) => { photos.close(); await stopPg?.(); process.exit(code ?? 0); });

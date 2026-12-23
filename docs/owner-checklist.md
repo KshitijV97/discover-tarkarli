@@ -19,6 +19,9 @@ Golden Tide's room names, prices, phone, email and address are the owner's (migr
 | O-9 | **Set up Google sign-in** ([steps](auth.md#todo-set-up-google-sign-in)). | Customers signing in, and businesses applying at `/partners` | todo |
 | O-10 | **Optional: account email.** Open a Resend account, verify a sending domain, set `EMAIL_PROVIDER`, `EMAIL_FROM` and `RESEND_API_KEY` in Vercel, redeploy. | Emailed invites and application news (links and WhatsApp work without it) | todo |
 | O-11 | **Staff alerts.** Create a Telegram bot and staff group ([steps](notifications.md#telegram-recommended-for-staff--free-instant)), set `TELEGRAM_BOT_TOKEN` in Vercel, and add the group under Admin → Settings → Notifications. Then make a test booking and check that the alert arrives. | Staff hearing about new bookings (needs O-8 first) | todo |
+| O-12 | **Choose hosting plans that allow a commercial site** ([comparison](deployment.md#choosing-plans-for-a-commercial-site)), and a routine for database backups: the free database plan has none. | Taking real bookings | todo |
+| O-13 | **Switch on photo uploads.** Add `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` to the host for production only, then redeploy. | Partners adding their own photos | todo |
+| O-14 | **Policy pages:** approve the wording for privacy, terms, cancellation and refund, and contact. An agent can draft them; the rules are yours. | Google showing the app's name and logo at sign-in, and Razorpay activation | todo |
 
 ## Razorpay onboarding
 

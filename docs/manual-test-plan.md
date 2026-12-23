@@ -280,6 +280,17 @@ Run after every deploy. Cases are marked **S** below; this is the checklist:
 | TC-LST-15 | Unknown rooms, AC or price show honest labels (unit) | S |
 | TC-LST-16 | `/stays/<slug>` resolves by Partner slug and unknown slugs return 404 | S |
 | TC-LST-18 | Golden Tide's listing has its own WhatsApp and call number (integration) | S |
+| TC-LST-19, 20 | Listing edits follow the application's rules, and the form is filled from the live listing (unit) | N |
+| TC-LST-24 | Paragraphs survive a save from a browser (unit) | N |
+| TC-MEDIA-01, 02 | A phone photo comes out upright, at every size, with no location data; files that are not photos, and tiny ones, are refused (unit) | S |
+| TC-MEDIA-03, 14 | Storage uploads, deletes and never leaks its key; uploaded photos are served at their stored sizes (unit) | N |
+| TC-MEDIA-04 to 08 | Photos are public at once and audited, never cross Partners, lose every size when removed, can be ordered, and stop at 12 (integration) | S |
+| TC-MEDIA-11, 12 | A failed upload leaves nothing half-saved; photos and an open text edit do not clash (integration) | N |
+| TC-LST-21 | A saved edit is public at once, touches no other Partner and is audited (integration) | S |
+| TC-LST-22 | A save from an out-of-date screen is refused (integration) | N |
+| TC-LST-23 | Mistakes are named and nothing is saved (integration) | N |
+| TC-E2E-54 | An owner edits their listing from the console; another Partner's listing is refused (e2e, desktop and phone) | S |
+| TC-E2E-55 | An owner adds, orders and removes photos, by touch and keyboard; one bad file does not lose the rest (e2e, desktop and phone) | S |
 | TC-E2E-48 | Golden Tide's card offers both "Book online" and WhatsApp (e2e) | R |
 | TC-CAT-20 | Migration 0014 turns the sample rooms into the owner's rooms and prices, and is safe to repeat (integration) | S |
 | TC-CAT-21 | Migration 0014 keeps anything already edited in admin (integration) | S |

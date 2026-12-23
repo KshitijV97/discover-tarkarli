@@ -70,12 +70,25 @@ Production lives at **discovertarkarli.com** for now. `golden-tide-retreat.verce
 - Fill `settings.property` (phone, address, GSTIN) and notification recipients.
 - Smoke test: make a booking, check `notifications` table.
 
+## Choosing plans for a commercial site
+Read from the providers' own pages on 2026-12-22; check again before deciding ([owner checklist](owner-checklist.md) O-12).
+
+| Host | Commercial use on the free plan | What to know |
+|---|---|---|
+| Vercel Hobby | **No**: [terms, section 4](https://vercel.com/legal/terms) limit it to personal or non-commercial use | [Pro](https://vercel.com/docs/plans/pro-plan) allows it: $20 a month, no code change |
+| Google Cloud Run | No ban found on the pages read | [2 million requests a month free](https://cloud.google.com/run/pricing), but needs a billing account, a container build and a scheduler for the daily job. Free [domain mapping](https://docs.cloud.google.com/run/docs/mapping-custom-domains) works in Tokyo and Singapore, not Mumbai, and Google calls it a preview that is not production-ready; the supported route is a load balancer at about $18 a month |
+| Netlify Free | [Yes](https://www.netlify.com/blog/introducing-netlify-free-plan) | Functions run in Ohio unless you pay, far from guests and the database. [300 credits a month](https://docs.netlify.com/manage/accounts-and-billing/billing/billing-for-credit-based-plans/how-credits-work/), 15 per production deploy; when they run out the site goes offline |
+| Render Free | [Not for production](https://render.com/docs/free) | Sleeps after 15 idle minutes and takes about a minute to wake |
+| Cloudflare Workers Free | No ban found | [10 ms of processor time per request](https://developers.cloudflare.com/workers/platform/limits/), which server-rendered pages can exceed. Photo processing would need another home |
+
+**Supabase Free**: no ban on commercial use found in the parts of its [terms](https://supabase.com/terms) that were read. It [pauses](https://supabase.com/docs/guides/platform/free-project-pausing) a project after 7 days of low activity, has [no backups](https://supabase.com/docs/guides/platform/backups), and includes [500 MB of database, 1 GB of files and 5 GB of traffic](https://supabase.com/pricing.md). An uploaded photo is stored at five sizes, so files and photo traffic are the first limits to watch.
+
 ## Migrating to another host
 | Component | Replace with | Change |
 |---|---|---|
 | Supabase Postgres | Neon, RDS, Cloud SQL, any VPS Postgres 13+ | `pg_dump`/`pg_restore`, then change `DATABASE_URL` |
 | Vercel | Any Node 18+ host (Render, Railway, Fly, Docker, VPS) | `npm run build && npm start`; schedule `GET /api/cron/daily` with the Bearer secret (crontab, GitHub Actions…) |
 | Supabase Auth (upcoming admin) | Any auth | swap `lib/server/auth.ts` |
-| Supabase Storage (upcoming photos) | S3 / R2 / local | swap `lib/server/storage.ts`; photos are plain URLs in `rooms.photos` |
+| Supabase Storage (photos) | S3 / R2 / local | implement `StorageProvider` in `src/lib/storage/index.ts`, copy the files, and update the URLs in `rooms.photos` and `listings.photos` |
 
 No code uses Vercel-specific APIs.

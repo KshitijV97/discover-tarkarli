@@ -6,6 +6,9 @@ export const E2E_BASE_URL = `http://localhost:${E2E_PORT}`;
 
 /** Signs the session cookies the tests mint (e2e/auth.ts). Test-only value. */
 export const E2E_AUTH_SECRET = "e2e-only-not-a-secret-0123456789abcdef";
+/** The in-memory photo storage (fake-storage.mjs). */
+export const E2E_STORAGE_PORT = 3102;
+export const E2E_STORAGE_KEY = "e2e-storage-not-a-secret";
 export const E2E_CRON_SECRET = "e2e-cron-only-not-a-secret";
 
 /**
@@ -20,8 +23,9 @@ export const E2E_ENV = {
   CRON_SECRET: E2E_CRON_SECRET,
   NEXT_PUBLIC_SITE_URL: E2E_BASE_URL,
   NEXT_PUBLIC_MEDIA_BASE_URL: "",
-  SUPABASE_URL: "",
-  SUPABASE_SERVICE_ROLE_KEY: "",
+  // Never the real storage: a fake on this machine.
+  SUPABASE_URL: `http://127.0.0.1:${E2E_STORAGE_PORT}`,
+  SUPABASE_SERVICE_ROLE_KEY: E2E_STORAGE_KEY,
   AUTH_GOOGLE_ID: "",
   AUTH_GOOGLE_SECRET: "",
   ADMIN_EMAILS: "",

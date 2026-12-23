@@ -80,3 +80,10 @@ export async function requireConsole(next = "/console"): Promise<StaffSessionUse
   if (!u.console) redirect("/account?denied=1");
   return u;
 }
+
+/** Owner of this one Partner, or a platform admin. A null id (no such Partner) is refused for everyone but platform admins. */
+export async function requirePartnerOwner(partnerId: string | null, next: string): Promise<StaffSessionUser> {
+  const u = await withAccess(next);
+  if (!u.platformAdmin && (!partnerId || roleAt(u.access, partnerId) !== "admin")) redirect("/account?denied=1");
+  return u;
+}
