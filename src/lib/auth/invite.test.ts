@@ -36,8 +36,8 @@ describe("passkeyErrorText", () => {
   it("TC-STF-52 explains a refused passkey, even when an extension drops the error name", () => {
     const raw = "The operation either timed out or was not allowed.";
     for (const name of ["NotAllowedError", "Error"]) {
-      expect(passkeyErrorText({ name, message: raw }, "sign-in")).toContain("add a passkey from your account page");
-      expect(passkeyErrorText({ name, message: raw }, "add")).toBe("Cancelled. No passkey was added.");
+      expect(passkeyErrorText({ name, message: raw }, "sign-in")).toContain("turn it on from your account page");
+      expect(passkeyErrorText({ name, message: raw }, "add")).toBe("Cancelled. Nothing was added.");
     }
     expect(passkeyErrorText(new Error("Other"), "sign-in")).toBe("Other");
   });

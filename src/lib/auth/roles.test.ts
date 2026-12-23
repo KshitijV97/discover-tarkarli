@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isStaff, roleForEmail, safeCallbackUrl } from "./roles";
+import { isStaff, landingFor, roleForEmail, safeCallbackUrl } from "./roles";
 
 describe("roleForEmail", () => {
   const env = { ADMIN_EMAILS: " Owner@Example.com ,ops@example.com", STAFF_EMAILS: "kitchen@example.com" };
@@ -27,5 +27,18 @@ describe("safeCallbackUrl", () => {
     expect(safeCallbackUrl("//evil.com")).toBe("/account");
     expect(safeCallbackUrl("/\\evil.com")).toBe("/account");
     expect(safeCallbackUrl(undefined, "/")).toBe("/");
+  });
+});
+
+describe("landingFor", () => {
+  it("TC-STF-61 sends Partners and staff to their work, and guests back to where they were", () => {
+    const owner = { role: "admin", console: true } as const;
+    expect(landingFor(owner, "/account")).toBe("/console");
+    expect(landingFor(owner, "/")).toBe("/console");
+    expect(landingFor({ role: "guest", console: true }, "/account")).toBe("/console"); // owner of another Partner
+    expect(landingFor({ role: "staff", console: false }, "/account")).toBe("/admin");
+    expect(landingFor(owner, "/admin/rooms")).toBe("/admin/rooms");
+    expect(landingFor({ role: "guest" }, "/account")).toBe("/account");
+    expect(landingFor({ role: "guest" }, "/")).toBe("/");
   });
 });
