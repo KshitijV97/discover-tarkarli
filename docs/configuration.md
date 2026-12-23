@@ -60,6 +60,7 @@ Each group is one row: `key` = group name, `value` = JSON (partial is fine — m
 ### `tax`
 | Field | Default | |
 |---|---|---|
+| `profile` | `"unregistered"` | `unregistered`, `regular` or `composition`. GST is charged only for `regular` with a valid `property.gstin`; otherwise the rates below are ignored |
 | `roomRateLow` / `roomRateHigh` | `5` / `18` | % |
 | `roomThreshold` | `7500` | ₹ per room-night |
 | `foodRate` | `5` | % |
@@ -75,7 +76,7 @@ Each group is one row: `key` = group name, `value` = JSON (partial is fine — m
 | `checkInTime` / `checkOutTime` | `"14:00"` / `"11:00"` | |
 
 ### `property`
-`name`, `timezone` (`Asia/Kolkata`), `phone`, `email`, `address`, `gstin`.
+`name`, `timezone` (`Asia/Kolkata`), `phone`, `email`, `address`, `gstin` (empty, or 15 characters like `27ABCDE1234F1Z5`; the admin form checks the shape).
 
 ### `notifications`
 Edited at `/admin/settings/notifications`. See [notifications.md](notifications.md).

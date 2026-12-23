@@ -5,6 +5,7 @@ import { formatDate, type ISODate } from "@/lib/dates";
 import { formatINR } from "@/lib/money";
 import type { AppSettings } from "@/lib/settings";
 import { currentMealPrice, isMealLocked, mealCutoff, mealLabel, mealSlots, slotKey, type MealLine, type MealSlot } from "@/lib/booking/meals";
+import { chargesGst } from "@/lib/booking/pricing";
 import { Stepper } from "@/components/ui/Stepper";
 
 export type MealValues = Record<string, number>; // slotKey → headcount
@@ -56,7 +57,7 @@ export function MealPlanner({ checkIn, checkOut, numGuests, settings, values, on
       <div className="rounded-card bg-primary-soft p-4 text-sm text-foreground">
         {settings.meals.breakfastIncluded && <p><strong>Breakfast is included</strong> every morning of your stay.</p>}
         <p className="mt-1">
-          Add lunch ({formatINR(currentMealPrice("lunch", settings))}) or dinner ({formatINR(currentMealPrice("dinner", settings))}) per person, + GST.
+          Add lunch ({formatINR(currentMealPrice("lunch", settings))}) or dinner ({formatINR(currentMealPrice("dinner", settings))}) per person{chargesGst(settings) && ", + GST"}.
           You can change meals until {cutoffText} {daysText}.
         </p>
         <div className="mt-3 flex flex-wrap gap-2">

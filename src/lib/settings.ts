@@ -22,6 +22,8 @@ export const settingsSchema = z.object({
     cutoffDaysBefore: z.number().int().min(0).default(1), // …this many days before the meal
   }).default({}),
   tax: z.object({
+    // GST standing. Only `regular` with a valid property.gstin charges GST (chargesGst in lib/booking/pricing.ts).
+    profile: z.enum(["unregistered", "regular", "composition"]).default("unregistered"),
     roomRateLow: z.number().min(0).default(5),       // % when nightly tariff ≤ threshold
     roomRateHigh: z.number().min(0).default(18),     // % above threshold
     roomThreshold: z.number().min(0).default(7500),  // ₹ per room per night
