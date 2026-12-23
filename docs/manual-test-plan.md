@@ -77,6 +77,7 @@ Run after every deploy. Cases are marked **S** below; this is the checklist:
 | TC-UI-09 | Cancellation and pet policy | Open `/stays/golden-tide-retreat/policies`; then follow the link from the footer, the pets section, the guest details step and a booking page | Page shows the three refund tiers, how to cancel and the pet charge rule. From the guest details step it opens in a new tab and the booking in progress is kept | N | e2e |
 | TC-UI-10 | Policy outlives the listing | Hide Golden Tide at `/admin/partners`; open its stay page and its policy page; list it again | Stay page is 404; policy page still loads, because existing bookings link to it | R | e2e |
 | TC-UI-12 | Privacy policy | Open `/privacy`; then follow the link from the footer, the sign-in page, the guest details step and the Partner application | Page loads signed out, has a Google sign-in section and a contact email, and does not scroll sideways on a phone | N | e2e |
+| TC-UI-14 | Language | Set the phone or browser to Marathi, then Hindi, then French; open the site; switch language from the menu; come back later | Opens in Marathi, Hindi, then English. The switch works at once, keeps a booking being filled in, and is remembered. Text reads naturally and is not cut off | N | unit (TC-I18N-01 to 04), e2e (TC-E2E-58 to 60) |
 | TC-UI-07 | Theme tokens only | `grep -rE "#[0-9a-fA-F]{6}\|bg-(red\|blue\|green\|gray)-" src/components src/app` | No matches (theme tokens only) | R | unit (lint) |
 
 ### F-AVL · Availability
@@ -363,6 +364,9 @@ Run with `npm run e2e:sanity` (S, required to merge) and `npm run e2e` (all). Th
 | TC-E2E-17 | Unknown booking link is a 404 | N |
 | TC-E2E-18 | Signed-in guest sees the booking on `/account` | N |
 | TC-E2E-57 | Rooms of one type are one card with how many are free; Continue and Add meals are on screen once a room is chosen; two rooms and dinner booked (desktop and phone) | S |
+| TC-E2E-58 | A phone set to Marathi opens in Marathi; English is one tap away and is remembered (desktop and phone) | N |
+| TC-E2E-59 | A guest books and changes meals in Hindi; switching language keeps what was typed (desktop and phone) | N |
+| TC-E2E-60 | English is the default for every other language | N |
 | TC-E2E-20 | Staff checks in and out on the day; both audited | N |
 | TC-E2E-21 | Check-in not offered before arrival | N |
 | TC-E2E-22 | Cancelling frees the room | N |

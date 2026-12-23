@@ -13,6 +13,10 @@
   :focus-visible { @apply outline-none ring-2 ring-primary ring-offset-2 ring-offset-background; }
 }
 
+/* Hindi and Marathi: letter spacing breaks joined letters, and tight lines cut off the marks above and below. */
+:lang(hi) :is(p, span, h1, h2, h3, h4, a, button, li, dt), :lang(mr) :is(p, span, h1, h2, h3, h4, a, button, li, dt) { letter-spacing: normal; }
+:lang(hi) :is(h1, h2, h3, h4), :lang(mr) :is(h1, h2, h3, h4) { line-height: 1.35; }
+
 @layer components {
   .container-page {
     @apply mx-auto w-full max-w-content px-gutter md:px-gutter-desktop;

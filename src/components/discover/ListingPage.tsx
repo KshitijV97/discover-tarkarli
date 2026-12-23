@@ -1,3 +1,4 @@
+import { getT } from "@/lib/server/i18n";
 import Link from "next/link";
 import { img, srcSet } from "@/lib/images";
 import { trackedLink } from "@/lib/enquiry";
@@ -7,6 +8,7 @@ import { StayImage } from "./StayCard";
 
 /** A Partner's public listing page, for every kind of Partner. */
 export function ListingPage({ listing: l }: { listing: Listing }) {
+  const t = getT();
   const stay = l.partnerType === "stay";
   const wa = whatsappLink(l.phoneWhatsapp, enquiryText(l.title, l.partnerType)) ? trackedLink("whatsapp", l.partnerSlug, "detail") : null;
   const tel = telLink(l.phoneCall);
@@ -16,21 +18,21 @@ export function ListingPage({ listing: l }: { listing: Listing }) {
     <article className="pb-20">
       <div className="h-[45svh] min-h-72 w-full overflow-hidden"><StayImage listing={l} w={1800} /></div>
       <div className="container-page max-w-3xl pt-8">
-        <Link href={stay ? "/#stays" : "/#local"} className="text-sm text-muted hover:underline">← {stay ? "All stays" : "Food, trips and shops"}</Link>
+        <Link href={stay ? "/#stays" : "/#local"} className="text-sm text-muted hover:underline">← {stay ? t("All stays") : t("Food, trips and shops")}</Link>
         <h1 className="mt-3 text-balance text-4xl font-semibold md:text-5xl">{l.title}</h1>
-        <p className="mt-2 text-lg font-medium text-accent">{l.tagline}</p>
-        <ul className="mt-4 flex flex-wrap gap-2 text-xs font-semibold" aria-label="Facts">
-          {facts.map((f) => <li key={f} className="rounded-pill bg-primary-soft px-3 py-1 text-primary">{f}</li>)}
+        <p className="mt-2 text-lg font-medium text-accent">{t(l.tagline)}</p>
+        <ul className="mt-4 flex flex-wrap gap-2 text-xs font-semibold" aria-label={t("Facts")}>
+          {facts.map((f) => <li key={f} className="rounded-pill bg-primary-soft px-3 py-1 text-primary">{t(f)}</li>)}
         </ul>
-        <p className="mt-6 text-lg text-muted">{l.summary}</p>
-        {l.body.split(/\n{2,}/).map((p, i) => <p key={i} className="mt-4">{p}</p>)}
+        <p className="mt-6 text-lg text-muted">{t(l.summary)}</p>
+        {l.body.split(/\n{2,}/).map((p, i) => <p key={i} className="mt-4">{t(p)}</p>)}
         {l.highlights.length > 0 && (
           <ul className="mt-6 grid gap-2 sm:grid-cols-2">
-            {l.highlights.map((h) => <li key={h} className="rounded-md border border-border bg-surface px-4 py-3 text-sm font-medium">{h}</li>)}
+            {l.highlights.map((h) => <li key={h} className="rounded-md border border-border bg-surface px-4 py-3 text-sm font-medium">{t(h)}</li>)}
           </ul>
         )}
         {l.photos.length > 1 && (
-          <ul className="mt-8 grid gap-3 sm:grid-cols-2" aria-label="Photos">
+          <ul className="mt-8 grid gap-3 sm:grid-cols-2" aria-label={t("Photos")}>
             {l.photos.slice(1).map((p, i) => (
               <li key={p} className="aspect-[4/3] overflow-hidden rounded-card">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -39,14 +41,14 @@ export function ListingPage({ listing: l }: { listing: Listing }) {
             ))}
           </ul>
         )}
-        <p className="mt-8 font-semibold">{priceFromLabel(l.priceFrom, l.partnerType)}</p>
+        <p className="mt-8 font-semibold">{t(priceFromLabel(l.priceFrom, l.partnerType))}</p>
         <div className="mt-4 flex flex-wrap gap-3">
-          {l.bookPath && <Link href={l.bookPath} className={`${btn} bg-accent text-accent-foreground hover:bg-accent/90`}>Book online</Link>}
+          {l.bookPath && <Link href={l.bookPath} className={`${btn} bg-accent text-accent-foreground hover:bg-accent/90`}>{t("Book online")}</Link>}
           {wa && <WhatsAppLink href={wa} className={btn}>WhatsApp {l.partnerName.split(" ")[0]}</WhatsAppLink>}
-          {tel && <a href={tel} className={`${btn} border border-border hover:bg-surface-muted`}>Call</a>}
-          {l.mapsUrl && <a href={l.mapsUrl} target="_blank" rel="noopener noreferrer" className={`${btn} border border-border hover:bg-surface-muted`}>Open in Maps</a>}
+          {tel && <a href={tel} className={`${btn} border border-border hover:bg-surface-muted`}>{t("Call")}</a>}
+          {l.mapsUrl && <a href={l.mapsUrl} target="_blank" rel="noopener noreferrer" className={`${btn} border border-border hover:bg-surface-muted`}>{t("Open in Maps")}</a>}
         </div>
-        <p className="mt-6 text-sm text-muted">Sold and run by {l.partnerName}. {stay ? "Rooms, rates" : "Orders, bookings"} and payment are arranged directly with them.</p>
+        <p className="mt-6 text-sm text-muted">{t(stay ? "Sold and run by {name}. Rooms, rates and payment are arranged directly with them." : "Sold and run by {name}. Orders, bookings and payment are arranged directly with them.", { name: l.partnerName })}</p>
       </div>
     </article>
   );

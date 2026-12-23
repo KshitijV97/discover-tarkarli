@@ -1,3 +1,4 @@
+import { getT } from "@/lib/server/i18n";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requireUser } from "@/lib/server/session";
@@ -22,6 +23,7 @@ const STATUS: Record<string, string> = {
 };
 
 export default async function AccountPage({ searchParams }: { searchParams: { denied?: string } }) {
+  const t = getT();
   const user = await requireUser("/account");
   const [bookings, passkeys, settings, access] = await Promise.all([
     listBookingsForUser(user.id, user.email),
@@ -41,7 +43,7 @@ export default async function AccountPage({ searchParams }: { searchParams: { de
       <div className="flex items-center gap-4">
         <Avatar user={user} size={56} />
         <div>
-          <h1 className="text-3xl font-semibold">Hi, {user.name?.split(" ")[0] ?? "there"}</h1>
+          <h1 className="text-3xl font-semibold">{user.name ? t("Hi, {name}", { name: user.name.split(" ")[0] }) : t("Hello")}</h1>
           <p className="text-sm text-muted">{user.email}</p>
         </div>
       </div>
@@ -58,8 +60,8 @@ export default async function AccountPage({ searchParams }: { searchParams: { de
       )}
 
       {/* A Partner sees stays only if they have booked some themselves. */}
-      {(!isStaff || upcoming.length > 0) && <Section title={isStaff ? "Stays you booked" : "Upcoming stays"} empty="No upcoming stays." bookings={upcoming} cta />}
-      {past.length > 0 && <Section title="Past & cancelled" bookings={past} />}
+      {(!isStaff || upcoming.length > 0) && <Section title={isStaff ? t("Stays you booked") : t("Upcoming stays")} empty={t("No upcoming stays.")} bookings={upcoming} cta />}
+      {past.length > 0 && <Section title={t("Past & cancelled")} bookings={past} />}
 
       {isPartner && (
         <details className="mt-12 max-w-xl border-t border-border">
@@ -94,13 +96,14 @@ export default async function AccountPage({ searchParams }: { searchParams: { de
 }
 
 function Section({ title, bookings, empty, cta }: { title: string; bookings: Awaited<ReturnType<typeof listBookingsForUser>>; empty?: string; cta?: boolean }) {
+  const t = getT();
   return (
     <section className="mt-10">
       <h2 className="mb-4 text-xl font-semibold">{title}</h2>
       {bookings.length === 0 ? (
         <div className="rounded-card border border-dashed border-border p-8 text-center">
           <p className="text-muted">{empty}</p>
-          {cta && <Link href="/book" className="mt-4 inline-flex rounded-pill bg-accent px-5 py-2.5 text-sm font-semibold text-accent-foreground">Plan a stay</Link>}
+          {cta && <Link href="/book" className="mt-4 inline-flex rounded-pill bg-accent px-5 py-2.5 text-sm font-semibold text-accent-foreground">{t("Plan a stay")}</Link>}
         </div>
       ) : (
         <RevealGroup className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -110,11 +113,11 @@ function Section({ title, bookings, empty, cta }: { title: string; bookings: Awa
                 <div className="relative h-36 overflow-hidden bg-gradient-to-br from-primary/60 to-gold/50">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   {b.photo && <img src={img(b.photo, 700)} alt="" className="h-full w-full object-cover transition duration-700 group-hover:scale-105" />}
-                  <span className={`absolute right-3 top-3 rounded-pill px-2.5 py-1 text-xs font-semibold backdrop-blur ${STATUS[b.status]}`}>{b.status.replace("_", " ")}</span>
+                  <span className={`absolute right-3 top-3 rounded-pill px-2.5 py-1 text-xs font-semibold backdrop-blur ${STATUS[b.status]}`}>{t(b.status.replace("_", " "))}</span>
                 </div>
                 <div className="p-4">
-                  <p className="font-heading text-lg font-semibold">{formatDate(b.checkIn)} → {formatDate(b.checkOut)}</p>
-                  <p className="text-sm text-muted">{b.rooms} · {b.numGuests} guest{b.numGuests > 1 ? "s" : ""}</p>
+                  <p className="font-heading text-lg font-semibold">{t.date(b.checkIn)} → {t.date(b.checkOut)}</p>
+                  <p className="text-sm text-muted">{b.rooms} · {t.count(b.numGuests, "guest", "guests")}</p>
                   <div className="mt-3 flex items-center justify-between text-sm">
                     <span className="font-mono text-xs text-muted">{b.reference}</span>
                     <span className="font-semibold">{formatINR(b.total)}</span>

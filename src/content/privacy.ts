@@ -51,7 +51,7 @@ export const privacy = {
     },
     {
       title: "Cookies",
-      body: "We use only the cookies needed to sign you in and keep you signed in, for up to 30 days. There are no advertising or analytics cookies.",
+      body: "We use only the cookies needed to sign you in and keep you signed in, for up to 30 days, and one that remembers your language if you change it, for up to a year. There are no advertising or analytics cookies.",
       points: [],
     },
     {

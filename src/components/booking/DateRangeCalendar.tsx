@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/components/i18n/LocaleProvider";
 import { useEffect, useMemo, useState } from "react";
 import { eachDate, type ISODate } from "@/lib/dates";
 
@@ -22,8 +23,6 @@ const addMonths = (m: ISODate, n: number) => {
   const d = new Date(Date.UTC(y, mo, 1));
   return d.toISOString().slice(0, 10);
 };
-const monthLabel = (m: ISODate) =>
-  new Intl.DateTimeFormat("en-IN", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(m + "T00:00:00Z"));
 
 function monthGrid(m: ISODate): (ISODate | null)[] {
   const first = new Date(m + "T00:00:00Z");
@@ -33,6 +32,7 @@ function monthGrid(m: ISODate): (ISODate | null)[] {
 }
 
 export function DateRangeCalendar({ checkIn, checkOut, onChange, minDate, maxDate, freeByNight, onVisibleRangeChange }: Props) {
+  const t = useT();
   const [view, setView] = useState<ISODate>(monthStart(checkIn ?? minDate));
   const [hover, setHover] = useState<ISODate | null>(null);
   const months = useMemo(() => [view, addMonths(view, 1)], [view]);
@@ -64,17 +64,17 @@ export function DateRangeCalendar({ checkIn, checkOut, onChange, minDate, maxDat
     <div>
       <div className="mb-3 flex items-center justify-between">
         <button type="button" className="grid h-10 w-10 place-items-center rounded-pill hover:bg-surface-muted disabled:opacity-30"
-          onClick={() => setView(addMonths(view, -1))} disabled={view <= monthStart(minDate)} aria-label="Previous month">‹</button>
-        <span className="text-sm text-muted">{checkIn && !checkOut ? "Select check-out date" : "Select check-in date"}</span>
+          onClick={() => setView(addMonths(view, -1))} disabled={view <= monthStart(minDate)} aria-label={t("Previous month")}>‹</button>
+        <span className="text-sm text-muted">{checkIn && !checkOut ? t("Select check-out date") : t("Select check-in date")}</span>
         <button type="button" className="grid h-10 w-10 place-items-center rounded-pill hover:bg-surface-muted disabled:opacity-30"
-          onClick={() => setView(addMonths(view, 1))} disabled={addMonths(view, 1) > maxDate} aria-label="Next month">›</button>
+          onClick={() => setView(addMonths(view, 1))} disabled={addMonths(view, 1) > maxDate} aria-label={t("Next month")}>›</button>
       </div>
       <div className="grid gap-6 md:grid-cols-2">
         {months.map((m, i) => (
           <div key={m} className={i === 1 ? "hidden md:block" : ""}>
-            <div className="mb-2 text-center font-heading font-semibold">{monthLabel(m)}</div>
+            <div className="mb-2 text-center font-heading font-semibold">{t.date(m, { month: "long", year: "numeric" })}</div>
             <div className="grid grid-cols-7 text-center text-xs text-muted">
-              {WEEKDAYS.map((w) => <div key={w} className="py-1">{w}</div>)}
+              {WEEKDAYS.map((w) => <div key={w} className="py-1">{t(w)}</div>)}
             </div>
             <div className="grid grid-cols-7 gap-y-1" onMouseLeave={() => setHover(null)}>
               {monthGrid(m).map((d, idx) => {
@@ -95,7 +95,7 @@ export function DateRangeCalendar({ checkIn, checkOut, onChange, minDate, maxDat
                     onClick={() => pick(d)}
                     onMouseEnter={() => setHover(d)}
                     aria-pressed={isStart || isEnd}
-                    aria-label={`${d}${sold ? ", fully booked" : ""}`}
+                    aria-label={`${d}${sold ? `, ${t("fully booked")}` : ""}`}
                     className={[
                       "relative mx-auto grid h-10 w-full place-items-center text-sm tabular-nums transition",
                       inRange ? "bg-primary-soft text-foreground" : "",
@@ -114,7 +114,7 @@ export function DateRangeCalendar({ checkIn, checkOut, onChange, minDate, maxDat
         ))}
       </div>
       <p className="mt-3 text-xs text-muted">
-        <span className="line-through decoration-danger/60">12</span> = all rooms booked that night
+        <span className="line-through decoration-danger/60">12</span> = {t("all rooms booked that night")}
       </p>
     </div>
   );

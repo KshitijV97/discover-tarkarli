@@ -63,9 +63,9 @@ export function zonedTimeToUtc(date: ISODate, time: string, tz: string): Date {
 
 const fmtCache = new Map<string, Intl.DateTimeFormat>();
 /** Human date, e.g. "Tue, 10 Nov". */
-export function formatDate(d: ISODate, opts: Intl.DateTimeFormatOptions = { weekday: "short", day: "numeric", month: "short" }): string {
-  const key = JSON.stringify(opts);
+export function formatDate(d: ISODate, opts: Intl.DateTimeFormatOptions = { weekday: "short", day: "numeric", month: "short" }, lang = "en"): string {
+  const key = lang + JSON.stringify(opts);
   let f = fmtCache.get(key);
-  if (!f) fmtCache.set(key, (f = new Intl.DateTimeFormat("en-IN", { ...opts, timeZone: "UTC" })));
+  if (!f) fmtCache.set(key, (f = new Intl.DateTimeFormat(`${lang}-IN-u-nu-latn`, { ...opts, timeZone: "UTC" })));
   return f.format(toUTC(d));
 }

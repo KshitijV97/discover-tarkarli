@@ -42,8 +42,8 @@ export const defaultTheme = {
   },
   fonts: {
     // Fraunces and Inter are self-hosted by next/font in app/layout.tsx, which sets these variables.
-    heading: "var(--font-fraunces), Georgia, serif",
-    body: "var(--font-inter), system-ui, -apple-system, 'Segoe UI', sans-serif",
+    heading: "var(--font-fraunces), var(--font-devanagari), Georgia, serif",
+    body: "var(--font-inter), var(--font-devanagari), system-ui, -apple-system, 'Segoe UI', sans-serif",
     /** Optional extra webfont stylesheet for a theme override. Empty = none (default fonts are self-hosted). */
     stylesheetUrl: "",
   },

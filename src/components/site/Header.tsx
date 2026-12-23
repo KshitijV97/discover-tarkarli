@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/components/i18n/LocaleProvider";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -7,6 +8,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import type { SessionUser } from "@/lib/server/session";
 import { brand } from "@/content/brand";
 import { worksHere } from "@/lib/auth/roles";
+import { LanguageSwitch } from "@/components/i18n/LanguageSwitch";
 import { signOutAction } from "./actions";
 
 const NAV = [
@@ -17,6 +19,7 @@ const NAV = [
 ];
 
 export function Header({ user }: { user: SessionUser | null }) {
+  const t = useT();
   const pathname = usePathname();
   const overHero = pathname === "/" || pathname === "/stays/golden-tide-retreat";
   const [scrolled, setScrolled] = useState(false);
@@ -53,11 +56,12 @@ export function Header({ user }: { user: SessionUser | null }) {
 
         <nav className="hidden items-center gap-1 md:flex">
           {NAV.map((n) => (
-            <Link key={n.href} href={n.href} className={`rounded-pill px-3 py-2 text-sm font-medium transition ${transparent ? "hover:bg-white/10" : "hover:bg-surface-muted"}`}>{n.label}</Link>
+            <Link key={n.href} href={n.href} className={`rounded-pill px-3 py-2 text-sm font-medium transition ${transparent ? "hover:bg-white/10" : "hover:bg-surface-muted"}`}>{t(n.label)}</Link>
           ))}
         </nav>
 
         <div className="flex items-center gap-2">
+          <LanguageSwitch className="hidden md:inline-flex" />
           {user ? (
             <div className="relative hidden md:block">
               <button type="button" onClick={() => setMenu((m) => !m)} aria-expanded={menu}
@@ -69,22 +73,22 @@ export function Header({ user }: { user: SessionUser | null }) {
                 {menu && (
                   <motion.div initial={{ opacity: 0, y: -6, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -6, scale: 0.98 }}
                     className="absolute right-0 mt-2 w-52 overflow-hidden rounded-card border border-border bg-surface p-1.5 text-foreground shadow-raised">
-                    {user.console && <MenuLink href="/console">Console</MenuLink>}
-                    {(user.role === "staff" || user.role === "admin") && <MenuLink href="/admin">Admin</MenuLink>}
-                    <MenuLink href="/account">{accountLabel}</MenuLink>
-                    <form action={signOutAction}><button className="w-full rounded-md px-3 py-2 text-left text-sm hover:bg-surface-muted">Sign out</button></form>
+                    {user.console && <MenuLink href="/console">{t("Console")}</MenuLink>}
+                    {(user.role === "staff" || user.role === "admin") && <MenuLink href="/admin">{t("Admin")}</MenuLink>}
+                    <MenuLink href="/account">{t(accountLabel)}</MenuLink>
+                    <form action={signOutAction}><button className="w-full rounded-md px-3 py-2 text-left text-sm hover:bg-surface-muted">{t("Sign out")}</button></form>
                   </motion.div>
                 )}
               </AnimatePresence>
             </div>
           ) : (
             <Link href={`/signin?callbackUrl=${encodeURIComponent(pathname || "/")}`}
-              className={`hidden rounded-pill px-3 py-2 text-sm font-medium transition md:inline-flex ${transparent ? "hover:bg-white/10" : "hover:bg-surface-muted"}`}>Sign in</Link>
+              className={`hidden rounded-pill px-3 py-2 text-sm font-medium transition md:inline-flex ${transparent ? "hover:bg-white/10" : "hover:bg-surface-muted"}`}>{t("Sign in")}</Link>
           )}
           <Link href="/#stays" className="whitespace-nowrap rounded-pill bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground shadow-card transition hover:bg-accent/90">
-            <span className="sm:hidden">Stays</span><span className="hidden sm:inline">Find a stay</span>
+            <span className="sm:hidden">{t("Stays")}</span><span className="hidden sm:inline">{t("Find a stay")}</span>
           </Link>
-          <button type="button" className="grid h-10 w-10 place-items-center rounded-pill md:hidden" aria-label="Menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+          <button type="button" className="grid h-10 w-10 place-items-center rounded-pill md:hidden" aria-label={t("Menu")} aria-expanded={open} onClick={() => setOpen((o) => !o)}>
             <span className="relative block h-3 w-5">
               <motion.span className="absolute left-0 top-0 h-0.5 w-5 rounded bg-current" animate={open ? { rotate: 45, y: 5 } : { rotate: 0, y: 0 }} />
               <motion.span className="absolute bottom-0 left-0 h-0.5 w-5 rounded bg-current" animate={open ? { rotate: -45, y: -5 } : { rotate: 0, y: 0 }} />
@@ -100,20 +104,21 @@ export function Header({ user }: { user: SessionUser | null }) {
             <div className="container-page space-y-1 py-4">
               {NAV.map((n, i) => (
                 <motion.div key={n.href} initial={{ opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.04 * i }}>
-                  <Link href={n.href} onClick={() => setOpen(false)} className="block rounded-md px-3 py-3 font-heading text-xl">{n.label}</Link>
+                  <Link href={n.href} onClick={() => setOpen(false)} className="block rounded-md px-3 py-3 font-heading text-xl">{t(n.label)}</Link>
                 </motion.div>
               ))}
               <div className="mt-2 border-t border-border pt-3">
+                <LanguageSwitch className="px-3" />
                 {user ? (
                   <>
                     <div className="flex items-center gap-3 px-3 py-2"><Avatar user={user} /><span className="text-sm">{user.email}</span></div>
-                    {user.console && <Link href="/console" className="block rounded-md px-3 py-3">Console</Link>}
-                    {(user.role === "staff" || user.role === "admin") && <Link href="/admin" className="block rounded-md px-3 py-3">Admin</Link>}
-                    <Link href="/account" className="block rounded-md px-3 py-3">{accountLabel}</Link>
-                    <form action={signOutAction}><button className="w-full rounded-md px-3 py-3 text-left">Sign out</button></form>
+                    {user.console && <Link href="/console" className="block rounded-md px-3 py-3">{t("Console")}</Link>}
+                    {(user.role === "staff" || user.role === "admin") && <Link href="/admin" className="block rounded-md px-3 py-3">{t("Admin")}</Link>}
+                    <Link href="/account" className="block rounded-md px-3 py-3">{t(accountLabel)}</Link>
+                    <form action={signOutAction}><button className="w-full rounded-md px-3 py-3 text-left">{t("Sign out")}</button></form>
                   </>
                 ) : (
-                  <Link href="/signin" className="block rounded-md px-3 py-3 font-medium text-primary">Sign in</Link>
+                  <Link href="/signin" className="block rounded-md px-3 py-3 font-medium text-primary">{t("Sign in")}</Link>
                 )}
               </div>
             </div>
