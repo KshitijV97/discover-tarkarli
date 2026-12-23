@@ -108,7 +108,7 @@ A business's request to join (migration 0015, ADR 030). `user_id` is the applica
 Created for the upcoming à la carte feature. Order items snapshot `price_at_order` and `gst_rate`.
 
 ### `partners`, `listings`
-A Partner is a business listed on the Platform (slug, name, type, status `applied`/`active`/`suspended`). A listing is its public presence (title, tagline, summary, body, contact numbers, photos, highlights, rooms, AC kind, optional "from" price, optional `book_path`, status `draft`/`published`). Public means a published listing of an `active` Partner. Seeded by migration `0007` for three stays; Partner #1 has id `00000000-0000-4000-8000-000000000001`. No other table has `partner_id` yet (plan 01). See ADR 022.
+A Partner is a business listed on the Platform (slug, name, type, status `applied`/`active`/`suspended`). A listing is its public presence (title, tagline, summary, body, contact numbers, photos (public URLs in order, the first is the cover), highlights, rooms, AC kind, optional "from" price, optional `book_path`, status `draft`/`published`). Public means a published listing of an `active` Partner. Seeded by migration `0007` for three stays; Partner #1 has id `00000000-0000-4000-8000-000000000001`. No other table has `partner_id` yet (plan 01). See ADR 022.
 
 ### `usage_events`
 One row per counted tap on a listing button (`meter = enquiry_click`, `channel` whatsapp/call/maps, `src` card/detail/other), with `partner_id` and `listing_id`. `dedupe_key` is a unique HMAC of (visitor, listing, channel, 10-minute bucket) keyed by a salt that changes every UTC day; no IP, user agent or visitor id is stored. Written by `lib/server/enquiry-repo.ts`; migration `0008`. Roll-ups and the 13-month retention job come in plan 13 S2.

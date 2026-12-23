@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { img, srcSet } from "@/lib/images";
 import { trackedLink } from "@/lib/enquiry";
 import { acLabel, enquiryText, priceFromLabel, roomsLabel, telLink, TYPE_LABEL, whatsappLink, type Listing } from "@/lib/listings";
 import { StayImage } from "./StayCard";
@@ -25,6 +26,16 @@ export function ListingPage({ listing: l }: { listing: Listing }) {
         {l.highlights.length > 0 && (
           <ul className="mt-6 grid gap-2 sm:grid-cols-2">
             {l.highlights.map((h) => <li key={h} className="rounded-md border border-border bg-surface px-4 py-3 text-sm font-medium">{h}</li>)}
+          </ul>
+        )}
+        {l.photos.length > 1 && (
+          <ul className="mt-8 grid gap-3 sm:grid-cols-2" aria-label="Photos">
+            {l.photos.slice(1).map((p, i) => (
+              <li key={p} className="aspect-[4/3] overflow-hidden rounded-card">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={img(p, 800)} srcSet={srcSet(p)} sizes="(min-width: 640px) 360px, 100vw" alt={`${l.title}, photo ${i + 2}`} loading="lazy" className="h-full w-full object-cover" />
+              </li>
+            ))}
           </ul>
         )}
         <p className="mt-8 font-semibold">{priceFromLabel(l.priceFrom, l.partnerType)}</p>
