@@ -4,6 +4,8 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { setupTestDb } from "@/test/integration/harness";
 import { PARTNER_1 } from "@/test/integration/factories";
 import { getSettings } from "./settings-repo";
+import { groupByType } from "@/lib/booking/room-types";
+import { listActiveRooms } from "./rooms-repo";
 import { listPublishedListings } from "./platform-listings-repo";
 
 const t = setupTestDb();
@@ -25,6 +27,16 @@ describe("migration 0014 on a database holding the sample data", () => {
     expect(first.every((r) => r.sleeps === 2 && r.amenities.join() === "AC")).toBe(true);
     await migrate();
     expect(await rooms()).toEqual(first);
+  });
+
+  it("TC-CAT-25 migration 0017 groups the rooms by price into two types, and keeps a type already set", async () => {
+    await migrate();
+    await t.sql`update rooms set room_type = 'Family room' where slug = 'room-6'`;
+    await t.sql.unsafe(read("migrations/0017_golden_tide_room_types.sql"));
+    const types = groupByType(await listActiveRooms());
+    expect(types.map((x) => [x.name, x.basePrice, x.roomIds.length])).toEqual([
+      ["Standard room", 350000, 3], ["Premium room", 450000, 2], ["Family room", 350000, 1],
+    ]);
   });
 
   it("TC-CAT-24 seeding again after the migration does not bring the sample rooms back", async () => {

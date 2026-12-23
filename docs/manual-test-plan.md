@@ -316,6 +316,7 @@ Run after every deploy. Cases are marked **S** below; this is the checklist:
 | TC-CAT-22 | Migration 0014 fills in blank contact details, also on an old string-encoded row (integration) | S |
 | TC-CAT-23 | Migration 0014 adds contact details when no property settings were ever saved (integration) | S |
 | TC-CAT-24 | Seeding again after migration 0014 does not bring the sample rooms back (integration) | S |
+| TC-CAT-25 | Migration 0017 groups Golden Tide's rooms by price into two types and keeps a type already set (integration) | N |
 
 ### Tap tracking (F-ENQ, plan 13 S1)
 | ID | Case | Suite |
