@@ -76,6 +76,7 @@ Run after every deploy. Cases are marked **S** below; this is the checklist:
 | TC-UI-08 | Link previews | `curl -s <site>/ \| grep -E 'og:\|twitter:\|canonical'`; repeat for `/book`, `/food`; open `<site>/opengraph-image` | Each page has its own title, description and canonical; `og:image`/`twitter:image` are absolute URLs to a 1200×630 PNG under 300 KB; `twitter:card` is `summary_large_image` | N | unit + manual |
 | TC-UI-09 | Cancellation and pet policy | Open `/stays/golden-tide-retreat/policies`; then follow the link from the footer, the pets section, the guest details step and a booking page | Page shows the three refund tiers, how to cancel and the pet charge rule. From the guest details step it opens in a new tab and the booking in progress is kept | N | e2e |
 | TC-UI-10 | Policy outlives the listing | Hide Golden Tide at `/admin/partners`; open its stay page and its policy page; list it again | Stay page is 404; policy page still loads, because existing bookings link to it | R | e2e |
+| TC-UI-12 | Privacy policy | Open `/privacy`; then follow the link from the footer, the sign-in page, the guest details step and the Partner application | Page loads signed out, has a Google sign-in section and a contact email, and does not scroll sideways on a phone | N | e2e |
 | TC-UI-07 | Theme tokens only | `grep -rE "#[0-9a-fA-F]{6}\|bg-(red\|blue\|green\|gray)-" src/components src/app` | No matches (theme tokens only) | R | unit (lint) |
 
 ### F-AVL · Availability

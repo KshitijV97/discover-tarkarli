@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { googleEnabled } from "@/auth";
 import { getSessionUser } from "@/lib/server/session";
 import { signInWithGoogle } from "@/components/site/actions";
+import { privacy } from "@/content/privacy";
 import { site } from "@/content/site";
 import { img } from "@/lib/images";
 import { safeCallbackUrl } from "@/lib/auth/roles";
@@ -80,7 +81,7 @@ export default async function SignInPage({ searchParams }: { searchParams: { cal
             <p className="mt-4 text-sm text-muted">Not listed yet? <Link href="/partners" className="font-semibold text-primary underline">List your business</Link></p>
           </section>
 
-          <p className="mt-8 text-xs text-muted">By continuing you agree to our booking terms. We only use your name and email to manage your stays.</p>
+          <p className="mt-8 text-xs text-muted">By continuing you agree to our booking terms. Our <Link href={privacy.path} className="font-semibold text-primary underline">privacy policy</Link> says what we keep and why.</p>
         </Reveal>
       </div>
     </div>

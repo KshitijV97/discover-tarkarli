@@ -63,7 +63,7 @@ Keyframes live in `tailwind.config.ts` (`marquee`, `aurora`, `kenburns`, `shimme
 ## Copy, branding and link previews
 
 ### Where the copy lives
-Public copy is in `src/content/site.ts`: hero badges (`badges`), pet-friendly section (`pets`), local food page and dish list (`localFood`), the cancellation and pet policy (`policies`, shown at `/stays/golden-tide-retreat/policies`), and the kitchen and gallery text. Change copy there, not in components.
+The privacy policy is `src/content/privacy.ts`: update it with any change to what the site collects, shares or keeps. Public copy is in `src/content/site.ts`: hero badges (`badges`), pet-friendly section (`pets`), local food page and dish list (`localFood`), the cancellation and pet policy (`policies`, shown at `/stays/golden-tide-retreat/policies`), and the kitchen and gallery text. Change copy there, not in components.
 
 Room descriptions and amenities are in the database (`rooms`). "Air-conditioned" comes from the `AC` amenity on each room, so keep it there when you edit rooms.
 
