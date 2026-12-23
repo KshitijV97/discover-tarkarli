@@ -56,6 +56,14 @@ src/
     api/payments/[provider]/verify browser payment callback
     api/webhooks/razorpay          provider webhook
     api/cron/daily|notifications   scheduled jobs (Bearer CRON_SECRET)
+    api/passkey/…                  passkey challenges and registration
+    go/[channel]/[slug]            counted WhatsApp and call redirects
+    stays/[slug], local/[slug]     listing pages (stays; food, shops, experiences)
+    stays/golden-tide-retreat      Golden Tide's own pages and policies
+    privacy                        privacy policy (text in content/privacy.ts)
+    partners, partners/apply       how to join, and the application form
+    console, console/[slug]/…      Partner console: listing editor, photos
+    setup/[token]                  one-time sign-in setup link
   auth.ts                          Auth.js config (Google, authenticator code, passkey)
   app/signin|account|admin         sign-in, guest bookings, staff area
   content/site.ts                  marketing copy + placeholder photos
@@ -69,11 +77,15 @@ src/
     booking/{meals,pricing,rules,schemas}.ts   domain rules (pure)
     notifications/                 event types, config schema, templates, delivery planner, channels/
     payments/                      PaymentProvider interface, razorpay adapter, registry
+    storage/, email/               StorageProvider and EmailProvider interfaces
+    auth/                          roles, authenticator codes, invites (pure)
     server/                        db, repos, bookings, payments, notify, daily-jobs, cron, http
     settings.ts                    typed settings schema + defaults
     theme.ts                       theme → CSS variables
   theme/theme.config.ts            design tokens
 db/migrations/*.sql                append-only schema history
+infra/{gcp,edge}                   Google Cloud and Cloudflare setup as code (OpenTofu)
+scripts/                           migrate, seed, smoke, invites, daily job, data move
 ```
 
 ## Key flows
@@ -111,4 +123,5 @@ Partner-owned data is reached through one choke point, `src/lib/server/db.ts`:
 | External invoicing (Frappe Books…) | Planned `InvoiceProvider` interface fed from `bookings` + `booking_rooms` + `booking_meals` + `payments` (all carry price and GST snapshots). |
 | An account-email provider | Implement `EmailProvider` in `src/lib/email/index.ts` and add it to `PROVIDERS`. |
 | A question on the Partner application | Add it to `APPLICATION_FIELDS` and the schema in `lib/partner-application.ts`, the form in `app/partners/apply/ApplyForm.tsx`, the facts in `app/admin/applications/page.tsx`, and the insert in `decideApplication()`. |
+| A photo store (S3, R2…) | Implement `StorageProvider` in `src/lib/storage/index.ts`. |
 | A sign-in method (phone OTP, email link…) | Add an Auth.js provider in `src/auth.ts` and call `upsertIdentityUser()`; see [auth.md](auth.md). |

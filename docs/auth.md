@@ -20,7 +20,7 @@
 |---|---|
 | `src/auth.ts` | Auth.js config: providers, JWT/session callbacks, `googleEnabled` |
 | `src/app/api/auth/[...nextauth]/route.ts` | Auth.js HTTP handlers |
-| `src/lib/server/users-repo.ts` | `upsertIdentityUser()`: find-or-create and link identities |
+| `src/lib/server/platform-users-repo.ts` | `upsertIdentityUser()`: find-or-create and link identities |
 | `src/lib/auth/roles.ts` | Pure role resolution plus safe redirect check (unit-tested) |
 | `src/lib/server/session.ts` | `getSessionUser()`, `requireUser()`, `requireStaff()` for server components |
 | `src/components/site/actions.ts` | `signInWithGoogle`, `signOutAction` server actions |
@@ -66,10 +66,10 @@ Add `--base https://discovertarkarli.com` when inviting someone on production (a
 **Partners who apply themselves** need no invite: they sign in with Google, apply at `/partners/apply`, and approval gives that account the owner role (ADR 030).
 
 ## TODO: Set up Google sign-in
-> **Status: not started.** Until this is done, `/signin` shows "Google sign-in isn't set up yet", `/partners` says applications open soon, and everything else works.
+> **Status: being set up with stage 1 of the [hosting move](owner-checklist.md#hosting-move-to-mumbai)**, whose runbook replaces the steps below. They are kept for a set-up by hand. Until it is done, `/signin` shows "Google sign-in isn't set up yet", `/partners` says applications open soon, and everything else works.
 
 - [ ] 1. Go to https://console.cloud.google.com → create (or pick) a project, e.g. "Golden Tide Retreat".
-- [ ] 2. **APIs & Services → OAuth consent screen**: User type **External**. App name, support email, app domain `https://discovertarkarli.com`. Scopes: `openid`, `email`, `profile` (the defaults, so Google does not require a review). Leave the logo empty: showing a name and logo needs a short [brand check](https://developers.google.com/identity/protocols/oauth2/production-readiness/brand-verification), which needs a public privacy policy (O-14); sign-in works without it. **Publish** the app ("In production"), or only test users can sign in.
+- [ ] 2. **APIs & Services → OAuth consent screen**: User type **External**. App name, support email, app domain `https://discovertarkarli.com`. Scopes: `openid`, `email`, `profile` (the defaults, so Google does not require a review). Leave the logo empty: showing a name and logo needs a short [brand check](https://developers.google.com/identity/protocols/oauth2/production-readiness/brand-verification). On **Branding**, set the homepage `https://discovertarkarli.com` and the privacy policy `https://discovertarkarli.com/privacy`; Google refuses to publish without them. **Publish** the app ("In production"), or only test users can sign in.
 - [ ] 3. **APIs & Services → Credentials → Create credentials → OAuth client ID** → Application type **Web application**.
   - Authorised JavaScript origins: `https://discovertarkarli.com`, `https://golden-tide-retreat.vercel.app` and `http://localhost:3000`
   - Authorised redirect URIs: `https://discovertarkarli.com/api/auth/callback/google`, `https://golden-tide-retreat.vercel.app/api/auth/callback/google` and `http://localhost:3000/api/auth/callback/google`

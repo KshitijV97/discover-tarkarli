@@ -1,6 +1,6 @@
 # Admin dashboard
 
-Staff and admins manage the property at `/admin`. Sign-in is by passkey, authenticator code or Google (see [auth.md](auth.md)). Access comes from an invitation (`/admin/team`, platform admins only) or the `STAFF_EMAILS` and `ADMIN_EMAILS` environment variables.
+Staff and admins manage the property at `/admin`. Partner owners manage their own listing at `/console` ([below](#partner-console)). Sign-in is by passkey, authenticator code or Google (see [auth.md](auth.md)). Access comes from an invitation (`/admin/team`, platform admins only) or the `STAFF_EMAILS` and `ADMIN_EMAILS` environment variables.
 
 ## Who can do what
 
@@ -21,7 +21,7 @@ Prices, tax and the deposit are admin-only. Day-to-day work (arrivals, payments 
 - **Bookings list:** every stay that overlaps a date range (default: today + 30 days). The reference links to the detail page.
 - **Booking detail** (`/admin/bookings/[id]`):
   - **Actions:** check in (confirmed bookings, from the arrival date until check-out day), check out (checked-in bookings), cancel (pending or confirmed, with a confirm step). Rules are pure functions in `src/lib/admin/booking-ops.ts` and are re-checked under a row lock on the server.
-  - **Cancelling** frees the rooms (the trigger clears `blocks_inventory`), sends `booking.cancelled` once, and adds a "refund to be handled manually" note when the deposit was paid. Automatic refunds come with P3.
+  - **Cancelling** frees the rooms (the trigger clears `blocks_inventory`), sends `booking.cancelled` once, and adds a "refund to be handled manually" note when the deposit was paid. Refunds are made by hand.
   - **Payments:** total, paid and due come from the `payments` ledger (paid rows only; `conflict` rows show as a refund due). Staff record money taken at the property as `provider = 'manual'` with method cash, UPI, card or bank transfer, an optional note, and who recorded it. Amounts above the balance are refused. A hold paid at the desk becomes `confirmed`; a fully paid booking sends `booking.fully_paid` once. Two staff recording at the same moment can't double-count (row lock).
   - **Dates and rooms:** change check-in, check-out, rooms and guests (pending, confirmed and checked-in bookings; an in-house guest can only move check-out). Rooms already on the booking keep their snapshot price, added rooms use today's price, paid meals carry over where the slot still exists (headcount capped at the new guest count), the deposit stays fixed once paid, and "fully paid" re-opens if the stay gets longer. A room taken by someone else is refused and nothing changes. Sends `booking.updated`.
   - **Meals:** staff edit meals at any time, including after the guest cutoff (`staffUpdateMeals`, `bypassCutoff`).
@@ -68,6 +68,14 @@ Prices, tax and the deposit are admin-only. Day-to-day work (arrivals, payments 
 ## Not built yet
 - Photo upload for rooms (today: paste https links). Listings have it at `/console/<slug>/photos`; rooms can reuse the same storage and image code.
 - Editing WhatsApp/SMS provider template mappings (set by SQL; see [notifications.md](notifications.md)).
+
+## Partner console
+`/console` is where Partner owners, staff and platform admins land after signing in. Each Partner card shows whether it is listed and how many WhatsApp and call taps it had in the last 30 days.
+
+| Page | Who | Does |
+|---|---|---|
+| `/console/<slug>/listing` | Partner owner, platform admin | Edit rates, text, contact details and map link. Public on save (ADR 033) |
+| `/console/<slug>/photos` | Partner owner, platform admin | Add, order and remove up to 12 photos; the first is the cover (ADR 034). Needs the storage keys |
 
 ## Partners (platform admins only)
 `/admin/applications` (platform admins only) lists businesses that applied at `/partners/apply`. **Approve and publish** puts their listing live at once and makes the applicant its owner. **Ask for changes** and **Decline** need a note, which the applicant sees on their application page. They are emailed too when email is set up; otherwise use **Message them on WhatsApp**. `/admin/team` (platform admins only) invites and removes people, see [auth.md](auth.md).

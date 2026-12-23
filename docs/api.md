@@ -15,6 +15,15 @@ All JSON. Errors: `{ error: string, code?: string, details?: string[] }` with st
 
 The `:token` is the booking's secret `access_token` — possession = access to that booking.
 
+## Sign-in (same-origin JSON only)
+| Method | Path | Does |
+|---|---|---|
+| any | `/api/auth/*` | Auth.js: Google, authenticator code and passkey sign-in, sign-out |
+| POST | `/api/passkey/login/options` | One-time challenge to sign in with a passkey |
+| POST | `/api/passkey/register/options`, `/api/passkey/register/verify` | Add a passkey to the signed-in account; 401 when signed out |
+
+Admin, console and application forms use Next.js server actions, not HTTP endpoints. See [auth.md](auth.md) and [admin.md](admin.md).
+
 ## Webhooks
 | Path | Auth |
 |---|---|
@@ -26,4 +35,4 @@ The `:token` is the booking's secret `access_token` — possession = access to t
 | GET `/api/cron/daily` | expire holds, balance reminders, kitchen summary for tomorrow, retry notifications |
 | GET `/api/cron/notifications` | retry failed notifications |
 
-Scheduled in `vercel.json` (daily 02:30 UTC = 08:00 IST). Any external scheduler can call them instead.
+Scheduled in `vercel.json` (daily 02:30 UTC = 08:00 IST). On Google Cloud the `daily` job calls the same address through `scripts/run-daily.mjs`. Any scheduler can call them; run only one, so the daily job does not run twice.

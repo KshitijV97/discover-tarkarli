@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useFormState, useFormStatus } from "react-dom";
 import { Button } from "@/components/ui/Button";
 import { ContactFields, GuestCopyFields, MapsField, Section, Select, textField } from "@/components/partners/ListingFields";
+import { privacy } from "@/content/privacy";
 import { PARTNER_TYPES, type ApplicationForm } from "@/lib/partner-application";
 import { applyAction } from "./actions";
 
@@ -31,6 +32,7 @@ export function ApplyForm({ initial, contactName }: { initial: ApplicationForm; 
         <input type="checkbox" name="confirm" value="yes" className="mt-0.5 h-5 w-5 shrink-0" />
         I run this business or have permission to list it, and the details above can be shown publicly (except my name).
       </label>
+      <a href={privacy.path} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center text-sm font-semibold text-primary underline">{privacy.title}</a>
       {state?.error && <p role="alert" className="rounded-md bg-danger/10 p-3 text-sm text-danger">{state.error}{state.fields ? " What you typed is saved." : ""}</p>}
       {state?.saved && <p role="status" className="rounded-md bg-success/10 p-3 text-sm text-success">Saved. You can come back and finish any time.</p>}
       <Buttons />

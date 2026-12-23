@@ -27,7 +27,7 @@ notify(event, { booking?, vars?, dedupeKey? })          src/lib/server/notify.ts
 | `booking.balance_reminder` | daily cron, N days before check-out (`balanceReminderDaysBefore`, default `[1, 0]`) | guest: WhatsApp |
 | `booking.fully_paid` | desk payments cover the total (admin) | guest: WhatsApp |
 | `payment.conflict` | paid after hold expired and room taken | operator: WhatsApp, Telegram, SMS |
-| `order.placed` / `order.updated` | *(à la carte, upcoming)* | kitchen: WhatsApp, Telegram |
+| `order.placed` / `order.updated` | nothing yet: for à la carte ordering, which is deferred | kitchen: WhatsApp, Telegram |
 | `kitchen.daily_summary` | daily cron — tomorrow's meal counts | kitchen: WhatsApp, Telegram |
 
 Audiences: **guest** (booking phone — WhatsApp/SMS only), **operator**, **kitchen** (recipient lists in settings).

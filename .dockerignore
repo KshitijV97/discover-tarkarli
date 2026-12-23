@@ -1,0 +1,15 @@
+# Private or bulky: never in an image.
+.env*
+.git
+.claude
+.vercel
+.cache
+.next*
+node_modules
+/photos
+/reports
+/infra
+**/*.tfvars
+**/*.tfstate*
+playwright-report
+test-results

@@ -24,7 +24,7 @@ Copy `.env.example` to `.env.local`. Choose a **mode**, because behaviour differ
 - **Guest:** any Google account not in the lists below.
 - **Staff:** a Google account whose email is in `STAFF_EMAILS`.
 - **Admin:** a Google account whose email is in `ADMIN_EMAILS`. Restart the dev server after changing the lists.
-- Google sign-in needs the OAuth client from [auth.md](auth.md#todo-set-up-google-sign-in). Until it is set up, skip `TC-AUTH-*`, `TC-ACC-*` and the admin cases.
+- **Without Google:** invite any of these with `npm run auth:invite` and sign in with an authenticator app ([auth.md](auth.md#partner-and-staff-sign-in-authenticator-code-and-passkeys)). Only the cases that name Google need the OAuth client.
 
 ### Razorpay test payments (Mode B)
 Use Razorpay's published test values: card `4111 1111 1111 1111`, any future expiry, any CVV, any OTP; UPI `success@razorpay` succeeds and `failure@razorpay` fails. Details: [owner checklist](owner-checklist.md).
@@ -74,6 +74,9 @@ Run after every deploy. Cases are marked **S** below; this is the checklist:
 | TC-UI-05 | Footer follows settings | Admin changes property phone; reload `/` | Footer shows the new phone with no redeploy | N | manual |
 | TC-UI-06 | Menu page | Open `/food` | Menu items and prices listed; prices exclude GST | N | e2e |
 | TC-UI-08 | Link previews | `curl -s <site>/ \| grep -E 'og:\|twitter:\|canonical'`; repeat for `/book`, `/food`; open `<site>/opengraph-image` | Each page has its own title, description and canonical; `og:image`/`twitter:image` are absolute URLs to a 1200×630 PNG under 300 KB; `twitter:card` is `summary_large_image` | N | unit + manual |
+| TC-UI-09 | Cancellation and pet policy | Open `/stays/golden-tide-retreat/policies`; then follow the link from the footer, the pets section, the guest details step and a booking page | Page shows the three refund tiers, how to cancel and the pet charge rule. From the guest details step it opens in a new tab and the booking in progress is kept | N | e2e |
+| TC-UI-10 | Policy outlives the listing | Hide Golden Tide at `/admin/partners`; open its stay page and its policy page; list it again | Stay page is 404; policy page still loads, because existing bookings link to it | R | e2e |
+| TC-UI-12 | Privacy policy | Open `/privacy`; then follow the link from the footer, the sign-in page, the guest details step and the Partner application | Page loads signed out, has a Google sign-in section and a contact email, and does not scroll sideways on a phone | N | e2e |
 | TC-UI-07 | Theme tokens only | `grep -rE "#[0-9a-fA-F]{6}\|bg-(red\|blue\|green\|gray)-" src/components src/app` | No matches (theme tokens only) | R | unit (lint) |
 
 ### F-AVL · Availability
@@ -195,6 +198,19 @@ Run after every deploy. Cases are marked **S** below; this is the checklist:
 | TC-AUTH-13 | Invited person uses Google | Invite a Gmail address, then `/signin` → Partner sign-in with Google with it | Lands on `/console` with the invited access | S | manual |
 | TC-ACC-01 | History | Book while signed in; open `/account` | Booking listed; link opens the manage page | N | e2e |
 
+### F-STF · Staff and Partner sign-in
+| ID | Case | Suite | Auto |
+|---|---|---|---|
+| TC-STF-01 to 08 | Authenticator codes match the published test vectors, allow one step either side, and cannot be replayed | N | unit |
+| TC-STF-10 to 12 | Stored authenticator secrets are encrypted; another key or a changed value is refused | N | unit |
+| TC-STF-13 to 16 | An owner is admin and staff is staff at their own Partner only; the console is closed to guests | S | unit |
+| TC-STF-17 to 19 | Five wrong codes pause code sign-in for 15 minutes; only a hash of a setup link is stored | N | unit |
+| TC-STF-30 to 34 | Invites create access, work once, expire, and a new one replaces the old link and authenticator | S | int |
+| TC-STF-35 to 38 | A right code signs in once, lockout holds, unknown emails reveal nothing, access is read fresh each time | S | int |
+| TC-STF-39 to 42 | Passkey challenges work once and are capped; people see only their own passkeys and Partners | N | int |
+| TC-STF-50 to 52, 58 | Invite form rules and wording, passkey error messages, and account email off until configured | N | unit |
+| TC-STF-53 to 57 | Inviting, Google on an invited email, listing, and removing people on `/admin/team` | S | int |
+
 ### F-ONB · Partner onboarding
 | ID | Case | Steps | Expected | Suite | Auto |
 |---|---|---|---|---|---|
@@ -284,6 +300,9 @@ Run after every deploy. Cases are marked **S** below; this is the checklist:
 | TC-MEDIA-03, 14 | Storage uploads, deletes and never leaks its key; uploaded photos are served at their stored sizes (unit) | N |
 | TC-MEDIA-04 to 08 | Photos are public at once and audited, never cross Partners, lose every size when removed, can be ordered, and stop at 12 (integration) | S |
 | TC-MEDIA-11, 12 | A failed upload leaves nothing half-saved; photos and an open text edit do not clash (integration) | N |
+| TC-OPS-10 to 13 | Moving the data copies every row and photo exactly, points photo links at the new place, never writes to the old one, and never overwrites bookings unless told to (unit and integration) | S |
+| TC-OPS-14 | The domain forwarder keeps the real address, visitor and cookies, and never shows the hosting address (unit) | N |
+| TC-OPS-15 to 17 | During the move: late changes in the old database are noticed, new rows in Mumbai are never erased, and wrong addresses or keys are refused (unit and integration) | S |
 | TC-LST-21 | A saved edit is public at once, touches no other Partner and is audited (integration) | S |
 | TC-LST-22 | A save from an out-of-date screen is refused (integration) | N |
 | TC-LST-23 | Mistakes are named and nothing is saved (integration) | N |
@@ -382,9 +401,9 @@ F-OTP, F-REF, F-INV, F-ALC, F-ACT, F-TOUR, F-ASSIST, F-CHK, F-KYC, F-REG, F-SHOP
 
 | ID | Case | Suite |
 |---|---|---|
-| TC-TEN-01 | Tenant A's admin cannot see tenant B's bookings, by UI, API and direct URL | S |
-| TC-TEN-02 | A booking token from tenant A returns 404 on tenant B's domain | N |
-| TC-TEN-03 | Same room and dates can be booked in both tenants (no cross-tenant overlap) | N |
+| TC-TEN-01 | Partner A's admin cannot see Partner B's bookings, by UI, API and direct URL | S |
+| TC-TEN-02 | A booking token from Partner A returns 404 on Partner B's domain | N |
+| TC-TEN-03 | Same room and dates can be booked at both Partners (no overlap between them) | N |
 | TC-TEN-07 | Every partner-owned table has a non-null `partner_id`; existing rows belong to Partner #1 | N |
 | TC-TEN-08 | Double-booking within one Partner still returns 409 (`23P01`) | S |
 | TC-TEN-09 | A unit test fails if any file under `src/lib/server` (except `db.ts` and `platform-*`) calls `db()` directly | N |
@@ -398,6 +417,6 @@ F-OTP, F-REF, F-INV, F-ALC, F-ACT, F-TOUR, F-ASSIST, F-CHK, F-KYC, F-REG, F-SHOP
 | TC-TEN-15 | Every table with `partner_id` has an RLS policy and appears in the isolation suite (meta-test) | S |
 | TC-TEN-17 | A non-superuser database user that created `app_partner` can `set role app_partner` after migration 0012 (PG16+; superusers hid this in CI) | S |
 | TC-TEN-16 | The sample-data seed (`db/seed.sql`) can run twice with no error and no duplicates | N |
-| TC-TEN-04 | Disabling a feature for a tenant hides its pages, nav and API (404/403) | N |
+| TC-TEN-04 | Disabling a feature for a Partner hides its pages, nav and API (404/403) | N |
 | TC-TEN-05 | Unknown host shows a neutral "site not found" page | N |
-| TC-TEN-06 | Settings, theme and copy changes in tenant A never appear in tenant B | R |
+| TC-TEN-06 | Settings, theme and copy changes at Partner A never appear at Partner B | R |

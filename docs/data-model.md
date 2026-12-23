@@ -108,7 +108,7 @@ A business's request to join (migration 0015, ADR 030). `user_id` is the applica
 Created for the upcoming à la carte feature. Order items snapshot `price_at_order` and `gst_rate`.
 
 ### `partners`, `listings`
-A Partner is a business listed on the Platform (slug, name, type, status `applied`/`active`/`suspended`). A listing is its public presence (title, tagline, summary, body, contact numbers, photos (public URLs in order, the first is the cover), highlights, rooms, AC kind, optional "from" price, optional `book_path`, status `draft`/`published`). Public means a published listing of an `active` Partner. Seeded by migration `0007` for three stays; Partner #1 has id `00000000-0000-4000-8000-000000000001`. No other table has `partner_id` yet (plan 01). See ADR 022.
+A Partner is a business listed on the Platform (slug, name, type, status `applied`/`active`/`suspended`). A listing is its public presence (title, tagline, summary, body, contact numbers, photos (public URLs in order, the first is the cover), highlights, rooms, AC kind, optional "from" price, optional `book_path`, status `draft`/`published`). Public means a published listing of an `active` Partner. Seeded by migration `0007` for three stays; Partner #1 has id `00000000-0000-4000-8000-000000000001`. See ADR 022. Partner owners edit their own row (ADR 033) and photos (ADR 034).
 
 ### `usage_events`
 One row per counted tap on a listing button (`meter = enquiry_click`, `channel` whatsapp/call/maps, `src` card/detail/other), with `partner_id` and `listing_id`. `dedupe_key` is a unique HMAC of (visitor, listing, channel, 10-minute bucket) keyed by a salt that changes every UTC day; no IP, user agent or visitor id is stored. Written by `lib/server/enquiry-repo.ts`; migration `0008`. Roll-ups and the 13-month retention job come in plan 13 S2.
@@ -132,7 +132,7 @@ Manual payments use the existing `payments` table: `provider = 'manual'`, `metho
 - `booking_status_blocks(status)` → whether a status holds inventory.
 
 ## Security
-The app connects with a privileged role and does all authorization in server code. **RLS is enabled with no policies** on every table so Supabase's public `anon`/`authenticated` API keys cannot read or write anything. On plain Postgres this is a no-op.
+The app connects with a privileged role and does all authorization in server code. Row-level security is on for every table. Partner-owned tables have policies for the `app_partner` role, which limit each request to one Partner (migration 0011, [architecture.md](architecture.md)). There are no policies for Supabase's public `anon` and `authenticated` roles, so its public API keys can read and write nothing.
 
 ## Conventions
 - Money: `numeric(12,2)` rupees in DB ↔ integer paise in code (`rupeesToPaise` / `paiseToRupeesString`).
@@ -140,4 +140,4 @@ The app connects with a privileged role and does all authorization in server cod
 - Every table has `created_at`/`updated_at` (trigger-maintained) where rows change.
 
 ### `partner_id` (plan 01 S1, migration 0009)
-Every Partner-owned table (`rooms`, `bookings`, `booking_rooms`, `booking_meals`, `menu_items`, `ala_carte_orders`, `ala_carte_order_items`, `payments`, `notifications`, `admin_audit_log`, `settings`, `usage_events`) has `partner_id uuid not null references partners(id)`. Existing rows belong to Partner #1 (`00000000-0000-4000-8000-000000000001`). The column **default stays Partner #1 until plan 01 S2** (services then pass the Partner and the defaults are dropped); row-level security is S3. `rooms.slug` is unique per Partner, `booking_rooms.partner_id` is copied from its booking by the existing trigger, and `booking_rooms_no_overlap` is `(partner_id, room_id, stay)`.
+Every Partner-owned table (`rooms`, `bookings`, `booking_rooms`, `booking_meals`, `menu_items`, `ala_carte_orders`, `ala_carte_order_items`, `payments`, `notifications`, `admin_audit_log`, `settings`, `usage_events`) has `partner_id uuid not null references partners(id)`. Existing rows belong to Partner #1 (`00000000-0000-4000-8000-000000000001`). The column has no default (dropped in migration 0010): services pass the Partner, and row-level security checks it (migration 0011). `listings` and `partner_memberships` have `partner_id` too. `rooms.slug` is unique per Partner, `booking_rooms.partner_id` is copied from its booking by the existing trigger, and `booking_rooms_no_overlap` is `(partner_id, room_id, stay)`.

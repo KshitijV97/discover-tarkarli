@@ -21,5 +21,7 @@ export const brand = {
   shareTagline: "Golden Tide Retreat · beachfront homestay on the Konkan coast",
   /** Production origin. Link previews need absolute URLs, so this is fixed rather than read from env. */
   url: "https://discovertarkarli.com",
+  /** Where people write to the site itself, for example about their data. Not a Partner's contact. */
+  contactEmail: "goldentideretreat@gmail.com",
   locale: "en_IN",
 } as const;

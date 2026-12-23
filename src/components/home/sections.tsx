@@ -131,6 +131,7 @@ export function PetFriendly() {
               <p className="font-medium">{point}</p>
             </RevealItem>
           ))}
+          <Link href={site.policies.path} className="inline-flex min-h-11 items-center font-semibold text-primary underline">Read the pet policy</Link>
         </RevealGroup>
       </div>
     </section>

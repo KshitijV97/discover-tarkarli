@@ -14,7 +14,7 @@ See `.env.example` (copy to `.env.local` for development).
 | `NEXT_PUBLIC_SITE_URL` | ✅ prod | Absolute base URL for links in messages. Production: `https://discovertarkarli.com`. |
 | `NEXT_PUBLIC_MEDIA_BASE_URL` | — | Public folder of the marketing photos. Defaults to the Supabase Storage bucket set in `src/lib/images.ts`. |
 | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | — | Photo storage: Partner photo uploads on the site, and `npm run photos:upload` on your machine. Server only. Without both, the photo screen says uploads are not switched on. The key opens the whole Supabase project, so set it for **Production only**, never for previews. |
-| `CRON_SECRET` | ✅ prod | Bearer token for `/api/cron/*`. Vercel Cron sends it automatically when set. |
+| `CRON_SECRET` | ✅ prod | Bearer token for `/api/cron/*`. Vercel Cron sends it automatically when set; on Google Cloud the `daily` job sends it. |
 | `AUTH_SECRET` | ✅ prod | Signs session cookies. `openssl rand -base64 32`. |
 | `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET` | for Google sign-in | OAuth client; see [auth.md](auth.md). |
 | `EMAIL_PROVIDER`, `EMAIL_FROM`, `RESEND_API_KEY` | | Optional email for setup links (`resend`). Without them `/admin/team` shows a link to copy or share. |
@@ -28,11 +28,20 @@ See `.env.example` (copy to `.env.local` for development).
 | `MSG91_AUTH_KEY` | msg91 | |
 | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM` | twilio | |
 
-**Test-only** (never set in Vercel; see [testing.md](testing.md)):
+**Build and deploy** (set by the build itself, or left alone):
+
+| Variable | Purpose |
+|---|---|
+| `NEXT_OUTPUT` | `standalone` makes the small server used in the `Dockerfile`. |
+| `RUN_MIGRATIONS` | `true` makes `npm run vercel-build` apply migrations outside a Vercel production build. |
+| `DB_SEED_ON_BUILD` | `true` also runs the idempotent sample-data seed in that build. |
+
+**Test-only** (never set on a host; see [testing.md](testing.md)):
 
 | Variable | Purpose |
 |---|---|
 | `TEST_DATABASE_URL` | Postgres for integration tests. Unset: a throwaway embedded Postgres on port 54330. |
+| `ALLOW_REMOTE_TEST_DB` | `1` lets integration tests use a database that is not local. They create and drop schemas, so never point them at production. |
 | `E2E_DATABASE_URL` | Postgres server for E2E runs (CI's service); `golden_tide_e2e` is created on it. Unset: embedded Postgres on port 54331. |
 | `E2E_NO_BUILD` | `1` reuses the last E2E build in `.next-e2e` instead of rebuilding. |
 | `E2E_REUSE` | `1` (local only) lets Playwright reuse an E2E server already running on port 3100. Its database is not reset, so booking tests may then fail. |
