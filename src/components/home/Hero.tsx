@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/components/i18n/LocaleProvider";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { motion } from "framer-motion";
@@ -10,6 +11,7 @@ import { site } from "@/content/site";
 
 /** Full-viewport hero: photo carousel, word-by-word headline, glass quick-search. */
 export function Hero({ today }: { today: ISODate }) {
+  const t = useT();
   const router = useRouter();
   const [checkIn, setCheckIn] = useState(addDays(today, 7));
   const [checkOut, setCheckOut] = useState(addDays(today, 9));
@@ -20,18 +22,18 @@ export function Hero({ today }: { today: ISODate }) {
       <div className="container-page relative z-10 pb-24 pt-32 md:pb-28">
         <motion.p initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}
           className="mb-4 inline-flex items-center gap-2 rounded-pill glass px-3 py-1 text-xs font-medium uppercase tracking-[0.18em]">
-          <span className="h-1.5 w-1.5 animate-pulse rounded-pill bg-gold" /> {site.hero.eyebrow}
+          <span className="h-1.5 w-1.5 animate-pulse rounded-pill bg-gold" /> {t(site.hero.eyebrow)}
         </motion.p>
-        <TextReveal text={site.hero.title} delay={0.2}
+        <TextReveal text={t(site.hero.title)} delay={0.2}
           className="max-w-3xl text-balance text-[2.6rem] font-semibold leading-[1.02] sm:text-6xl md:text-7xl" />
         <motion.p initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.9, duration: 0.7 }}
           className="mt-5 max-w-xl text-base text-white/85 md:text-lg">
-          {site.hero.subtitle}
+          {t(site.hero.subtitle)}
         </motion.p>
 
-        <ul className="mt-5 flex flex-wrap gap-2 text-xs font-semibold" aria-label="Highlights">
+        <ul className="mt-5 flex flex-wrap gap-2 text-xs font-semibold" aria-label={t("Highlights")}>
           {site.badges.map((b) => (
-            <li key={b} className="rounded-pill glass px-3 py-1.5">{b}</li>
+            <li key={b} className="rounded-pill glass px-3 py-1.5">{t(b)}</li>
           ))}
         </ul>
 
@@ -40,10 +42,10 @@ export function Hero({ today }: { today: ISODate }) {
           onSubmit={(e) => { e.preventDefault(); router.push(`/book?checkIn=${checkIn}&checkOut=${checkOut}`); }}
           className="mt-8 grid max-w-2xl grid-cols-2 gap-2 rounded-card glass p-2 shadow-raised sm:grid-cols-[1fr_1fr_auto]"
         >
-          <DateField label="Check-in" value={checkIn} min={today} onChange={(v) => { setCheckIn(v); if (v >= checkOut) setCheckOut(addDays(v, 1)); }} />
-          <DateField label="Check-out" value={checkOut} min={addDays(checkIn, 1)} onChange={setCheckOut} />
+          <DateField label={t("Check-in")} value={checkIn} min={today} onChange={(v) => { setCheckIn(v); if (v >= checkOut) setCheckOut(addDays(v, 1)); }} />
+          <DateField label={t("Check-out")} value={checkOut} min={addDays(checkIn, 1)} onChange={setCheckOut} />
           <button type="submit" className="col-span-2 min-h-12 rounded-md bg-accent px-6 font-semibold text-accent-foreground transition hover:bg-accent/90 sm:col-span-1">
-            Check availability
+            {t("Check availability")}
           </button>
         </motion.form>
       </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/components/i18n/LocaleProvider";
 import { useEffect, useMemo, useState } from "react";
 import type { AppSettings } from "@/lib/settings";
 import type { BookingDetail } from "@/lib/server/bookings";
@@ -20,6 +21,7 @@ type Props = {
 };
 
 export function ManageMeals({ booking, settings, editable, serverNow, saveMeals, bypassCutoff }: Props) {
+  const t = useT();
   const [saved, setSaved] = useState<{ meals: MealLine[]; quote: Quote }>({ meals: booking.meals, quote: booking.quote });
   const [values, setValues] = useState<MealValues>(() => linesToValues(booking.meals));
   const [now, setNow] = useState(() => new Date(serverNow));
@@ -90,14 +92,14 @@ export function ManageMeals({ booking, settings, editable, serverNow, saveMeals,
       />
       <Card className="sticky bottom-3 z-10 flex flex-wrap items-center justify-between gap-3 p-4 shadow-raised">
         <div className="text-sm">
-          <div className="font-semibold">New total {formatINR(preview.total)}</div>
+          <div className="font-semibold">{t(`New total ${formatINR(preview.total)}`)}</div>
           <div className={status.kind === "error" ? "text-danger" : status.kind === "saved" ? "text-success" : "text-muted"}>
-            {status.message ?? (dirty ? `${delta >= 0 ? "+" : "−"}${formatINR(Math.abs(delta))} vs. current` : "No unsaved changes")}
+            {status.message ? t(status.message) : (dirty ? `${delta >= 0 ? "+" : "−"}${formatINR(Math.abs(delta))} ${t("vs. current")}` : t("No unsaved changes"))}
           </div>
         </div>
         <div className="flex gap-2">
-          {dirty && <Button variant="ghost" onClick={() => { setValues(baseline); setStatus({ kind: "idle" }); }}>Reset</Button>}
-          <Button onClick={save} disabled={!dirty || status.kind === "saving"}>{status.kind === "saving" ? "Saving…" : "Save meals"}</Button>
+          {dirty && <Button variant="ghost" onClick={() => { setValues(baseline); setStatus({ kind: "idle" }); }}>{t("Reset")}</Button>}
+          <Button onClick={save} disabled={!dirty || status.kind === "saving"}>{status.kind === "saving" ? t("Saving…") : t("Save meals")}</Button>
         </div>
       </Card>
     </div>

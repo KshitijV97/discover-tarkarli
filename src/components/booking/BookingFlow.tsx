@@ -1,12 +1,13 @@
 "use client";
 
+import { useT } from "@/components/i18n/LocaleProvider";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { privacy } from "@/content/privacy";
 import { site } from "@/content/site";
 import { AnimatedNumber } from "@/components/fx/AnimatedNumber";
-import { addDays, diffDays, formatDate, type ISODate } from "@/lib/dates";
+import { addDays, diffDays, type ISODate } from "@/lib/dates";
 import { formatINR } from "@/lib/money";
 import type { AppSettings } from "@/lib/settings";
 import { mealSlots, planMeals, slotKey } from "@/lib/booking/meals";
@@ -38,6 +39,7 @@ interface Props {
 }
 
 export function BookingFlow({ rooms, settings, today, serverNow, initialCheckIn = null, initialCheckOut = null, paymentsOnline, prefill }: Props) {
+  const t = useT();
   const router = useRouter();
   const [step, setStep] = useState<Step>(initialCheckIn && initialCheckOut ? 1 : 0);
   const [checkIn, setCheckIn] = useState<ISODate | null>(initialCheckIn);
@@ -202,9 +204,9 @@ export function BookingFlow({ rooms, settings, today, serverNow, initialCheckIn 
   const actions = (
     <div className="grid auto-cols-fr grid-flow-col gap-3">
       {extras.map((x) => (
-        <Button key={x.id} variant="secondary" size="lg" onClick={x.onClick}>{x.label}</Button>
+        <Button key={x.id} variant="secondary" size="lg" onClick={x.onClick}>{t(x.label)}</Button>
       ))}
-      <Button variant="accent" size="lg" onClick={next} disabled={!canContinue && step !== 3}>{nextLabel}</Button>
+      <Button variant="accent" size="lg" onClick={next} disabled={!canContinue && step !== 3}>{t(nextLabel)}</Button>
     </div>
   );
 
@@ -224,7 +226,7 @@ export function BookingFlow({ rooms, settings, today, serverNow, initialCheckIn 
                 className={`relative flex items-center gap-2 rounded-pill px-3 py-1.5 font-medium transition-colors ${i === step ? "text-primary-foreground" : i < step ? "bg-primary-soft text-primary" : "text-muted"}`}
               >
                 {i === step && <motion.span layoutId="step-pill" className="absolute inset-0 rounded-pill bg-primary" transition={{ type: "spring", stiffness: 380, damping: 32 }} />}
-                <span className="relative tabular-nums">{i < step ? "✓" : i + 1}</span> <span className="relative">{label}</span>
+                <span className="relative tabular-nums">{i < step ? "✓" : i + 1}</span> <span className="relative">{t(label)}</span>
               </button>
               {i < STEPS.length - 1 && <span className="text-border">—</span>}
             </li>
@@ -238,9 +240,9 @@ export function BookingFlow({ rooms, settings, today, serverNow, initialCheckIn 
           <motion.div key={step} initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -24 }} transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}>
           {step === 0 && (
             <Card className="p-4 sm:p-6">
-              <h1 className="mb-1 text-2xl font-semibold">When are you coming?</h1>
+              <h1 className="mb-1 text-2xl font-semibold">{t("When are you coming?")}</h1>
               <p className="mb-5 text-sm text-muted">
-                Check-in from {settings.booking.checkInTime}, check-out by {settings.booking.checkOutTime}.
+                {t(`Check-in from ${settings.booking.checkInTime}, check-out by ${settings.booking.checkOutTime}.`)}
               </p>
               <DateRangeCalendar
                 checkIn={checkIn}
@@ -251,22 +253,22 @@ export function BookingFlow({ rooms, settings, today, serverNow, initialCheckIn 
                 freeByNight={freeByNight}
                 onVisibleRangeChange={loadCalendar}
               />
-              {stayError && <p className="mt-3 text-sm text-danger">{stayError}</p>}
+              {stayError && <p className="mt-3 text-sm text-danger">{t(stayError)}</p>}
             </Card>
           )}
 
           {step === 1 && checkIn && checkOut && (
             <div className="space-y-4">
               <div>
-                <h1 className="text-2xl font-semibold">Choose your room</h1>
+                <h1 className="text-2xl font-semibold">{t("Choose your room")}</h1>
                 <p className="text-sm text-muted">
-                  {formatDate(checkIn)} → {formatDate(checkOut)} · {nights} night{nights > 1 ? "s" : ""}. Choose a room, then how many people are staying.
+                  {t.date(checkIn)} → {t.date(checkOut)} · {t.count(nights, "night", "nights")}. {t("Choose a room, then how many people are staying.")}
                 </p>
               </div>
-              {availabilityError && <p className="text-sm text-danger">{availabilityError}</p>}
-              {submitError && <p className="rounded-md bg-danger/10 p-3 text-sm text-danger">{submitError}</p>}
+              {availabilityError && <p className="text-sm text-danger">{t(availabilityError)}</p>}
+              {submitError && <p className="rounded-md bg-danger/10 p-3 text-sm text-danger">{t(submitError)}</p>}
               {availableIds && availableIds.size === 0 && (
-                <p className="rounded-md bg-warning/10 p-3 text-sm">All rooms are booked for these dates. Try different dates.</p>
+                <p className="rounded-md bg-warning/10 p-3 text-sm">{t("All rooms are booked for these dates. Try different dates.")}</p>
               )}
               {types.map((type) => ({ type, free: availableIds ? freeRooms(type, availableIds).length : null }))
                 .sort((a, b) => Number((b.free ?? 0) > 0) - Number((a.free ?? 0) > 0))
@@ -281,8 +283,8 @@ export function BookingFlow({ rooms, settings, today, serverNow, initialCheckIn 
           {step === 2 && checkIn && checkOut && (
             <div className="space-y-4">
               <div>
-                <h1 className="text-2xl font-semibold">Plan your meals</h1>
-                <p className="text-sm text-muted">Optional. Choose how many of your {numGuests} guest{numGuests > 1 ? "s" : ""} will eat each meal. You can change this later.</p>
+                <h1 className="text-2xl font-semibold">{t("Plan your meals")}</h1>
+                <p className="text-sm text-muted">{t(numGuests === 1 ? "Optional. Choose the meals you want. You can change this later." : `Optional. Choose how many of your ${numGuests} guests will eat each meal. You can change this later.`)}</p>
               </div>
               <MealPlanner
                 checkIn={checkIn}
@@ -299,28 +301,28 @@ export function BookingFlow({ rooms, settings, today, serverNow, initialCheckIn 
           {step === 3 && (
             <Card className="space-y-4 p-4 sm:p-6">
               <div>
-                <h1 className="text-2xl font-semibold">Your details</h1>
-                <p className="text-sm text-muted">We&apos;ll send your confirmation and booking link on WhatsApp and email.</p>
+                <h1 className="text-2xl font-semibold">{t("Your details")}</h1>
+                <p className="text-sm text-muted">{t("We'll send your confirmation and booking link on WhatsApp and email.")}</p>
               </div>
-              <Field label="Full name" name="name" autoComplete="name" value={guest.name}
-                onChange={(e) => setGuest({ ...guest, name: e.target.value })} error={touched ? guestErrors.name : undefined} />
-              <Field label="Mobile (WhatsApp)" name="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="98765 43210"
-                hint="Indian numbers can skip +91. Others, include the country code."
-                value={guest.phone} onChange={(e) => setGuest({ ...guest, phone: e.target.value })} error={touched ? guestErrors.phone : undefined} />
-              <Field label="Email" name="email" type="email" inputMode="email" autoComplete="email" value={guest.email}
-                onChange={(e) => setGuest({ ...guest, email: e.target.value })} error={touched ? guestErrors.email : undefined} />
-              {submitError && <p className="rounded-md bg-danger/10 p-3 text-sm text-danger">{submitError}</p>}
+              <Field label={t("Full name")} name="name" autoComplete="name" value={guest.name}
+                onChange={(e) => setGuest({ ...guest, name: e.target.value })} error={touched && guestErrors.name ? t(guestErrors.name) : undefined} />
+              <Field label={t("Mobile (WhatsApp)")} name="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="98765 43210"
+                hint={t("Indian numbers can skip +91. Others, include the country code.")}
+                value={guest.phone} onChange={(e) => setGuest({ ...guest, phone: e.target.value })} error={touched && guestErrors.phone ? t(guestErrors.phone) : undefined} />
+              <Field label={t("Email")} name="email" type="email" inputMode="email" autoComplete="email" value={guest.email}
+                onChange={(e) => setGuest({ ...guest, email: e.target.value })} error={touched && guestErrors.email ? t(guestErrors.email) : undefined} />
+              {submitError && <p className="rounded-md bg-danger/10 p-3 text-sm text-danger">{t(submitError)}</p>}
               {quote && (
                 <p className="text-xs text-muted">
                   {paymentsOnline
-                    ? `Next, you'll pay a deposit of ${formatINR(quote.deposit)} securely via Razorpay. Your room is held for ${settings.booking.holdMinutes} minutes while you pay.`
-                    : `Our team will contact you to collect the deposit of ${formatINR(quote.deposit)}.`}
+                    ? t(`Next, you'll pay a deposit of ${formatINR(quote.deposit)} securely via Razorpay. Your room is held for ${settings.booking.holdMinutes} minutes while you pay.`)
+                    : t(`Our team will contact you to collect the deposit of ${formatINR(quote.deposit)}.`)}
                 </p>
               )}
               {/* New tabs, so reading a policy does not lose the booking in progress. */}
               <div className="flex flex-wrap gap-x-6">
                 {[site.policies, privacy].map((d) => (
-                  <a key={d.path} href={d.path} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center text-sm font-semibold text-primary underline">{d.title}</a>
+                  <a key={d.path} href={d.path} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center text-sm font-semibold text-primary underline">{t(d.title)}</a>
                 ))}
               </div>
             </Card>
@@ -339,11 +341,11 @@ export function BookingFlow({ rooms, settings, today, serverNow, initialCheckIn 
         {/* Desktop summary */}
         <aside className="hidden lg:block">
           <Card className="sticky top-20 max-h-[calc(100svh-6rem)] overflow-y-auto p-5">
-            <h2 className="mb-3 text-lg font-semibold">Your stay</h2>
+            <h2 className="mb-3 text-lg font-semibold">{t("Your stay")}</h2>
             {quote && checkIn && checkOut ? (
               <PriceSummary quote={quote} checkIn={checkIn} checkOut={checkOut} intraState={settings.tax.intraState} />
             ) : (
-              <p className="text-sm text-muted">Pick your dates to see prices.</p>
+              <p className="text-sm text-muted">{t("Pick your dates to see prices.")}</p>
             )}
             <div className="mt-5">{actions}</div>
           </Card>
@@ -354,7 +356,7 @@ export function BookingFlow({ rooms, settings, today, serverNow, initialCheckIn 
       <div className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-surface/95 px-gutter pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 shadow-raised backdrop-blur lg:hidden">
         <MobileSummary quote={quote} checkIn={checkIn} checkOut={checkOut} intraState={settings.tax.intraState} />
         <div className="flex items-start gap-3">
-          {step > 0 && <Button variant="ghost" size="lg" onClick={() => goTo((step - 1) as Step)} aria-label="Back">←</Button>}
+          {step > 0 && <Button variant="ghost" size="lg" onClick={() => goTo((step - 1) as Step)} aria-label={t("Back")}>←</Button>}
           <div className="flex-1">{actions}</div>
         </div>
       </div>
@@ -363,16 +365,17 @@ export function BookingFlow({ rooms, settings, today, serverNow, initialCheckIn 
 }
 
 function MobileSummary({ quote, checkIn, checkOut, intraState }: { quote: ReturnType<typeof computeQuote> | null; checkIn: ISODate | null; checkOut: ISODate | null; intraState: boolean }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   if (!quote || !checkIn || !checkOut || quote.total === 0) {
     return checkIn && checkOut ? (
-      <div className="mb-2 text-sm text-muted">{formatDate(checkIn)} → {formatDate(checkOut)}</div>
+      <div className="mb-2 text-sm text-muted">{t.date(checkIn)} → {t.date(checkOut)}</div>
     ) : null;
   }
   return (
     <div className="mb-2">
       <button type="button" className="flex w-full items-center justify-between text-left" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
-        <span className="text-sm text-muted">Total{quote.tax > 0 && " incl. GST"} · <span className="text-primary">Deposit {formatINR(quote.deposit)}</span></span>
+        <span className="text-sm text-muted">{t(quote.tax > 0 ? "Total incl. GST" : "Total")} · <span className="text-primary">{t(`Deposit ${formatINR(quote.deposit)}`)}</span></span>
         <span className="font-semibold"><AnimatedNumber value={quote.total} format={(n) => formatINR(Math.round(n / 100) * 100)} /> <span className="text-muted">{open ? "▾" : "▴"}</span></span>
       </button>
       {open && (

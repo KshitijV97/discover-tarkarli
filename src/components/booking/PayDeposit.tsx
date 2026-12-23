@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/components/i18n/LocaleProvider";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { formatINR } from "@/lib/money";
@@ -41,6 +42,7 @@ interface Props {
 }
 
 export function PayDeposit({ token, amount, pending, expiresAt, autoOpen }: Props) {
+  const t = useT();
   const router = useRouter();
   const [state, setState] = useState<{ kind: "idle" | "loading" | "verifying" | "error" | "done"; message?: string }>({ kind: "idle" });
   const [secondsLeft, setSecondsLeft] = useState<number | null>(null);
@@ -109,19 +111,19 @@ export function PayDeposit({ token, amount, pending, expiresAt, autoOpen }: Prop
   return (
     <div className="space-y-2">
       {pending && mmss && !expired && (
-        <p className="text-xs text-warning">Room held for you for <span className="font-semibold tabular-nums">{mmss}</span></p>
+        <p className="text-xs text-warning">{t("Room held for you for")} <span className="font-semibold tabular-nums">{mmss}</span></p>
       )}
       {expired ? (
-        <p className="rounded-md bg-danger/10 p-3 text-xs text-danger">Your hold has expired. Refresh to check whether the room is still available, or make a new booking.</p>
+        <p className="rounded-md bg-danger/10 p-3 text-xs text-danger">{t("Your hold has expired. Refresh to check whether the room is still available, or make a new booking.")}</p>
       ) : (
         <Button block variant="accent" onClick={pay} disabled={state.kind === "loading" || state.kind === "verifying" || state.kind === "done"}>
-          {state.kind === "loading" ? "Opening…" : state.kind === "verifying" ? "Confirming…" : `Pay deposit ${formatINR(amount)}`}
+          {state.kind === "loading" ? t("Opening…") : state.kind === "verifying" ? t("Confirming…") : t(`Pay deposit ${formatINR(amount)}`)}
         </Button>
       )}
       {state.message && (
-        <p className={`text-xs ${state.kind === "error" ? "text-danger" : "text-success"}`}>{state.message}</p>
+        <p className={`text-xs ${state.kind === "error" ? "text-danger" : "text-success"}`}>{t(state.message)}</p>
       )}
-      <p className="text-[11px] text-muted">Secure payment by Razorpay · UPI, cards, netbanking</p>
+      <p className="text-[11px] text-muted">{t("Secure payment by Razorpay · UPI, cards, netbanking")}</p>
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { getT } from "@/lib/server/i18n";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -21,6 +22,7 @@ const ERRORS: Record<string, string> = {
 };
 
 export default async function SignInPage({ searchParams }: { searchParams: { callbackUrl?: string; error?: string; setup?: string } }) {
+  const t = getT();
   const callbackUrl = safeCallbackUrl(searchParams.callbackUrl);
   // Staff sign-in lands on the console unless a page sent them here.
   const staffCallbackUrl = safeCallbackUrl(searchParams.callbackUrl, "/console");
@@ -37,14 +39,14 @@ export default async function SignInPage({ searchParams }: { searchParams: { cal
         <img src={img(site.hero.slides[1].src, 1600)} alt="" className="absolute inset-0 h-full w-full animate-kenburns object-cover opacity-80" />
         <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/30 to-transparent" />
         <div className="absolute bottom-12 left-12 right-12 text-white">
-          <p className="font-heading text-4xl font-semibold leading-tight">Your stays, meals and receipts, in one place.</p>
+          <p className="font-heading text-4xl font-semibold leading-tight">{t("Your stays, meals and receipts, in one place.")}</p>
         </div>
       </div>
 
       <div className="flex items-center justify-center px-gutter pb-12 pt-28">
         <Reveal className="w-full max-w-sm">
-          <h1 className="text-3xl font-semibold">Welcome back</h1>
-          <p className="mt-2 text-sm text-muted">Sign in to see your bookings, change meals, and book faster. You can always book without an account.</p>
+          <h1 className="text-3xl font-semibold">{t("Welcome back")}</h1>
+          <p className="mt-2 text-sm text-muted">{t("Sign in to see your bookings, change meals, and book faster. You can always book without an account.")}</p>
 
           {error && <p className="mt-5 rounded-md bg-danger/10 p-3 text-sm text-danger">{error}</p>}
           {searchParams.setup === "done" && (
@@ -58,7 +60,7 @@ export default async function SignInPage({ searchParams }: { searchParams: { cal
               <form action={signInWithGoogle}>
                 <input type="hidden" name="callbackUrl" value={googleCallbackUrl} />
                 <button className="flex min-h-12 w-full items-center justify-center gap-3 rounded-pill border border-border bg-surface px-5 font-semibold shadow-card transition hover:-translate-y-0.5 hover:shadow-raised">
-                  <GoogleIcon /> Continue with Google
+                  <GoogleIcon /> {t("Continue with Google")}
                 </button>
               </form>
             ) : (
@@ -84,7 +86,7 @@ export default async function SignInPage({ searchParams }: { searchParams: { cal
             <p className="mt-4 text-sm text-muted">Not listed yet? <Link href="/partners" className="font-semibold text-primary underline">List your business</Link></p>
           </section>
 
-          <p className="mt-8 text-xs text-muted">By continuing you agree to our booking terms. Our <Link href={privacy.path} className="font-semibold text-primary underline">privacy policy</Link> says what we keep and why.</p>
+          <p className="mt-8 text-xs text-muted">{t("By continuing you agree to our booking terms.")} <Link href={privacy.path} className="font-semibold text-primary underline">{t("Privacy policy")}</Link></p>
         </Reveal>
       </div>
     </div>
