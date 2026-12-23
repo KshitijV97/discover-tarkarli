@@ -16,6 +16,7 @@
 import { addDays, eachDate, zonedTimeToUtc, type ISODate } from "@/lib/dates";
 import { rupeesToPaise, type Paise } from "@/lib/money";
 import type { AppSettings } from "@/lib/settings";
+import { foodGstRate } from "./pricing";
 
 export type MealType = "breakfast" | "lunch" | "dinner";
 export const MEAL_TYPES: MealType[] = ["breakfast", "lunch", "dinner"];
@@ -145,7 +146,7 @@ export function planMeals(input: PlanMealsInput): PlanMealsResult {
       mealType: slot.mealType,
       quantity: qty,
       unitPrice: prev?.unitPrice ?? currentMealPrice(slot.mealType, settings),
-      gstRate: prev?.gstRate ?? settings.tax.foodRate,
+      gstRate: prev?.gstRate ?? foodGstRate(settings),
       includedFree: false,
     });
   }

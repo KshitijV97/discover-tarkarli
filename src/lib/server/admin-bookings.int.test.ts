@@ -1,6 +1,6 @@
 import { describe, expect, it, beforeEach } from "vitest";
 import { setupTestDb } from "@/test/integration/harness";
-import { makeRoom, setSetting, NOW, guest, withFakePaymentKeys, withoutPaymentKeys } from "@/test/integration/factories";
+import { makeRoom, registerForGst, setSetting, NOW, guest, withFakePaymentKeys, withoutPaymentKeys } from "@/test/integration/factories";
 import { createBooking } from "./bookings";
 import { applyStaffAction, getAdminBooking, recordManualPayment } from "./admin-bookings";
 import { getAvailableRoomIds } from "./rooms-repo";
@@ -8,7 +8,7 @@ import { resendNotification } from "./notify";
 
 const t = setupTestDb();
 const STAFF = "staff@example.com";
-beforeEach(() => withoutPaymentKeys());
+beforeEach(async () => { withoutPaymentKeys(); await registerForGst(t.sql); }); // amounts below include 5% GST
 
 // Stay starts on NOW's date (10 Jan 2027), so check-in is open.
 async function booking(o: { pending?: boolean; checkIn?: string; checkOut?: string } = {}) {

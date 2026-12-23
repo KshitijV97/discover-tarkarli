@@ -1,13 +1,13 @@
 import { describe, expect, it, beforeEach } from "vitest";
 import { setupTestDb } from "@/test/integration/harness";
-import { makeRoom, setSetting, NOW, guest, withoutPaymentKeys } from "@/test/integration/factories";
+import { makeRoom, registerForGst, setSetting, NOW, guest, withoutPaymentKeys } from "@/test/integration/factories";
 import { addDays, todayInTz } from "@/lib/dates";
 import { createBooking, getBookingById, updateBookingMeals } from "./bookings";
 import { applyStaffAction, changeBookingStay, recordManualPayment, staffUpdateMeals } from "./admin-bookings";
 
 const t = setupTestDb();
 const STAFF = "staff@example.com";
-beforeEach(() => withoutPaymentKeys());
+beforeEach(async () => { withoutPaymentKeys(); await registerForGst(t.sql); }); // amounts below include 5% GST
 
 async function book(roomId: string, checkIn = "2027-02-01", checkOut = "2027-02-03", meals: Parameters<typeof createBooking>[0]["meals"] = []) {
   const { reference } = await createBooking({ checkIn, checkOut, rooms: [{ roomId, guests: 2 }], meals, guest }, NOW);

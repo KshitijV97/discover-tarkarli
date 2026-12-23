@@ -117,6 +117,13 @@ Path routing, per-Partner payments and per-Partner messaging start only when a s
 
 Rejected: opening online booking to every Partner now (work and tax exposure before demand is shown), split payments through Razorpay Route (needs a settled tax model and volume), and commission on bookings (see the addendum to ADR 019). Cost accepted: revenue stays near zero during the 90 days, and taps are only a proxy for enquiries, so pilot Partners are asked to confirm the counts. Review on 22 March 2027, or earlier if the CA's answer or the Bill changes the tax position.
 
+**Addendum (2026-12-22): the date is Christmas, 25 December 2026.** The owner wants the scope ready in days, not 90 days. Scope, order and the gate for a second bookable Partner are unchanged. The review follows the release, and still happens before 1 April 2027 because of the Bill.
+
+### 032 · GST is charged only by a registered Partner (2026-12-22)
+A business without GST registration may not collect GST, but the code added it whatever the GSTIN said. Decision: a `tax.profile` setting (`unregistered`, `regular`, `composition`), default `unregistered`. GST is added only when the profile is `regular` **and** the saved GSTIN has the right shape, so a missing or half-finished setup charges nothing. Payment method plays no part: cash, UPI and card bookings are priced and recorded alike. Bookings keep the rates they were made with, so registering later does not reprice them.
+
+Rejected: setting the three rates to 0 by hand (easy to forget for each new Partner, and the site would still say "+ GST"), and treating a filled GSTIN alone as registered (a composition business has one too). Cost: a Partner who registers must set both fields. The shape check does not prove a GSTIN is real.
+
 ### 033 · Partners edit their own live listing, and edits publish at once (2026-12-22)
 Rates and phone numbers go stale quickly, and the Owner should not retype them. Decision: a Partner owner edits rates, text, contact details, area and map link at `/console/<slug>/listing`, and a save is public immediately. The form shares its fields and checks with the application, so a listing never holds something an application would refuse. The business name and kind stay locked, because they are what the Owner approved. Partner staff cannot edit; platform admins can.
 

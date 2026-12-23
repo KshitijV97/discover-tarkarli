@@ -48,7 +48,9 @@ select * from payments order by created_at desc limit 5;
   curl -i -H "Authorization: Bearer $CRON_SECRET" http://localhost:3000/api/cron/daily
   ```
 
-### Worked numbers used below (default settings, seed rooms)
+### Worked numbers used below (seed rooms, GST-registered)
+The default is unregistered, which adds no GST. For these numbers, first set Admin → Settings → GST registration to "Registered (regular)" and save a GSTIN such as `27ABCDE1234F1Z5` under Property. Restore both afterwards.
+
 | Scenario | Room | GST | Total | Deposit (30%, rounded up) |
 |---|---|---|---|---|
 | Sea Breeze, 2 nights, 2 guests, free breakfast only | 13,000 | 5% = 650 | **13,650** | **4,095** |
@@ -124,6 +126,16 @@ Run after every deploy. Cases are marked **S** below; this is the checklist:
 | TC-PRC-06 | Room price snapshot | Book; `update rooms set base_price = 9000 where slug='sea-breeze-suite'` | Existing booking total unchanged; new booking uses 9000. Restore 6500 | R | int |
 | TC-PRC-07 | CGST/SGST vs IGST | Toggle `tax.intraState` | Tax lines display as CGST+SGST or IGST; totals unchanged | R | unit |
 | TC-PRC-08 | Tax rounded per line | Use odd prices (admin meals 551) | Each line's GST rounded individually; sum equals total | R | unit |
+
+### F-TAX · Tax profile
+| ID | Case | Steps | Expected | Suite | Auto |
+|---|---|---|---|---|---|
+| TC-TAX-02 | Unregistered | Default settings; book a room with dinner | No GST on rooms or meals; total = subtotal | S | unit |
+| TC-TAX-03 | Composition | Profile composition, GSTIN saved | No GST | R | unit |
+| TC-TAX-04 | Registering later | Book; switch to regular with a GSTIN; book again | Old booking's total unchanged; the new one has GST | N | int |
+| TC-TAX-05 | GSTIN shape | Save `applied for` as the GSTIN | Refused with a message; lower case and spaces are tidied | R | unit |
+| TC-TAX-06 | Half-finished setup | Profile regular without a valid GSTIN | No GST | N | unit |
+| TC-TAX-07 | Stored amounts | Unregistered; book | `tax_amount` 0, total = subtotal | N | int |
 
 ### F-PAY · Online deposit (Mode B)
 | ID | Case | Steps | Expected | Suite | Auto |
@@ -356,6 +368,7 @@ Run with `npm run e2e:sanity` (S, required to merge) and `npm run e2e` (all). Th
 | TC-E2E-50 | Only platform admins open `/admin/team` | N |
 | TC-E2E-51 | A business applies, saves, fixes mistakes, is asked for changes, is approved; console, passkey section, public page and WhatsApp button work (desktop and phone) | S |
 | TC-E2E-52 | Applying needs a sign-in; reviewing needs a platform admin | N |
+| TC-E2E-53 | A Partner without GST registration never shows or adds GST | N |
 
 ## Running a session
 1. Pick the suite. Record the build (`git rev-parse --short HEAD`) and the mode (A/B/C).

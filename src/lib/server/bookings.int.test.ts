@@ -1,6 +1,6 @@
 import { describe, expect, it, beforeEach } from "vitest";
 import { setupTestDb } from "@/test/integration/harness";
-import { PARTNER_1, makeRoom, setSetting, NOW, istTime, guest, withoutPaymentKeys } from "@/test/integration/factories";
+import { PARTNER_1, makeRoom, registerForGst, setSetting, NOW, istTime, guest, withoutPaymentKeys } from "@/test/integration/factories";
 import { createBooking, getBookingById, updateBookingMeals, BookingError } from "./bookings";
 import { getAvailableRoomIds } from "./rooms-repo";
 import { getSettings } from "./settings-repo";
@@ -112,6 +112,7 @@ describe("triggers keep booking_rooms in sync", () => {
 
 describe("price snapshots", () => {
   it("[sanity] TC-PRC-06 changing the room price later doesn't change an existing booking", async () => {
+    await registerForGst(t.sql);
     const room = await makeRoom(t.sql, { priceRupees: 6500 });
     const first = await idOf((await book(room, "2027-04-01", "2027-04-03")).reference);
     await t.sql`update rooms set base_price = 9000 where id = ${room}`;
@@ -142,6 +143,24 @@ describe("price snapshots", () => {
   });
 });
 
+describe("tax profile", () => {
+  it("TC-TAX-07 an unregistered Partner's booking is stored without GST", async () => {
+    const room = await makeRoom(t.sql, { priceRupees: 3500 });
+    const id = await idOf((await book(room, "2027-04-01", "2027-04-03", { meals: [{ date: "2027-04-01", mealType: "dinner", quantity: 2 }] })).reference);
+    const [b] = await t.sql`select tax_amount, total_amount from bookings where id = ${id}`;
+    expect(b).toEqual({ tax_amount: "0.00", total_amount: "8300.00" }); // 2 × 3,500 + 2 × 650
+  });
+
+  it("TC-TAX-04 registering for GST later doesn't change an existing booking", async () => {
+    const room = await makeRoom(t.sql, { priceRupees: 3500 });
+    const id = await idOf((await book(room, "2027-04-01", "2027-04-03")).reference);
+    await registerForGst(t.sql);
+    expect((await getBookingById(id))!.quote.total).toBe(700000);
+    const later = await idOf((await book(room, "2027-04-10", "2027-04-12")).reference);
+    expect((await getBookingById(later))!.quote.total).toBe(735000); // + 5%
+  });
+});
+
 describe("meal cutoff at booking time", () => {
   it("[sanity] TC-MEAL-06 can't add tomorrow's dinner after 18:00 today", async () => {
     const room = await makeRoom(t.sql);
@@ -158,6 +177,7 @@ describe("meal cutoff at booking time", () => {
 
 describe("settings round-trip", () => {
   it("[smoke] TC-SET-01 a saved deposit % is used for the next booking", async () => {
+    await registerForGst(t.sql);
     await setSetting(t.sql, "deposit", { type: "percent", value: 25 });
     expect((await getSettings()).deposit.value).toBe(25);
     const room = await makeRoom(t.sql, { priceRupees: 6500 });

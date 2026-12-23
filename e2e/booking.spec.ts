@@ -55,8 +55,19 @@ test("TC-E2E-13 the server prices the booking; client-sent totals are ignored", 
   expect(res.status()).toBe(201);
   const { reference } = await res.json();
   const [b] = await withDb((sql) => sql`select subtotal_amount::float as sub, total_amount::float as total from bookings where reference = ${reference}`);
-  expect(b.sub).toBe(4200 * 2); // seeded Coral Room price, 2 nights, before GST
-  expect(b.total).toBeGreaterThan(b.sub);
+  expect(b.sub).toBe(4200 * 2); // seeded Coral Room price, 2 nights
+  expect(b.total).toBe(b.sub); // the seeded Partner is not registered for GST
+});
+
+test("TC-E2E-53 a Partner without GST registration never shows or adds GST", async ({ page }) => {
+  await page.goto(`/book?checkIn=${isoDaysFromToday(72)}&checkOut=${isoDaysFromToday(73)}`);
+  await expect(page.getByText("per night").first()).toBeVisible();
+  await expect(page.getByText(/GST/)).toHaveCount(0);
+
+  const booked = await bookViaApi(page, { checkIn: isoDaysFromToday(72), checkOut: isoDaysFromToday(73), roomId: await roomId("Coral Room") });
+  await page.goto(booked.json.manageUrl);
+  await expect(page.getByText("Balance at property")).toBeVisible();
+  await expect(page.getByText(/GST/)).toHaveCount(0);
 });
 
 test("TC-E2E-14 invalid stays are refused by the API", async ({ page }) => {
