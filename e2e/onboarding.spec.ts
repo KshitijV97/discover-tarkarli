@@ -62,7 +62,7 @@ test("TC-E2E-51 a business applies, fixes what was asked, is approved and goes l
   await page.getByRole("link", { name: "Open your console" }).click();
   await expect(page.getByRole("heading", { name })).toBeVisible();
   await page.goto("/account");
-  await expect(page.getByRole("heading", { name: "Passkeys" })).toBeVisible();
+  await expect(page.locator("summary", { hasText: "Fingerprint or face sign-in" })).toBeVisible();
   await page.goto("/console");
   await page.getByRole("link", { name: "View public page" }).click();
   await expect(page).toHaveURL(/\/local\/sai-boat-trips-/);

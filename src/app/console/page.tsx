@@ -54,7 +54,6 @@ export default async function ConsolePage() {
       {user.platformAdmin && (
         <p className="mt-8 text-sm"><Link href="/admin/partners" className="font-semibold text-primary underline">List or hide Partners</Link> · <Link href="/admin/team" className="font-semibold text-primary underline">Invite people</Link></p>
       )}
-      <p className="mt-8 text-sm text-muted">Sign in faster next time: <Link href="/account#security" className="font-semibold text-primary underline">add a passkey</Link>.</p>
     </div>
   );
 }

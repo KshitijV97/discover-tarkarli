@@ -46,32 +46,37 @@ export default async function AccountPage({ searchParams }: { searchParams: { de
       </div>
       {searchParams.denied && <p className="mt-6 rounded-md bg-warning/10 p-3 text-sm">That page is for staff only.</p>}
 
-      {isPartner && (
-        <section id="security" className="mt-10 max-w-xl">
-          <h2 className="text-xl font-semibold">Passkeys</h2>
-          <p className="mt-1 text-sm text-muted">Sign in with your fingerprint, face or phone screen lock instead of typing a code. Your authenticator app keeps working as a backup.</p>
-          {passkeys.length > 0 && (
-            <ul className="mt-4 divide-y divide-border rounded-card border border-border bg-surface" aria-label="Your passkeys">
-              {passkeys.map((p) => (
-                <li key={p.id} className="flex items-center justify-between gap-3 p-4">
-                  <div>
-                    <p className="font-medium">{p.name}</p>
-                    <p className="text-xs text-muted">Added {dayOf(p.createdAt)}{p.lastUsedAt ? ` · last used ${dayOf(p.lastUsedAt)}` : ""}</p>
-                  </div>
-                  <form action={removePasskeyAction}>
-                    <input type="hidden" name="id" value={p.id} />
-                    <button type="submit" className="min-h-11 rounded-pill border border-border px-4 text-sm font-semibold hover:bg-surface-muted">Remove</button>
-                  </form>
-                </li>
-              ))}
-            </ul>
-          )}
-          <div className="mt-4"><AddPasskey /></div>
-        </section>
-      )}
-
       <Section title="Upcoming stays" empty="No upcoming stays." bookings={upcoming} cta />
       {past.length > 0 && <Section title="Past & cancelled" bookings={past} />}
+
+      {isPartner && (
+        <details className="mt-12 max-w-xl border-t border-border">
+          <summary className="flex min-h-12 cursor-pointer items-center justify-between gap-3 text-sm text-muted">
+            <span className="font-semibold">Fingerprint or face sign-in</span>
+            <span>{passkeys.length ? `On for ${passkeys.length} ${passkeys.length === 1 ? "device" : "devices"}` : "Off"}</span>
+          </summary>
+          <div id="security" className="pb-4">
+            <p className="text-sm text-muted">Optional. Turn it on once on each phone or laptop you use. Your other ways to sign in keep working.</p>
+            {passkeys.length > 0 && (
+              <ul className="mt-3 divide-y divide-border rounded-card border border-border bg-surface" aria-label="Devices with fingerprint sign-in">
+                {passkeys.map((p) => (
+                  <li key={p.id} className="flex items-center justify-between gap-3 px-4 py-2">
+                    <div>
+                      <p className="text-sm font-medium">{p.name}</p>
+                      <p className="text-xs text-muted">Added {dayOf(p.createdAt)}{p.lastUsedAt ? ` · last used ${dayOf(p.lastUsedAt)}` : ""}</p>
+                    </div>
+                    <form action={removePasskeyAction}>
+                      <input type="hidden" name="id" value={p.id} />
+                      <button type="submit" className="min-h-11 rounded-pill border border-border px-4 text-sm font-semibold hover:bg-surface-muted">Remove</button>
+                    </form>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <div className="mt-3"><AddPasskey /></div>
+          </div>
+        </details>
+      )}
     </div>
   );
 }

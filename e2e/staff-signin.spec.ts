@@ -80,7 +80,7 @@ test("TC-E2E-42 platform admin sees every Partner and the Partners switch @sanit
   await expect(page.getByRole("heading", { name: "Partners", level: 1 })).toBeVisible();
 });
 
-test("TC-E2E-43 add a passkey, sign in with it alone, then remove it @sanity", async ({ page, context, browserName }) => {
+test("TC-E2E-43 turn on fingerprint sign-in, use it alone, then remove it @sanity @mobile", async ({ page, context, browserName }) => {
   test.skip(browserName !== "chromium", "virtual authenticator is a Chromium DevTools feature");
   const cdp = await context.newCDPSession(page);
   await cdp.send("WebAuthn.enable");
@@ -93,23 +93,35 @@ test("TC-E2E-43 add a passkey, sign in with it alone, then remove it @sanity", a
   await signInWithCode(page, email, secret);
   await expect(page).toHaveURL(/\/console$/);
 
-  await page.goto("/account#security");
-  await page.getByLabel(/Name it/).fill("E2E laptop");
-  await page.getByRole("button", { name: "Add a passkey" }).click();
-  await expect(page.getByText("Passkey added")).toBeVisible();
-  await expect(page.getByRole("list", { name: "Your passkeys" }).getByText("E2E laptop")).toBeVisible();
+  // Out of the way until wanted: no nudge in the console, and a closed row on the account page.
+  await expect(page.getByRole("link", { name: /passkey|fingerprint/i })).toHaveCount(0);
+  await page.goto("/account");
+  const row = page.locator("summary", { hasText: "Fingerprint or face sign-in" });
+  const add = page.getByRole("button", { name: "Use fingerprint or face on this device" });
+  await expect(row).toContainText("Off");
+  await expect(add).toBeHidden();
+  await row.click();
 
-  // Signed out, the passkey alone signs back in: no email, no code.
+  // The browser is asked for this device's own sensor, not a QR code or a security key.
+  const [res] = await Promise.all([page.waitForResponse("**/api/passkey/register/options"), add.click()]);
+  expect((await res.json()).options).toMatchObject({ hints: ["client-device"], authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required" } });
+  await expect(page.getByText("Done. Next time")).toBeVisible();
+  await expect(row).toContainText("On for 1 device");
+  const devices = page.getByRole("list", { name: "Devices with fingerprint sign-in" });
+  await expect(devices.getByRole("listitem")).toHaveCount(1);
+
+  // Signed out, the fingerprint alone signs back in: no email, no code.
   await context.clearCookies();
   await page.goto("/signin");
-  await page.getByRole("button", { name: "Sign in with a passkey" }).click();
+  await page.getByRole("button", { name: "Sign in with fingerprint or face" }).click();
   await expect(page).toHaveURL(/\/console$/);
   const [pk] = await withDb((sql) => sql`select p.last_used_at from passkeys p join users u on u.id = p.user_id where u.email = ${email}`);
   expect(pk.last_used_at).not.toBeNull();
 
-  await page.goto("/account#security");
-  await page.getByRole("list", { name: "Your passkeys" }).getByRole("button", { name: "Remove" }).click();
-  await expect(page.getByRole("list", { name: "Your passkeys" })).toHaveCount(0);
+  await page.goto("/account");
+  await row.click();
+  await devices.getByRole("button", { name: "Remove" }).click();
+  await expect(devices).toHaveCount(0);
 });
 
 test("TC-E2E-44 wrong codes are refused, a used setup link is dead, and a code works only once", async ({ page }) => {

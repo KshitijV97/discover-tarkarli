@@ -58,7 +58,7 @@ export default async function SetupPage({ params }: { params: { token: string } 
           <div className="mt-3"><SetupCodeForm token={params.token} /></div>
         </li>
       </ol>
-      <p className="mt-10 text-xs text-muted">After this you can add a passkey from your account page, so you can sign in with your fingerprint or face.</p>
+      <p className="mt-10 text-xs text-muted">Later, you can turn on fingerprint or face sign-in from your account page.</p>
     </div>
   );
 }

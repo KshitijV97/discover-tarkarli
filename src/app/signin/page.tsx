@@ -65,7 +65,7 @@ export default async function SignInPage({ searchParams }: { searchParams: { cal
 
           <section aria-labelledby="staff-signin" className="mt-10 rounded-card border border-border bg-surface p-5 shadow-card">
             <h2 id="staff-signin" className="text-lg font-semibold">Partner and staff sign-in</h2>
-            <p className="mt-1 text-sm text-muted">For businesses on Discover Tarkarli and their teams. A passkey is quickest once you have added one from your account page.</p>
+            <p className="mt-1 text-sm text-muted">For businesses on Discover Tarkarli and their teams. To use your fingerprint or face, first turn it on from your account page.</p>
             <div className="mt-4 space-y-4">
               <PasskeySignIn callbackUrl={staffCallbackUrl} />
               {googleEnabled && (
