@@ -1,4 +1,6 @@
+import { spawnSync } from "node:child_process";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import postgres from "postgres";
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
@@ -63,5 +65,34 @@ describe("copyDatabase", () => {
       await expect(copyDatabase(t.sql, target, { replace: true })).rejects.toThrow(/rooms/);
       expect(await target`select 1 from bookings`).toHaveLength(1);
     } finally { await target.unsafe("alter table rooms drop column extra"); }
+  });
+});
+
+describe("scripts/move-steps.mjs around the copy", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "move-steps-"));
+  afterAll(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const step = (mode: string) => {
+    const r = spawnSync(process.execPath, ["scripts/move-steps.mjs", mode, dir], { encoding: "utf8" });
+    return { ok: r.status === 0, text: `${r.stdout}${r.stderr}` };
+  };
+
+  it("TC-OPS-15 notices rows that reach the old database late, and refuses to erase new ones", async () => {
+    const at = (schema: string) => { const u = new URL(inject("testDatabaseUrl")); u.searchParams.set("search_path", `${schema},public`); return u.href; };
+    fs.writeFileSync(path.join(dir, ".env.move.local"), `OLD_DATABASE_URL=${at(t.schema)}\nNEW_DATABASE_URL=${at(TARGET)}\n`);
+    await seedSource();
+    expect(step("snapshot").ok).toBe(true);
+    await copyDatabase(t.sql, target, { replace: true });
+    expect(step("safe").ok).toBe(true);
+    expect(step("compare")).toMatchObject({ ok: true, text: expect.stringContaining("nothing was left behind") });
+
+    await t.sql`insert into usage_events (partner_id, meter, channel, src, dedupe_key) values (${GT}, 'enquiry_click', 'call', 'card', 'k3')`;
+    expect(step("compare")).toMatchObject({ ok: true, text: expect.stringContaining("usage_events") });
+    await t.sql`update bookings set guest_name = 'Changed'`;
+    const late = step("compare");
+    expect(late).toMatchObject({ ok: false, text: expect.stringContaining("bookings") });
+    expect(late.text).not.toMatch(/Changed|postgres:/);
+
+    await target`insert into users (email) values ('new@example.com')`;
+    expect(step("safe")).toMatchObject({ ok: false, text: expect.stringContaining("1 new rows in users") });
   });
 });

@@ -100,7 +100,7 @@ The forwarder's free plan allows [100,000 requests a day](https://developers.clo
 
 **Roll back:** `gcloud run services update-traffic site --region asia-south1 --to-revisions <revision>=100`.
 
-**Moving the data** (`scripts/move-region.mjs`): copies photos, then every table in one transaction, compares each table with the original, and points photo links at the new project. It only reads the old project, and refuses to overwrite bookings unless given `--replace`.
+**Moving the data** (`scripts/move-region.mjs`): copies photos, then every table in one transaction, compares each table with the original, and points photo links at the new project. It only reads the old project, and refuses to overwrite bookings unless given `--replace`. `scripts/move-steps.mjs` holds the checks around it, and the owner runs both from a runbook.
 
 ## Choosing plans for a commercial site
 Read from the providers' own pages on 2026-12-22. **Chosen: Google Cloud Run in Mumbai** (ADR 035).
