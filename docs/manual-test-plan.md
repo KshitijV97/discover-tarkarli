@@ -210,6 +210,7 @@ Run after every deploy. Cases are marked **S** below; this is the checklist:
 | TC-STF-39 to 42 | Passkey challenges work once and are capped; people see only their own passkeys and Partners | N | int |
 | TC-STF-50 to 52, 58 | Invite form rules and wording, passkey error messages, and account email off until configured | N | unit |
 | TC-STF-60 | A saved passkey is named after the device (iPhone, Mac, Android phone…) | N | unit |
+| TC-STF-61 | After sign-in, Partners land on the console, staff on admin, guests where they were | S | unit |
 | TC-STF-53 to 57 | Inviting, Google on an invited email, listing, and removing people on `/admin/team` | S | int |
 
 ### F-ONB · Partner onboarding
@@ -387,6 +388,7 @@ Run with `npm run e2e:sanity` (S, required to merge) and `npm run e2e` (all). Th
 | TC-E2E-49 | Platform admin invites someone from `/admin/team`; they set up and sign in; Remove takes access away (desktop and phone) | S |
 | TC-E2E-50 | Only platform admins open `/admin/team` | N |
 | TC-E2E-51 | A business applies, saves, fixes mistakes, is asked for changes, is approved; console, passkey section, public page and WhatsApp button work (desktop and phone) | S |
+| TC-E2E-56 | A Partner account lands on its console and is not shown a guest's empty bookings page; a guest still is (desktop and phone) | N |
 | TC-E2E-52 | Applying needs a sign-in; reviewing needs a platform admin | N |
 | TC-E2E-53 | A Partner without GST registration never shows or adds GST | N |
 

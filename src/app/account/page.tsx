@@ -13,7 +13,7 @@ import { listPasskeys, loadAccess } from "@/lib/server/platform-staff-auth";
 import { AddPasskey } from "@/components/auth/AddPasskey";
 import { removePasskeyAction } from "@/components/auth/actions";
 
-export const metadata: Metadata = { title: "My bookings", robots: { index: false } };
+export const metadata: Metadata = { title: "Your account", robots: { index: false } };
 export const dynamic = "force-dynamic";
 
 const STATUS: Record<string, string> = {
@@ -30,6 +30,7 @@ export default async function AccountPage({ searchParams }: { searchParams: { de
     loadAccess(user.id), // fresh, so a newly approved Partner can add a passkey without signing in again
   ]);
   const isPartner = !!access && hasConsole(access);
+  const isStaff = isPartner || access?.envRole === "staff";
   const dayOf = (d: Date) => formatDate(todayInTz(settings.property.timezone, d));
   const today = new Date().toISOString().slice(0, 10);
   const upcoming = bookings.filter((b) => b.checkOut >= today && !["cancelled", "expired"].includes(b.status));
@@ -46,7 +47,18 @@ export default async function AccountPage({ searchParams }: { searchParams: { de
       </div>
       {searchParams.denied && <p className="mt-6 rounded-md bg-warning/10 p-3 text-sm">That page is for staff only.</p>}
 
-      <Section title="Upcoming stays" empty="No upcoming stays." bookings={upcoming} cta />
+      {isStaff && (
+        <section className="mt-8 max-w-xl rounded-card border border-border bg-surface p-5 shadow-card">
+          <h2 className="text-lg font-semibold">{isPartner ? "This is a Partner account" : "This is a staff account"}</h2>
+          <p className="mt-1 text-sm text-muted">{isPartner ? "Bookings, prices, photos and your listing are in the console." : "Bookings are in the admin area."}</p>
+          <Link href={isPartner ? "/console" : "/admin"} className="mt-4 inline-flex min-h-12 w-full items-center justify-center rounded-pill bg-primary px-6 font-semibold text-primary-foreground transition hover:bg-primary/90 sm:w-auto">
+            {isPartner ? "Open the console" : "Open admin"}
+          </Link>
+        </section>
+      )}
+
+      {/* A Partner sees stays only if they have booked some themselves. */}
+      {(!isStaff || upcoming.length > 0) && <Section title={isStaff ? "Stays you booked" : "Upcoming stays"} empty="No upcoming stays." bookings={upcoming} cta />}
       {past.length > 0 && <Section title="Past & cancelled" bookings={past} />}
 
       {isPartner && (

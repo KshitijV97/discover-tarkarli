@@ -17,3 +17,15 @@ export const isStaff = (role: UserRole | undefined) => role === "staff" || role 
 export function safeCallbackUrl(url: string | null | undefined, fallback = "/account"): string {
   return url && url.startsWith("/") && !url.startsWith("//") && !url.startsWith("/\\") ? url : fallback;
 }
+
+/** A Partner, their staff or a platform admin, as opposed to a guest who books stays. */
+export const worksHere = (u: { role: UserRole; console?: boolean }) => u.console === true || u.role !== "guest";
+
+/**
+ * Where someone lands after signing in. Guests go back to the page they came from. Partners and staff go to
+ * their work, unless they were on their way to a particular page.
+ */
+export function landingFor(u: { role: UserRole; console?: boolean }, callbackUrl: string): string {
+  if (!worksHere(u) || (callbackUrl !== "/" && callbackUrl !== "/account")) return callbackUrl;
+  return u.console ? "/console" : "/admin";
+}

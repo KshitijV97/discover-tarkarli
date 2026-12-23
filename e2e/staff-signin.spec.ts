@@ -233,3 +233,23 @@ test("TC-E2E-50 only platform admins can open the Team page", async ({ page, con
   await page.goto("/admin/team");
   await expect(page).toHaveURL(/\/account\?denied=1/);
 });
+
+test("TC-E2E-56 a Partner account lands on its console, not on a guest's bookings page @mobile", async ({ page, context }) => {
+  await signInAs(context, "admin");
+  await page.goto("/signin");
+  await expect(page).toHaveURL(/\/console$/);
+  await page.goto("/account");
+  await expect(page.getByRole("link", { name: "Open the console" })).toBeVisible();
+  await expect(page.getByText("Upcoming stays")).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Plan a stay" })).toHaveCount(0);
+
+  // A guest of its own: the shared one becomes a Partner in the onboarding test.
+  const email = uniqueEmail("plain-guest");
+  const [{ id }] = await withDb((sql) => sql<{ id: string }[]>`insert into users (email, name) values (${email}, 'Plain Guest') returning id`);
+  await context.clearCookies();
+  await signInAs(context, { id, email, name: "Plain Guest", role: "guest" });
+  await page.goto("/signin");
+  await expect(page).toHaveURL(/\/account$/);
+  await expect(page.getByText("Upcoming stays")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Open the console" })).toHaveCount(0);
+});

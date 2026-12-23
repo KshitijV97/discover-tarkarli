@@ -7,7 +7,7 @@ import { signInWithGoogle } from "@/components/site/actions";
 import { privacy } from "@/content/privacy";
 import { site } from "@/content/site";
 import { img } from "@/lib/images";
-import { safeCallbackUrl } from "@/lib/auth/roles";
+import { landingFor, safeCallbackUrl } from "@/lib/auth/roles";
 import { Reveal } from "@/components/fx/Reveal";
 import { PasskeySignIn } from "@/components/auth/PasskeySignIn";
 import { TotpSignInForm } from "@/components/auth/TotpSignInForm";
@@ -24,7 +24,10 @@ export default async function SignInPage({ searchParams }: { searchParams: { cal
   const callbackUrl = safeCallbackUrl(searchParams.callbackUrl);
   // Staff sign-in lands on the console unless a page sent them here.
   const staffCallbackUrl = safeCallbackUrl(searchParams.callbackUrl, "/console");
-  if (await getSessionUser()) redirect(callbackUrl);
+  const user = await getSessionUser();
+  if (user) redirect(landingFor(user, callbackUrl));
+  // Google comes back here first, because only then do we know whether this is a guest or a Partner.
+  const googleCallbackUrl = `/signin?callbackUrl=${encodeURIComponent(callbackUrl)}`;
   const error = searchParams.error ? ERRORS[searchParams.error] ?? "Sign-in failed. Please try again." : null;
 
   return (
@@ -53,7 +56,7 @@ export default async function SignInPage({ searchParams }: { searchParams: { cal
           <div className="mt-8 space-y-3">
             {googleEnabled ? (
               <form action={signInWithGoogle}>
-                <input type="hidden" name="callbackUrl" value={callbackUrl} />
+                <input type="hidden" name="callbackUrl" value={googleCallbackUrl} />
                 <button className="flex min-h-12 w-full items-center justify-center gap-3 rounded-pill border border-border bg-surface px-5 font-semibold shadow-card transition hover:-translate-y-0.5 hover:shadow-raised">
                   <GoogleIcon /> Continue with Google
                 </button>

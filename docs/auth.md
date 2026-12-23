@@ -63,6 +63,8 @@ Add `--base https://discovertarkarli.com` when inviting someone on production (a
 
 **Rules:** a code works once; five wrong codes in a row pause code sign-in for 15 minutes (a passkey still works); a passkey made on one site (for example a Vercel preview) works only on that site; TOTP secrets are encrypted with a key derived from `AUTH_SECRET`, so changing `AUTH_SECRET` means inviting everyone again. **Remove access** on `/admin/team`; it applies on the next page load.
 
+**After signing in** (any method), a Partner or platform admin lands on `/console` and allow-listed staff on `/admin`, unless they were on their way to a particular page. Guests go back to where they were. A Partner's `/account` leads to the console and lists stays only if they booked some.
+
 **Partners who apply themselves** need no invite: they sign in with Google, apply at `/partners/apply`, and approval gives that account the owner role (ADR 030).
 
 ## TODO: Set up Google sign-in
