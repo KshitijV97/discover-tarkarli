@@ -86,10 +86,10 @@ Switch the dashboard to **Live Mode** → generate live keys → replace `RAZORP
 Agents hand over a runbook for each stage. Each one leaves a working site.
 
 - [ ] 1. **Google Cloud and sign-in.** Business Google account, project, billing, spend cap, OAuth client. Google sign-in goes live on the current site.
-- [ ] 2. **Database.** New Supabase project in Mumbai, copy the data and photos, and point the current site at it. From here there is one database, so no booking can be lost in later stages.
+- [ ] 2. **Database.** New Supabase project in Mumbai, copy the data and photos, and point the current site at it. The current site's functions move from Tokyo to Mumbai in the same step, so they stay next to the database. From here there is one database, so no booking can be lost in later stages.
 - [ ] 3. **Site.** Apply `infra/gcp`, deploy from `main`, and test on Google's own address while the current site stays up.
 - [ ] 4. **Domain.** Move DNS for discovertarkarli.com to Cloudflare and apply `infra/edge`. above.com must allow custom nameservers first (its account verification).
-- [ ] 5. **Close down.** After a quiet week: remove the Vercel project, pause and then delete the Tokyo Supabase project.
+- [ ] 5. **Close down.** After a quiet week: remove the Vercel project, pause and then delete the two old Supabase projects (one holds the database, the other the photos).
 
 **Good to know**
 - Home and office Wi-Fi may block the database ports (5432 and 6543). Use a phone hotspot for stage 2.
