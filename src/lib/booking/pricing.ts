@@ -7,11 +7,21 @@ import { rupeesToPaise, taxOn, type Paise } from "@/lib/money";
 import type { AppSettings } from "@/lib/settings";
 import type { MealLine } from "./meals";
 
-/** GST slab for a room based on its nightly tariff. */
+/** Shape of a GSTIN: state code, PAN, entity number, Z, check character. */
+export const isGstin = (v: string) => /^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(v);
+
+/** Only a GST-registered (regular) Partner may charge GST. Unregistered and composition Partners never do. */
+export const chargesGst = (settings: AppSettings) => settings.tax.profile === "regular" && isGstin(settings.property.gstin);
+
+/** GST slab for a room based on its nightly tariff; 0 when the Partner doesn't charge GST. */
 export function roomGstRate(pricePerNight: Paise, settings: AppSettings): number {
+  if (!chargesGst(settings)) return 0;
   const t = settings.tax;
   return pricePerNight <= rupeesToPaise(t.roomThreshold) ? t.roomRateLow : t.roomRateHigh;
 }
+
+/** GST on meals; 0 when the Partner doesn't charge GST. */
+export const foodGstRate = (settings: AppSettings) => (chargesGst(settings) ? settings.tax.foodRate : 0);
 
 export interface RoomPriceInput {
   roomId: string;
