@@ -1,8 +1,8 @@
 # Deployment
 
-Today: **Vercel** (Next.js app) + **Supabase** (Postgres). Both free tier.
+Today: **Vercel** (Next.js app) + **Supabase** (Postgres), both in Tokyo. **Moving to Google Cloud Run + Supabase, both in Mumbai** (ADR 035): see [Google Cloud in Mumbai](#google-cloud-in-mumbai). Sections 1 to 4 describe the Vercel setup and go away once the move is done.
 
-> Current regions: Vercel functions in **Tokyo (`hnd1`)**, Supabase in **Tokyo (`ap-northeast-1`)**. Moving both to Mumbai is a TODO; see the [owner checklist](owner-checklist.md#hosting-move-to-mumbai).
+> Regions: `vercel.json` sets where the functions run, and the Supabase project sets where the data lives. Both are Tokyo until stage 2 of the [move](owner-checklist.md#hosting-move-to-mumbai), and Mumbai after it.
 
 ## 1. Supabase (database)
 1. Create a project at supabase.com — region **Mumbai (ap-south-1)** for Indian guests. Save the DB password.
@@ -70,8 +70,40 @@ Production lives at **discovertarkarli.com** for now. `golden-tide-retreat.verce
 - Fill `settings.property` (phone, address, GSTIN) and notification recipients.
 - Smoke test: make a booking, check `notifications` table.
 
+## Google Cloud in Mumbai
+One Google Cloud project, one region (`asia-south1`), nothing always on. All of it is code in `infra/`, applied with [OpenTofu](https://opentofu.org).
+
+```
+visitor → Cloudflare forwarder (infra/edge) → Cloud Run "site" → Supabase Postgres and photos
+                                              Cloud Run jobs: "migrate" (each deploy), "daily" (08:00 IST)
+GitHub main → tests → image → "migrate" → "site"
+```
+
+| Piece | Where | Notes |
+|---|---|---|
+| Site, jobs, schedule, secrets, access, budget alerts | `infra/gcp` | Secrets are created empty. Values are typed in once and never reach git or the state file |
+| Domain | `infra/edge` | Google has no free custom domains in Mumbai. The forwarder only passes requests on; the domain's DNS must be on Cloudflare |
+| Image | `Dockerfile` | Also runs `scripts/migrate.mjs` and `scripts/run-daily.mjs` |
+| Deploys | `deploy` job in `.github/workflows/ci.yml` | Runs on a push to `main` after every test passes. Google trusts this repository's `main` branch by its numeric id, so no key is stored. It is skipped until the repository variable `GCP_PROJECT_ID` exists |
+
+**First set-up:** create the project, link billing, turn on the two services OpenTofu itself needs (`gcloud services enable cloudresourcemanager.googleapis.com serviceusage.googleapis.com`) and create a versioned bucket `<project id>-tofu-state`. Put `project_id`, `billing_account`, `admin_emails`, `google_client_id` and `supabase_url` in `infra/gcp/prod.auto.tfvars` (git-ignored). Then `tofu init -backend-config="bucket=<project id>-tofu-state"` and `tofu apply`; give each secret a value; set `run_site = true` and apply again. Copy the `github_variables` output into the repository's variables, plus `MEDIA_BASE_URL` (the new public photo folder), and push to `main`.
+
+**Limits on use and spending:**
+| Limit | Set in | Stops spending? |
+|---|---|---|
+| At most 2 copies of the site, 40 requests each, 60 seconds a request, nothing running when idle | `infra/gcp` | Yes, by capping how fast it can grow |
+| [Spend cap](https://docs.cloud.google.com/billing/docs/how-to/budgets-spend-caps) on Cloud Run | Billing → Budgets, by hand | Yes: it **pauses the site** until next month or until lifted. It is not instant, and what was used before it acts is billed |
+| Alerts at 50, 90 and 100 percent, and when the forecast passes 100 | `infra/gcp` | No, email only |
+| Old images deleted, three kept | `infra/gcp` | Keeps storage in the free allowance |
+
+The forwarder's free plan allows [100,000 requests a day](https://developers.cloudflare.com/workers/platform/pricing/), and every image or script the site itself serves counts. Past that, visitors see an error until midnight UTC.
+
+**Roll back:** `gcloud run services update-traffic site --region asia-south1 --to-revisions <revision>=100`.
+
+**Moving the data** (`scripts/move-region.mjs`): copies photos, then every table in one transaction, compares each table with the original, and points photo links at the new project. It only reads the old project, and refuses to overwrite bookings unless given `--replace`. `scripts/move-steps.mjs` holds the checks around it, and the owner runs both from a runbook.
+
 ## Choosing plans for a commercial site
-Read from the providers' own pages on 2026-12-22; check again before deciding ([owner checklist](owner-checklist.md) O-12).
+Read from the providers' own pages on 2026-12-22. **Chosen: Google Cloud Run in Mumbai** (ADR 035).
 
 | Host | Commercial use on the free plan | What to know |
 |---|---|---|
@@ -79,7 +111,8 @@ Read from the providers' own pages on 2026-12-22; check again before deciding ([
 | Google Cloud Run | No ban found on the pages read | [2 million requests a month free](https://cloud.google.com/run/pricing), but needs a billing account, a container build and a scheduler for the daily job. Free [domain mapping](https://docs.cloud.google.com/run/docs/mapping-custom-domains) works in Tokyo and Singapore, not Mumbai, and Google calls it a preview that is not production-ready; the supported route is a load balancer at about $18 a month |
 | Netlify Free | [Yes](https://www.netlify.com/blog/introducing-netlify-free-plan) | Functions run in Ohio unless you pay, far from guests and the database. [300 credits a month](https://docs.netlify.com/manage/accounts-and-billing/billing/billing-for-credit-based-plans/how-credits-work/), 15 per production deploy; when they run out the site goes offline |
 | Render Free | [Not for production](https://render.com/docs/free) | Sleeps after 15 idle minutes and takes about a minute to wake |
-| Cloudflare Workers Free | No ban found | [10 ms of processor time per request](https://developers.cloudflare.com/workers/platform/limits/), which server-rendered pages can exceed. Photo processing would need another home |
+| Cloudflare Workers Free | No ban found | [10 ms of processor time per request](https://developers.cloudflare.com/workers/platform/limits/), which server-rendered pages can exceed. Photo processing would need another home. Used only as the forwarder |
+| Northflank Sandbox | [Terms](https://northflank.com/legal/terms) rule out commercial use they have not approved | Nearest [region](https://northflank.com/docs/v1/application/run/deploy-to-a-region) is Delhi |
 
 **Supabase Free**: no ban on commercial use found in the parts of its [terms](https://supabase.com/terms) that were read. It [pauses](https://supabase.com/docs/guides/platform/free-project-pausing) a project after 7 days of low activity, has [no backups](https://supabase.com/docs/guides/platform/backups), and includes [500 MB of database, 1 GB of files and 5 GB of traffic](https://supabase.com/pricing.md). An uploaded photo is stored at five sizes, so files and photo traffic are the first limits to watch.
 

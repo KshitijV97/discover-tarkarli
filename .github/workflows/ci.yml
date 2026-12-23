@@ -7,7 +7,8 @@ on:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # A newer push may replace a pull request's run, but never stop a deploy halfway.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   # Required to merge (branch protection on main): "Unit tests and build" and "E2E sanity".
@@ -160,3 +161,82 @@ jobs:
             playwright-report/
             test-results/
           retention-days: 7
+
+  container:
+    name: Container and hosting setup
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: golden_tide
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the image that production runs
+        run: docker build -t site --build-arg NEXT_PUBLIC_SITE_URL=https://discovertarkarli.com .
+      - name: Migrate, start and check it
+        env:
+          # Throwaway CI values only.
+          DATABASE_URL: postgres://postgres:postgres@localhost:5432/golden_tide
+          AUTH_SECRET: ci-only-not-a-secret
+        run: |
+          docker run --rm --network host -e DATABASE_URL site node scripts/migrate.mjs
+          docker run -d --name site --network host -e DATABASE_URL -e AUTH_SECRET site
+          for i in $(seq 1 30); do curl -sf -o /dev/null http://localhost:8080/ && break; sleep 1; done
+          node scripts/smoke.mjs http://localhost:8080 || { docker logs site; exit 1; }
+      - uses: opentofu/setup-opentofu@v2
+        with:
+          tofu_version: 1.13.12
+      - name: Check the hosting code
+        run: |
+          tofu fmt -check -recursive infra
+          for d in infra/gcp infra/edge; do tofu -chdir=$d init -backend=false -input=false -lockfile=readonly && tofu -chdir=$d validate; done
+
+  # Production. Runs only for a push to main, after every other job is green, and only once hosting is
+  # set up (docs/deployment.md). Google accepts this repository's main branch and nothing else: no key is stored.
+  deploy:
+    name: Deploy to Mumbai
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.GCP_PROJECT_ID != ''
+    needs: [check, integration, e2e-sanity, e2e-regression, container]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # Never cut a deploy short: a newer one waits its turn.
+    concurrency:
+      group: production
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      REGION: ${{ vars.GCP_REGION }}
+      REGISTRY: ${{ vars.GCP_REGION }}-docker.pkg.dev
+      IMAGE: ${{ vars.GCP_REGION }}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/site/site:${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: google-github-actions/auth@v3
+        with:
+          project_id: ${{ vars.GCP_PROJECT_ID }}
+          workload_identity_provider: ${{ vars.GCP_WIF }}
+          service_account: ${{ vars.GCP_DEPLOYER }}
+      - name: Build and store the image
+        env:
+          MEDIA_BASE: ${{ vars.MEDIA_BASE_URL }}
+        run: |
+          gcloud auth configure-docker "$REGISTRY" --quiet
+          docker build -t "$IMAGE" --build-arg NEXT_PUBLIC_SITE_URL=https://discovertarkarli.com --build-arg NEXT_PUBLIC_MEDIA_BASE_URL="$MEDIA_BASE" .
+          docker push "$IMAGE"
+      - name: Apply migrations, then switch the site over
+        run: |
+          gcloud run jobs update migrate --region "$REGION" --image "$IMAGE" --quiet
+          gcloud run jobs execute migrate --region "$REGION" --wait
+          gcloud run jobs update daily --region "$REGION" --image "$IMAGE" --quiet
+          gcloud run services update site --region "$REGION" --image "$IMAGE" --quiet
+      - name: Check the live site
+        run: node scripts/smoke.mjs "$(gcloud run services describe site --region "$REGION" --format 'value(status.url)')"

@@ -286,6 +286,9 @@ Run after every deploy. Cases are marked **S** below; this is the checklist:
 | TC-MEDIA-03, 14 | Storage uploads, deletes and never leaks its key; uploaded photos are served at their stored sizes (unit) | N |
 | TC-MEDIA-04 to 08 | Photos are public at once and audited, never cross Partners, lose every size when removed, can be ordered, and stop at 12 (integration) | S |
 | TC-MEDIA-11, 12 | A failed upload leaves nothing half-saved; photos and an open text edit do not clash (integration) | N |
+| TC-OPS-10 to 13 | Moving the data copies every row and photo exactly, points photo links at the new place, never writes to the old one, and never overwrites bookings unless told to (unit and integration) | S |
+| TC-OPS-14 | The domain forwarder keeps the real address, visitor and cookies, and never shows the hosting address (unit) | N |
+| TC-OPS-15 to 17 | During the move: late changes in the old database are noticed, new rows in Mumbai are never erased, and wrong addresses or keys are refused (unit and integration) | S |
 | TC-LST-21 | A saved edit is public at once, touches no other Partner and is audited (integration) | S |
 | TC-LST-22 | A save from an out-of-date screen is refused (integration) | N |
 | TC-LST-23 | Mistakes are named and nothing is saved (integration) | N |
