@@ -4,7 +4,7 @@
 export function Stepper({
   value, min = 0, max, onChange, disabled, label,
 }: { value: number; min?: number; max: number; onChange: (v: number) => void; disabled?: boolean; label: string }) {
-  const btn = "grid h-9 w-9 place-items-center rounded-pill border border-border bg-surface text-lg leading-none text-foreground transition hover:bg-surface-muted disabled:opacity-40 disabled:hover:bg-surface";
+  const btn = "grid h-11 w-11 place-items-center rounded-pill border border-border bg-surface text-lg leading-none text-foreground transition hover:bg-surface-muted disabled:opacity-40 disabled:hover:bg-surface";
   return (
     <div className="inline-flex items-center gap-2" role="group" aria-label={label}>
       <button type="button" className={btn} aria-label={`Decrease ${label}`} disabled={disabled || value <= min} onClick={() => onChange(value - 1)}>−</button>

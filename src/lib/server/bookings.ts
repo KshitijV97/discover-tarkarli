@@ -172,7 +172,7 @@ async function loadBooking(sql: Tx | Sql<{}>, where: { token?: string; id?: stri
     : await sql<BookingRow[]>`select * from bookings where id = ${where.id!} ${lock}`;
   if (!b) return null;
   const rooms = await sql<{ room_id: string; name: string; guests: number; price_per_night: string; gst_rate: string }[]>`
-    select br.room_id, r.name, br.guests, br.price_per_night, br.gst_rate
+    select br.room_id, case when r.room_type = '' then r.name else r.room_type || ' (' || r.name || ')' end as name, br.guests, br.price_per_night, br.gst_rate
     from booking_rooms br join rooms r on r.id = br.room_id
     where br.booking_id = ${b.id} order by r.sort_order`;
   const meals = await sql<{ date: ISODate; meal_type: MealType; quantity: number; price_at_booking: string; gst_rate: string; included_free: boolean }[]>`
@@ -286,7 +286,7 @@ export const listBookingsForUser = scoped(async function listBookingsForUser(use
     num_guests: number; total_amount: string; deposit_paid: boolean; rooms: string | null; photo: string | null;
   }[]>`
     select b.reference, b.access_token, b.check_in, b.check_out, b.status, b.num_guests, b.total_amount, b.deposit_paid,
-           (select string_agg(r.name, ', ' order by r.sort_order) from booking_rooms br join rooms r on r.id = br.room_id where br.booking_id = b.id) as rooms,
+           (select string_agg(case when r.room_type = '' then r.name else r.room_type || ' (' || r.name || ')' end, ', ' order by r.sort_order) from booking_rooms br join rooms r on r.id = br.room_id where br.booking_id = b.id) as rooms,
            (select r.photos[1] from booking_rooms br join rooms r on r.id = br.room_id where br.booking_id = b.id order by r.sort_order limit 1) as photo
     from bookings b
     where b.user_id = ${userId} or (${verifiedEmail}::text is not null and lower(b.guest_email) = lower(${verifiedEmail}))

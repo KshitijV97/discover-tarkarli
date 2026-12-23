@@ -6,6 +6,7 @@ import { listActiveMenuItems } from "@/lib/server/menu-repo";
 import { notFound } from "next/navigation";
 import { isPartnerActive } from "@/lib/server/platform-partners-repo";
 import { getSettings } from "@/lib/server/settings-repo";
+import { groupByType } from "@/lib/booking/room-types";
 import { todayInTz } from "@/lib/dates";
 import { Hero } from "@/components/home/Hero";
 import { RoomsShowcase } from "@/components/home/RoomsShowcase";
@@ -23,8 +24,8 @@ export default async function GoldenTidePage() {
       <Stats />
       <section id="rooms" className="scroll-mt-20 pb-20 md:pb-28">
         <div className="container-page">
-          <SectionHeading eyebrow="Rooms" title="Six rooms, each a little different" body="All with air-conditioning, fresh linen, and breakfast included. Swipe to explore." />
-          <RoomsShowcase rooms={rooms} />
+          <SectionHeading eyebrow="Rooms" title="Choose your room" body="All with air-conditioning, fresh linen, and breakfast included. Swipe to explore." />
+          <RoomsShowcase rooms={groupByType(rooms)} />
         </div>
       </section>
       <Experiences />

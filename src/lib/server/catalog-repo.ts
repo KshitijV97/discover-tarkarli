@@ -14,13 +14,13 @@ export class CatalogError extends Error {
 }
 
 export const listAllRooms = scoped(async function listAllRooms(today: string): Promise<AdminRoom[]> {
-  const rows = await partnerSql()<{ id: string; name: string; slug: string; description: string; base_price: string; max_occupancy: number; photos: string[]; amenities: string[]; sort_order: number; active: boolean; upcoming: number }[]>`
-    select r.id, r.name, r.slug, r.description, r.base_price, r.max_occupancy, r.photos, r.amenities, r.sort_order, r.active,
+  const rows = await partnerSql()<{ id: string; name: string; room_type: string; slug: string; description: string; base_price: string; max_occupancy: number; photos: string[]; amenities: string[]; sort_order: number; active: boolean; upcoming: number }[]>`
+    select r.id, r.name, r.room_type, r.slug, r.description, r.base_price, r.max_occupancy, r.photos, r.amenities, r.sort_order, r.active,
            (select count(*)::int from booking_rooms br join bookings b on b.id = br.booking_id
              where br.room_id = r.id and br.blocks_inventory and b.check_out > ${today}) as upcoming
     from rooms r order by r.sort_order, r.name`;
   return rows.map((r) => ({
-    id: r.id, name: r.name, slug: r.slug, description: r.description, basePrice: rupeesToPaise(r.base_price) / 100,
+    id: r.id, name: r.name, roomType: r.room_type, slug: r.slug, description: r.description, basePrice: rupeesToPaise(r.base_price) / 100,
     maxOccupancy: r.max_occupancy, photos: r.photos, amenities: r.amenities, sortOrder: r.sort_order, active: r.active, upcomingBookings: r.upcoming,
   }));
 });
@@ -37,12 +37,12 @@ export const saveRoom = scoped(async function saveRoom(id: string | null, v: Roo
       const price = paiseToRupeesString(Math.round(v.basePrice * 100));
       const [row] = id
         ? await tx<{ id: string }[]>`
-            update rooms set name = ${v.name}, slug = ${v.slug}, description = ${v.description}, base_price = ${price},
+            update rooms set name = ${v.name}, room_type = ${v.roomType}, slug = ${v.slug}, description = ${v.description}, base_price = ${price},
               max_occupancy = ${v.maxOccupancy}, photos = ${v.photos}, amenities = ${v.amenities}, sort_order = ${v.sortOrder}, active = ${v.active}
             where id = ${id} returning id`
         : await tx<{ id: string }[]>`
-            insert into rooms (partner_id, name, slug, description, base_price, max_occupancy, photos, amenities, sort_order, active)
-            values (${currentPartnerId()}, ${v.name}, ${v.slug}, ${v.description}, ${price}, ${v.maxOccupancy}, ${v.photos}, ${v.amenities}, ${v.sortOrder}, ${v.active})
+            insert into rooms (partner_id, name, room_type, slug, description, base_price, max_occupancy, photos, amenities, sort_order, active)
+            values (${currentPartnerId()}, ${v.name}, ${v.roomType}, ${v.slug}, ${v.description}, ${price}, ${v.maxOccupancy}, ${v.photos}, ${v.amenities}, ${v.sortOrder}, ${v.active})
             returning id`;
       if (!row) throw new CatalogError("form", "This room no longer exists.");
       await writeAudit({ actorEmail, action: id ? "room.update" : "room.create", entity: "room", entityId: row.id, detail: { name: v.name, basePrice: v.basePrice, active: v.active } }, tx);

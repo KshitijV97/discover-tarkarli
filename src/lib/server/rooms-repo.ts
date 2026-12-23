@@ -6,6 +6,8 @@ import type { ISODate } from "@/lib/dates";
 export interface Room {
   id: string;
   name: string;
+  /** What guests choose, e.g. "Sea view room"; empty = sold under its own name. */
+  roomType: string;
   slug: string;
   description: string;
   maxOccupancy: number;
@@ -15,19 +17,19 @@ export interface Room {
 }
 
 interface RoomRow {
-  id: string; name: string; slug: string; description: string;
+  id: string; name: string; room_type: string; slug: string; description: string;
   max_occupancy: number; base_price: string; photos: string[]; amenities: string[];
 }
 
 const toRoom = (r: RoomRow): Room => ({
-  id: r.id, name: r.name, slug: r.slug, description: r.description,
+  id: r.id, name: r.name, roomType: r.room_type, slug: r.slug, description: r.description,
   maxOccupancy: r.max_occupancy, basePrice: rupeesToPaise(r.base_price),
   photos: r.photos, amenities: r.amenities,
 });
 
 export const listActiveRooms = scoped(async function listActiveRooms(): Promise<Room[]> {
   const rows = await partnerSql()<RoomRow[]>`
-    select id, name, slug, description, max_occupancy, base_price, photos, amenities
+    select id, name, room_type, slug, description, max_occupancy, base_price, photos, amenities
     from rooms where active order by sort_order, name`;
   return rows.map(toRoom);
 });
@@ -35,7 +37,7 @@ export const listActiveRooms = scoped(async function listActiveRooms(): Promise<
 export const getRoomsByIds = scoped(async function getRoomsByIds(ids: string[]): Promise<Room[]> {
   if (ids.length === 0) return [];
   const rows = await partnerSql()<RoomRow[]>`
-    select id, name, slug, description, max_occupancy, base_price, photos, amenities
+    select id, name, room_type, slug, description, max_occupancy, base_price, photos, amenities
     from rooms where active and id in ${partnerSql()(ids)}`;
   return rows.map(toRoom);
 });

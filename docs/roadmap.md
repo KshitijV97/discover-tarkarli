@@ -96,7 +96,7 @@ Each was a full design doc; recover it from git (see top) before starting. Check
 | **Refunds and GST invoice PDF** | Razorpay refund API on cancel; `InvoiceProvider`, numbering series, SAC codes. | admin (done) |
 | **Phone OTP sign-in** (F-OTP) | India phone OTP next to Google. Parked: wanted only if free, and SMS in India is not (ADR 029). | a free channel |
 | **À la carte ordering and room bill** (F-ALC, F-FOLIO) | In-stay ordering, one room bill, self checkout; shared by the produce shop. | admin |
-| **Room types and channel sync** (F-RTYPE) | `room_types` with a count; bookings assigned to a physical room inside the transaction so the overlap constraint still holds; iCal first, then a channel manager for OTAs. | tenancy |
+| **Room types and channel sync** (F-RTYPE) | Types for guests are built (`rooms.room_type`, set in `/admin/rooms`). Next: assign the physical room inside the transaction, so two guests after the last rooms of a type never need a retry; iCal first, then a channel manager for OTAs. | tenancy |
 | **Third-party activities** (F-ACT) | Operators list parasailing, scuba, kayaking and so on as configurable offers; guests add them to a stay; operator owns price, slots, waiver. A type is data, not code. | tenancy, flags |
 | **Feature flags** | Module registry, `isFeatureOn()`, tenant `/admin/features`, platform console. | tenancy, admin |
 | **Guided walkthroughs and AI assistant** (F-TOUR, F-ASSIST) | Skippable guest and admin tours; assistant for FAQ, availability, quote, booking lookup, owner handoff, per-tenant token budget. Both are flag modules. | flags, tenancy |

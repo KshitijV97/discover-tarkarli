@@ -10,10 +10,11 @@ import { addDays, diffDays, formatDate, type ISODate } from "@/lib/dates";
 import { formatINR } from "@/lib/money";
 import type { AppSettings } from "@/lib/settings";
 import { mealSlots, planMeals, slotKey } from "@/lib/booking/meals";
+import { assignRooms, fitChoice, freeRooms, groupByType, type RoomTypeView, type TypeChoice, type TypedRoom } from "@/lib/booking/room-types";
 import { chargesGst, computeQuote, roomGstRate, type RoomPriceInput } from "@/lib/booking/pricing";
 import { normalizePhone, validateStay } from "@/lib/booking/rules";
 import { DateRangeCalendar } from "./DateRangeCalendar";
-import { RoomCard, type RoomView } from "./RoomCard";
+import { RoomCard } from "./RoomCard";
 import { MealPlanner, valuesToSelections, type MealValues } from "./MealPlanner";
 import { PriceSummary } from "./PriceSummary";
 import { Button } from "@/components/ui/Button";
@@ -24,7 +25,7 @@ const STEPS = ["Dates", "Rooms", "Meals", "Details"] as const;
 type Step = 0 | 1 | 2 | 3;
 
 interface Props {
-  rooms: RoomView[];
+  rooms: TypedRoom[];
   settings: AppSettings;
   today: ISODate;
   serverNow: string;
@@ -44,7 +45,7 @@ export function BookingFlow({ rooms, settings, today, serverNow, initialCheckIn 
   const [freeByNight, setFreeByNight] = useState<Record<ISODate, number>>({});
   const [availableIds, setAvailableIds] = useState<Set<string> | null>(null);
   const [availabilityError, setAvailabilityError] = useState<string | null>(null);
-  const [selected, setSelected] = useState<Record<string, number>>({}); // roomId → guests
+  const [chosen, setChosen] = useState<Record<string, TypeChoice>>({}); // room type → rooms and guests
   const [mealValues, setMealValues] = useState<MealValues>({});
   const [guest, setGuest] = useState({ name: prefill?.name ?? "", phone: "", email: prefill?.email ?? "" });
   const [touched, setTouched] = useState(false);
@@ -59,6 +60,7 @@ export function BookingFlow({ rooms, settings, today, serverNow, initialCheckIn 
     return () => clearInterval(t);
   }, []);
 
+  const types = useMemo(() => groupByType(rooms), [rooms]);
   const maxDate = addDays(today, settings.booking.maxAdvanceDays);
   const nights = checkIn && checkOut ? diffDays(checkIn, checkOut) : 0;
 
@@ -87,15 +89,23 @@ export function BookingFlow({ rooms, settings, today, serverNow, initialCheckIn 
         if (!res.ok) throw new Error(data.error ?? "Couldn't load availability");
         const ids = new Set<string>(data.availableRoomIds);
         setAvailableIds(ids);
-        // Drop any selected rooms that are no longer free.
-        setSelected((prev) => Object.fromEntries(Object.entries(prev).filter(([id]) => ids.has(id))));
+        // Keep only what is still free.
+        setChosen((prev) => Object.fromEntries(types.flatMap((t) => {
+          const fit = prev[t.id] && fitChoice(prev[t.id], t, freeRooms(t, ids).length);
+          return fit ? [[t.id, fit]] : [];
+        })));
       })
       .catch((e) => { if (e.name !== "AbortError") setAvailabilityError(e.message); });
     return () => ctrl.abort();
-  }, [checkIn, checkOut, availabilityVersion]);
+  }, [checkIn, checkOut, availabilityVersion, types]);
 
   // --- Derived booking state --------------------------------------------------
-  const numGuests = Object.values(selected).reduce((s, g) => s + g, 0);
+  // The guest chooses types; each booking line still needs a real, free room.
+  const allocation = useMemo(
+    () => types.flatMap((t) => (chosen[t.id] && availableIds ? assignRooms(t, chosen[t.id], availableIds).map((a) => ({ ...a, type: t })) : [])),
+    [types, chosen, availableIds],
+  );
+  const numGuests = allocation.reduce((s, a) => s + a.guests, 0);
 
   const validMealSelections = useMemo(() => {
     if (!checkIn || !checkOut || numGuests === 0) return [];
@@ -107,14 +117,14 @@ export function BookingFlow({ rooms, settings, today, serverNow, initialCheckIn 
 
   const quote = useMemo(() => {
     if (!checkIn || !checkOut) return null;
-    const roomInputs: RoomPriceInput[] = rooms
-      .filter((r) => selected[r.id])
-      .map((r) => ({ roomId: r.id, name: r.name, guests: selected[r.id], pricePerNight: r.basePrice, gstRate: roomGstRate(r.basePrice, settings) }));
+    const roomInputs: RoomPriceInput[] = allocation.map(({ roomId, guests, type }) => (
+      { roomId, name: type.name, guests, pricePerNight: type.basePrice, gstRate: roomGstRate(type.basePrice, settings) }
+    ));
     const meals = numGuests > 0
       ? planMeals({ checkIn, checkOut, numGuests, selections: validMealSelections, settings, now, enforceCutoff: false }).lines
       : [];
     return computeQuote({ checkIn, checkOut, rooms: roomInputs, meals, settings });
-  }, [checkIn, checkOut, rooms, selected, numGuests, validMealSelections, settings, now]);
+  }, [checkIn, checkOut, allocation, numGuests, validMealSelections, settings, now]);
 
   const stayError = checkIn && checkOut ? validateStay(checkIn, checkOut, settings, now) : null;
   const guestErrors = {
@@ -126,7 +136,7 @@ export function BookingFlow({ rooms, settings, today, serverNow, initialCheckIn 
 
   const canContinue = [
     !!checkIn && !!checkOut && !stayError,
-    Object.keys(selected).length > 0,
+    allocation.length > 0,
     true,
     guestValid && !submitting,
   ][step];
@@ -138,13 +148,8 @@ export function BookingFlow({ rooms, settings, today, serverNow, initialCheckIn 
     setSubmitError(null);
   }
 
-  function toggleRoom(room: RoomView) {
-    setSelected((prev) => {
-      const next = { ...prev };
-      if (next[room.id]) delete next[room.id];
-      else next[room.id] = Math.min(2, room.maxOccupancy);
-      return next;
-    });
+  function choose(type: RoomTypeView, choice: TypeChoice | null) {
+    setChosen(({ [type.id]: _, ...rest }) => (choice ? { ...rest, [type.id]: choice } : rest));
   }
 
   async function submit() {
@@ -158,7 +163,7 @@ export function BookingFlow({ rooms, settings, today, serverNow, initialCheckIn 
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           checkIn, checkOut,
-          rooms: Object.entries(selected).map(([roomId, guests]) => ({ roomId, guests })),
+          rooms: allocation.map(({ roomId, guests }) => ({ roomId, guests })),
           meals: validMealSelections.filter((s) => s.quantity > 0),
           guest,
         }),
@@ -177,17 +182,35 @@ export function BookingFlow({ rooms, settings, today, serverNow, initialCheckIn 
     }
   }
 
+  function goTo(s: Step) {
+    setStep(s);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
   function next() {
     if (!canContinue) { if (step === 3) setTouched(true); return; }
     if (step === 3) void submit();
-    else { setStep((s) => (s + 1) as Step); window.scrollTo({ top: 0, behavior: "smooth" }); }
+    else goTo(step === 1 ? 3 : ((step + 1) as Step)); // meals are an extra: a button of their own, not a step in the way
   }
 
-  const nextLabel = ["Choose rooms", "Plan meals", "Guest details", submitting ? "Booking…" : paymentsOnline ? "Continue to payment" : "Confirm booking"][step];
+  const hasMeals = validMealSelections.some((s) => s.quantity > 0);
+  // Extras offered next to Continue once a room is chosen. Add future ones here.
+  const extras = step === 1 && canContinue ? [{ id: "meals", label: hasMeals ? "Change meals" : "Add meals", onClick: () => goTo(2) }] : [];
+
+  const nextLabel = ["Choose rooms", canContinue ? "Continue" : "Select a room to continue", "Continue", submitting ? "Booking…" : paymentsOnline ? "Continue to payment" : "Confirm booking"][step];
+
+  const actions = (
+    <div className="grid auto-cols-fr grid-flow-col gap-3">
+      {extras.map((x) => (
+        <Button key={x.id} variant="secondary" size="lg" onClick={x.onClick}>{x.label}</Button>
+      ))}
+      <Button variant="accent" size="lg" onClick={next} disabled={!canContinue && step !== 3}>{nextLabel}</Button>
+    </div>
+  );
 
   // --- Render -----------------------------------------------------------------
   return (
-    <div className="container-page pb-32 pt-24 lg:pb-10">
+    <div className="container-page pb-40 pt-24 lg:pb-10">
       {/* Step indicator */}
       <ol className="no-scrollbar mb-6 flex items-center gap-2 overflow-x-auto text-sm">
         {STEPS.map((label, i) => {
@@ -235,9 +258,9 @@ export function BookingFlow({ rooms, settings, today, serverNow, initialCheckIn 
           {step === 1 && checkIn && checkOut && (
             <div className="space-y-4">
               <div>
-                <h1 className="text-2xl font-semibold">Choose your rooms</h1>
+                <h1 className="text-2xl font-semibold">Choose your room</h1>
                 <p className="text-sm text-muted">
-                  {formatDate(checkIn)} → {formatDate(checkOut)} · {nights} night{nights > 1 ? "s" : ""}. Select one or more rooms and set guests for each.
+                  {formatDate(checkIn)} → {formatDate(checkOut)} · {nights} night{nights > 1 ? "s" : ""}. Choose a room, then how many people are staying.
                 </p>
               </div>
               {availabilityError && <p className="text-sm text-danger">{availabilityError}</p>}
@@ -245,20 +268,11 @@ export function BookingFlow({ rooms, settings, today, serverNow, initialCheckIn 
               {availableIds && availableIds.size === 0 && (
                 <p className="rounded-md bg-warning/10 p-3 text-sm">All rooms are booked for these dates. Try different dates.</p>
               )}
-              {[...rooms]
-                .sort((a, b) => Number(availableIds?.has(b.id) ?? 0) - Number(availableIds?.has(a.id) ?? 0))
-                .map((room, i) => (
-                  <motion.div key={room.id} layout initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}>
-                  <RoomCard
-                    key={room.id}
-                    room={room}
-                    nights={nights}
-                    plusGst={chargesGst(settings)}
-                    available={availableIds ? availableIds.has(room.id) : null}
-                    guests={selected[room.id] ?? null}
-                    onToggle={() => toggleRoom(room)}
-                    onGuestsChange={(g) => setSelected((p) => ({ ...p, [room.id]: g }))}
-                  />
+              {types.map((type) => ({ type, free: availableIds ? freeRooms(type, availableIds).length : null }))
+                .sort((a, b) => Number((b.free ?? 0) > 0) - Number((a.free ?? 0) > 0))
+                .map(({ type, free }, i) => (
+                  <motion.div key={type.id} layout initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}>
+                    <RoomCard type={type} free={free} choice={chosen[type.id] ?? null} nights={nights} plusGst={chargesGst(settings)} onChange={(c) => choose(type, c)} />
                   </motion.div>
                 ))}
             </div>
@@ -315,22 +329,23 @@ export function BookingFlow({ rooms, settings, today, serverNow, initialCheckIn 
           </motion.div>
           </AnimatePresence>
 
-          {/* Desktop nav */}
-          <div className="mt-6 hidden items-center justify-between lg:flex">
-            <Button variant="ghost" onClick={() => setStep((s) => Math.max(0, s - 1) as Step)} disabled={step === 0}>← Back</Button>
-            <Button variant={step === 3 ? "accent" : "primary"} onClick={next} disabled={!canContinue && step !== 3}>{nextLabel}</Button>
-          </div>
+          {step > 0 && (
+            <div className="mt-6 hidden lg:block">
+              <Button variant="ghost" onClick={() => goTo((step - 1) as Step)}>← Back</Button>
+            </div>
+          )}
         </section>
 
         {/* Desktop summary */}
         <aside className="hidden lg:block">
-          <Card className="sticky top-20 p-5">
+          <Card className="sticky top-20 max-h-[calc(100svh-6rem)] overflow-y-auto p-5">
             <h2 className="mb-3 text-lg font-semibold">Your stay</h2>
             {quote && checkIn && checkOut ? (
               <PriceSummary quote={quote} checkIn={checkIn} checkOut={checkOut} intraState={settings.tax.intraState} />
             ) : (
               <p className="text-sm text-muted">Pick your dates to see prices.</p>
             )}
+            <div className="mt-5">{actions}</div>
           </Card>
         </aside>
       </div>
@@ -338,9 +353,9 @@ export function BookingFlow({ rooms, settings, today, serverNow, initialCheckIn 
       {/* Mobile sticky bar */}
       <div className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-surface/95 px-gutter pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 shadow-raised backdrop-blur lg:hidden">
         <MobileSummary quote={quote} checkIn={checkIn} checkOut={checkOut} intraState={settings.tax.intraState} />
-        <div className="flex items-center gap-3">
-          {step > 0 && <Button variant="outline" onClick={() => setStep((s) => (s - 1) as Step)} aria-label="Back">←</Button>}
-          <Button block variant={step === 3 ? "accent" : "primary"} onClick={next} disabled={!canContinue && step !== 3}>{nextLabel}</Button>
+        <div className="flex items-start gap-3">
+          {step > 0 && <Button variant="ghost" size="lg" onClick={() => goTo((step - 1) as Step)} aria-label="Back">←</Button>}
+          <div className="flex-1">{actions}</div>
         </div>
       </div>
     </div>

@@ -26,7 +26,7 @@ export default async function AdminRoomsPage() {
         {rooms.map((r) => (
           <Link key={r.id} href={`/admin/rooms/${r.id}`} className="block rounded-card border border-border bg-surface p-5 shadow-card transition hover:-translate-y-0.5">
             <div className="flex items-start justify-between gap-3">
-              <p className="font-semibold">{r.name}</p>
+              <p className="font-semibold">{r.name}{r.roomType && <span className="font-normal text-muted"> · {r.roomType}</span>}</p>
               {!r.active && <span className="rounded-pill bg-surface-muted px-2.5 py-1 text-xs font-semibold text-muted">hidden</span>}
             </div>
             <p className="mt-1 text-sm text-muted">{formatINR(Math.round(r.basePrice * 100))}/night · up to {r.maxOccupancy} guests · {r.photos.length} photo{r.photos.length === 1 ? "" : "s"}</p>

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { img, srcSet } from "@/lib/images";
 import { trackedLink } from "@/lib/enquiry";
 import { acLabel, enquiryText, priceFromLabel, roomsLabel, telLink, TYPE_LABEL, whatsappLink, type Listing } from "@/lib/listings";
+import { WhatsAppLink } from "@/components/ui/WhatsAppLink";
 import { StayImage } from "./StayCard";
 
 /** A Partner's public listing page, for every kind of Partner. */
@@ -41,7 +42,7 @@ export function ListingPage({ listing: l }: { listing: Listing }) {
         <p className="mt-8 font-semibold">{priceFromLabel(l.priceFrom, l.partnerType)}</p>
         <div className="mt-4 flex flex-wrap gap-3">
           {l.bookPath && <Link href={l.bookPath} className={`${btn} bg-accent text-accent-foreground hover:bg-accent/90`}>Book online</Link>}
-          {wa && <a href={wa} rel="nofollow" className={`${btn} ${l.bookPath ? "border border-border hover:bg-surface-muted" : "bg-accent text-accent-foreground hover:bg-accent/90"}`}>WhatsApp {l.partnerName.split(" ")[0]}</a>}
+          {wa && <WhatsAppLink href={wa} className={btn}>WhatsApp {l.partnerName.split(" ")[0]}</WhatsAppLink>}
           {tel && <a href={tel} className={`${btn} border border-border hover:bg-surface-muted`}>Call</a>}
           {l.mapsUrl && <a href={l.mapsUrl} target="_blank" rel="noopener noreferrer" className={`${btn} border border-border hover:bg-surface-muted`}>Open in Maps</a>}
         </div>

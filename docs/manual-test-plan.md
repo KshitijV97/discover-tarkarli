@@ -260,6 +260,7 @@ Run after every deploy. Cases are marked **S** below; this is the checklist:
 | TC-ADM2-20 | Add a room / room taken | Add a free room; then try a room booked by someone else | First saved at today's price; second refused, booking unchanged | N | int |
 | TC-ADM2-21 | Extend a fully paid stay | Fully paid in-house booking: add a night | Balance due again | N | int |
 | TC-ADM2-22 | Staff meal edit after cutoff | Tonight's dinner (locked for the guest): change it in the admin | Saved | N | int |
+| TC-ADM2-25 | Room type | Give two rooms the same type, price and maximum guests; open `/book` | One card with "2 rooms free"; the booking names the type and the room | N | int, e2e |
 
 ### F-NTF (editor) and F-THM · Notification and theme editors
 | ID | Case | Steps | Expected | Suite | Auto |
@@ -311,11 +312,13 @@ Run after every deploy. Cases are marked **S** below; this is the checklist:
 | TC-E2E-54 | An owner edits their listing from the console; another Partner's listing is refused (e2e, desktop and phone) | S |
 | TC-E2E-55 | An owner adds, orders and removes photos, by touch and keyboard; one bad file does not lose the rest (e2e, desktop and phone) | S |
 | TC-E2E-48 | Golden Tide's card offers both "Book online" and WhatsApp (e2e) | R |
+| TC-UI-13 | Buttons on the home page stay cards fit on one line (e2e, desktop and phone) | N |
 | TC-CAT-20 | Migration 0014 turns the sample rooms into the owner's rooms and prices, and is safe to repeat (integration) | S |
 | TC-CAT-21 | Migration 0014 keeps anything already edited in admin (integration) | S |
 | TC-CAT-22 | Migration 0014 fills in blank contact details, also on an old string-encoded row (integration) | S |
 | TC-CAT-23 | Migration 0014 adds contact details when no property settings were ever saved (integration) | S |
 | TC-CAT-24 | Seeding again after migration 0014 does not bring the sample rooms back (integration) | S |
+| TC-CAT-25 | Migration 0017 groups Golden Tide's rooms by price into two types and keeps a type already set (integration) | N |
 
 ### Tap tracking (F-ENQ, plan 13 S1)
 | ID | Case | Suite |
@@ -359,6 +362,7 @@ Run with `npm run e2e:sanity` (S, required to merge) and `npm run e2e` (all). Th
 | TC-E2E-16 | Guest changes meals from the private link | N |
 | TC-E2E-17 | Unknown booking link is a 404 | N |
 | TC-E2E-18 | Signed-in guest sees the booking on `/account` | N |
+| TC-E2E-57 | Rooms of one type are one card with how many are free; Continue and Add meals are on screen once a room is chosen; two rooms and dinner booked (desktop and phone) | S |
 | TC-E2E-20 | Staff checks in and out on the day; both audited | N |
 | TC-E2E-21 | Check-in not offered before arrival | N |
 | TC-E2E-22 | Cancelling frees the room | N |

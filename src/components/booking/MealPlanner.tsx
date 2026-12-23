@@ -6,6 +6,7 @@ import { formatINR } from "@/lib/money";
 import type { AppSettings } from "@/lib/settings";
 import { currentMealPrice, isMealLocked, mealCutoff, mealLabel, mealSlots, slotKey, type MealLine, type MealSlot } from "@/lib/booking/meals";
 import { chargesGst } from "@/lib/booking/pricing";
+import { Button } from "@/components/ui/Button";
 import { Stepper } from "@/components/ui/Stepper";
 
 export type MealValues = Record<string, number>; // slotKey → headcount
@@ -60,11 +61,13 @@ export function MealPlanner({ checkIn, checkOut, numGuests, settings, values, on
           Add lunch ({formatINR(currentMealPrice("lunch", settings))}) or dinner ({formatINR(currentMealPrice("dinner", settings))}) per person{chargesGst(settings) && ", + GST"}.
           You can change meals until {cutoffText} {daysText}.
         </p>
-        <div className="mt-3 flex flex-wrap gap-2">
-          <button type="button" className="rounded-pill border border-primary/30 bg-surface px-3 py-1.5 text-xs font-semibold text-primary hover:bg-surface-muted" onClick={() => setAll("dinner", numGuests)}>Dinner for everyone, every night</button>
-          <button type="button" className="rounded-pill border border-primary/30 bg-surface px-3 py-1.5 text-xs font-semibold text-primary hover:bg-surface-muted" onClick={() => setAll("lunch", numGuests)}>Lunch for everyone, every day</button>
-          <button type="button" className="rounded-pill px-3 py-1.5 text-xs font-semibold text-muted hover:text-foreground" onClick={() => { setAll("lunch", 0); setAll("dinner", 0); }}>Clear</button>
+        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          <Button variant="secondary" size="lg" onClick={() => setAll("dinner", numGuests)}>Dinner for everyone, every night</Button>
+          <Button variant="secondary" size="lg" onClick={() => setAll("lunch", numGuests)}>Lunch for everyone, every day</Button>
         </div>
+        {Object.values(values).some((q) => q > 0) && (
+          <button type="button" className="mt-2 min-h-11 px-3 text-sm font-semibold text-muted hover:text-foreground" onClick={() => { setAll("lunch", 0); setAll("dinner", 0); }}>Clear all meals</button>
+        )}
       </div>
 
       <ul className="divide-y divide-border overflow-hidden rounded-card border border-border bg-surface">
