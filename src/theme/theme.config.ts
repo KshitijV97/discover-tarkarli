@@ -33,6 +33,9 @@ export const defaultTheme = {
     success: "#2E8B57",
     warning: "#C98A12",
     danger: "#C2412D",
+    // WhatsApp buttons. Dark text, because white on this green is too faint to read.
+    whatsapp: "#25D366",
+    whatsappForeground: "#0A1C26",
     // Food tags
     veg: "#2E8B57",
     nonVeg: "#B23A2B",

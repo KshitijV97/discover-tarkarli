@@ -12,6 +12,8 @@ All rules are implemented in pure functions (`src/lib/booking/*`) shared by the 
 
 ## Rooms & occupancy
 - A booking can contain **several rooms**, all on the same dates.
+- Guests choose a **room type** and how many rooms of it. Rooms with the same type, price and maximum guests show as one card; a room without a type shows under its own name. The site picks free rooms of that type and spreads the guests evenly. The booking still holds physical rooms.
+- Meals are an extra: once a room is chosen, **Add meals** sits next to **Continue**, and Continue skips them.
 - Each selected room gets a guest count between 1 and its `max_occupancy`. `num_guests` = sum.
 - Children count toward occupancy like adults (no child policy yet).
 - **No double-booking** is enforced in Postgres by an exclusion constraint on `(room_id, stay)` for rows where `blocks_inventory` is true. Statuses `pending`, `confirmed`, `checked_in`, `checked_out` block; `cancelled`, `expired` don't.

@@ -15,6 +15,7 @@ Only one extension is used: `btree_gist` (standard contrib, available on every m
 | `base_price` numeric | per room per night, **excl. GST** |
 | `photos` text[] | public URLs (any storage host) |
 | `amenities` text[] | |
+| `room_type` | what guests choose, e.g. "Sea view room"; empty = sold under its own name (set in `/admin/rooms`) |
 | `sort_order`, `active` | inactive rooms are hidden and unbookable |
 
 ### `bookings`

@@ -7,8 +7,7 @@ test("TC-E2E-10 guest details are validated before booking", async ({ page }) =>
   await page.goto(`/book?checkIn=${isoDaysFromToday(50)}&checkOut=${isoDaysFromToday(51)}`);
   const card = page.locator("article").filter({ has: page.getByRole("heading", { name: "Sunset Room", exact: true }) });
   await card.getByRole("button", { name: "Select room" }).click();
-  await clickNext(page, "Plan meals");
-  await clickNext(page, "Guest details");
+  await clickNext(page, "Continue");
   await page.getByLabel("Full name").fill("A");
   await page.getByLabel("Mobile (WhatsApp)").fill("123");
   await page.getByLabel("Email").fill("not-an-email");
@@ -90,9 +89,9 @@ test("TC-E2E-15 guest books two rooms with dinner and the total includes both", 
     await card.getByRole("button", { name: "Select room" }).click();
     await expect(card.getByRole("button", { name: "Remove" })).toBeVisible();
   }
-  await clickNext(page, "Plan meals");
+  await clickNext(page, "Add meals");
   await page.getByRole("button", { name: "Dinner for everyone, every night" }).click();
-  await clickNext(page, "Guest details");
+  await clickNext(page, "Continue");
   await page.getByLabel("Full name").fill("Family Guest");
   await page.getByLabel("Mobile (WhatsApp)").fill("9876500000");
   await page.getByLabel("Email").fill("family@e2e.test");
@@ -155,8 +154,7 @@ test("TC-UI-09 the cancellation and pet policy is readable before and after book
   // On the details step it opens in a new tab, so what the guest typed is kept.
   await page.goto(`/book?checkIn=${isoDaysFromToday(offset)}&checkOut=${isoDaysFromToday(offset + 2)}`);
   await page.getByRole("button", { name: "Select room" }).first().click();
-  await clickNext(page, "Plan meals");
-  await clickNext(page, "Guest details");
+  await clickNext(page, "Continue");
   await page.getByLabel("Full name").fill("Policy Guest");
   const [tab] = await Promise.all([page.waitForEvent("popup"), page.locator("main").getByRole("link", { name: policy }).click()]);
   await expect(tab.getByRole("heading", heading)).toBeVisible();
@@ -196,4 +194,48 @@ test("TC-UI-12 the privacy policy is public, and linked wherever we ask for deta
   await expect(page.getByRole("heading", { name: "When you sign in with Google" })).toBeVisible();
   await expect(page.locator("main").locator('a[href^="mailto:"]')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});
+
+test("TC-E2E-57 rooms of one type are one card; the guest picks how many, and meals stay one tap away @sanity @mobile", async ({ page }, info) => {
+  const offset = info.project.name === "mobile" ? 124 : 120;
+  const ids = await withDb((sql) => sql<{ id: string }[]>`
+    insert into rooms (partner_id, name, room_type, slug, base_price, max_occupancy, sort_order)
+    select '00000000-0000-4000-8000-000000000001', 'Garden ' || n, 'E2E garden room', 'e2e-garden-' || ${offset}::text || '-' || n, 3000, 2, 90 from generate_series(1, 3) n
+    returning id`);
+  try {
+    const checkIn = isoDaysFromToday(offset);
+    const checkOut = isoDaysFromToday(offset + 1);
+    expect((await bookViaApi(page, { checkIn, checkOut, roomId: ids[0].id })).status).toBe(201);
+    await page.goto(`/book?checkIn=${checkIn}&checkOut=${checkOut}`);
+
+    const card = page.locator("article").filter({ has: page.getByRole("heading", { name: "E2E garden room", exact: true }) });
+    await expect(card).toHaveCount(1);
+    await expect(card.getByText("2 rooms free")).toBeVisible();
+    const button = (name: string) => page.getByRole("button", { name, exact: true }).filter({ visible: true });
+    await expect(button("Select a room to continue")).toBeDisabled();
+    await expect(button("Add meals")).toHaveCount(0);
+
+    // Both buttons are on screen as soon as a room is chosen, without scrolling.
+    await card.getByRole("button", { name: "Select room" }).click();
+    await expect(button("Continue")).toBeInViewport({ ratio: 1 });
+    await expect(button("Add meals")).toBeInViewport({ ratio: 1 });
+
+    await card.getByRole("button", { name: "Increase E2E garden room rooms" }).click();
+    await expect(card.getByRole("button", { name: "Increase E2E garden room rooms" })).toBeDisabled(); // the third is taken
+    await button("Add meals").click();
+    await page.getByRole("button", { name: "Dinner for everyone, every night" }).click();
+    await button("Continue").click();
+    await page.getByLabel("Full name").fill("Type Guest");
+    await page.getByLabel("Mobile (WhatsApp)").fill("9876500000");
+    await page.getByLabel("Email").fill("type@e2e.test");
+    await button("Confirm booking").click();
+    await page.waitForURL(/\/booking\//);
+    await expect(page.getByText("E2E garden room (Garden 2), E2E garden room (Garden 3)")).toBeVisible();
+    const reference = (await page.getByText(/^GT-[A-Z0-9]+$/).first().textContent())!.trim();
+    const [b] = await withDb((sql) => sql`
+      select b.num_guests, (select count(*)::int from booking_rooms br where br.booking_id = b.id) as rooms from bookings b where b.reference = ${reference}`);
+    expect(b).toMatchObject({ num_guests: 4, rooms: 2 });
+  } finally {
+    await withDb((sql) => sql`update rooms set active = false where id in ${sql(ids.map((r) => r.id))}`);
+  }
 });

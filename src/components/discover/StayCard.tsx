@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { img } from "@/lib/images";
 import { trackedLink } from "@/lib/enquiry";
+import { WhatsAppLink } from "@/components/ui/WhatsAppLink";
 import { acLabel, enquiryText, listingPath, priceFromLabel, roomsLabel, telLink, whatsappLink, type Listing } from "@/lib/listings";
 
 /** Photo of the stay, or a warm placeholder when the Partner has no photos yet. */
@@ -24,7 +25,8 @@ export function StayCard({ listing }: { listing: Listing }) {
   const hasWa = whatsappLink(listing.phoneWhatsapp, enquiryText(listing.title, listing.partnerType)) !== null;
   const wa = hasWa ? trackedLink("whatsapp", listing.partnerSlug, "card") : null;
   const tel = telLink(listing.phoneCall);
-  const btn = "inline-flex min-h-11 flex-1 items-center justify-center rounded-pill px-4 text-sm font-semibold transition";
+  const btn = "inline-flex items-center justify-center whitespace-nowrap rounded-pill px-4 font-semibold transition";
+  const pairs = listing.bookPath ? !!wa : !!tel; // is there a button to sit beside Details?
   return (
     <article className="flex h-full flex-col overflow-hidden rounded-card border border-border bg-surface shadow-card">
       <Link href={listingPath(listing)} className="block aspect-[4/3] overflow-hidden" aria-label={`${listing.title}: details`}>
@@ -40,15 +42,12 @@ export function StayCard({ listing }: { listing: Listing }) {
         )}
         <p className="mt-3 text-sm text-muted">{listing.summary}</p>
         <p className="mt-auto pt-4 text-sm font-semibold">{priceFromLabel(listing.priceFrom, listing.partnerType)}</p>
-        <div className="mt-3 flex flex-wrap gap-2">
-          {listing.bookPath ? (
-            <Link href={listing.bookPath} className={`${btn} bg-accent text-accent-foreground hover:bg-accent/90`}>Book online</Link>
-          ) : wa ? (
-            <a href={wa} rel="nofollow" className={`${btn} bg-accent text-accent-foreground hover:bg-accent/90`}>WhatsApp</a>
-          ) : null}
-          {listing.bookPath && wa && <a href={wa} rel="nofollow" className={`${btn} border border-border hover:bg-surface-muted`}>WhatsApp</a>}
-          {tel && !listing.bookPath && <a href={tel} className={`${btn} border border-border hover:bg-surface-muted`}>Call</a>}
-          <Link href={listingPath(listing)} className={`${btn} border border-border hover:bg-surface-muted`}>Details</Link>
+        {/* The main action has a row to itself, so its label never wraps; the rest share the next one. */}
+        <div className="mt-3 grid grid-cols-2 gap-3">
+          {listing.bookPath && <Link href={listing.bookPath} className={`${btn} col-span-2 min-h-12 bg-accent text-base text-accent-foreground hover:bg-accent/90`}>Book online</Link>}
+          {wa && <WhatsAppLink href={wa} className={`${btn} ${listing.bookPath ? "min-h-11 text-sm" : "col-span-2 min-h-12 text-base"}`} />}
+          {tel && !listing.bookPath && <a href={tel} className={`${btn} min-h-11 border border-border text-sm hover:bg-surface-muted`}>Call</a>}
+          <Link href={listingPath(listing)} className={`${btn} min-h-11 border border-border text-sm hover:bg-surface-muted ${pairs ? "" : "col-span-2"}`}>Details</Link>
         </div>
       </div>
     </article>

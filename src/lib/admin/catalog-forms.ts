@@ -21,6 +21,7 @@ const num = (s: string | undefined) => (s === undefined || s.trim() === "" ? NaN
 // ---------------------------------------------------------------------------
 export const ROOM_FIELDS: CatalogField[] = [
   { name: "name", label: "Room name", kind: "text" },
+  { name: "roomType", label: "Room type", kind: "text", placeholder: "e.g. Sea view room", hint: "Guests choose a type, not a room number. Give rooms of the same kind exactly the same type, price and maximum guests, and they show as one card." },
   { name: "slug", label: "Web address", kind: "text", hint: "Used in links, e.g. sea-breeze-suite. Leave empty to make one from the name." },
   { name: "description", label: "Description", kind: "textarea" },
   { name: "basePrice", label: "Price per night (₹, before GST)", kind: "number", step: "1", hint: "Applies to new bookings only. Existing bookings keep the price they were booked at." },
@@ -33,6 +34,7 @@ export const ROOM_FIELDS: CatalogField[] = [
 
 const roomSchema = z.object({
   name: z.string().trim().min(1, "Give the room a name.").max(80, "Keep the name under 80 characters."),
+  roomType: z.string().trim().max(60, "Keep the room type under 60 characters."),
   slug: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "Use lowercase letters, numbers and dashes only.").max(60),
   description: z.string().trim().max(2000, "Keep the description under 2,000 characters."),
   basePrice: z.number({ invalid_type_error: "Enter the price in rupees." }).min(0, "The price can't be negative.").max(1_000_000, "That price looks too high."),
@@ -47,6 +49,7 @@ export type RoomInput = z.infer<typeof roomSchema>;
 export function parseRoomForm(v: FormValues): ParseResult<RoomInput> {
   return parse(roomSchema, {
     name: v.name ?? "",
+    roomType: v.roomType ?? "",
     slug: (v.slug ?? "").trim() || slugify(v.name ?? ""),
     description: v.description ?? "",
     basePrice: num(v.basePrice),
@@ -60,7 +63,7 @@ export function parseRoomForm(v: FormValues): ParseResult<RoomInput> {
 
 export function roomToForm(r: Partial<RoomInput> = {}): FormValues {
   return {
-    name: r.name ?? "", slug: r.slug ?? "", description: r.description ?? "",
+    name: r.name ?? "", roomType: r.roomType ?? "", slug: r.slug ?? "", description: r.description ?? "",
     basePrice: r.basePrice !== undefined ? String(r.basePrice) : "", maxOccupancy: r.maxOccupancy !== undefined ? String(r.maxOccupancy) : "2",
     photos: (r.photos ?? []).join("\n"), amenities: (r.amenities ?? []).join("\n"),
     sortOrder: String(r.sortOrder ?? 0), active: r.active === false ? "" : "on",

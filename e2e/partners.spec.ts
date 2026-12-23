@@ -27,6 +27,18 @@ test("TC-E2E-48 Golden Tide's card offers both online booking and WhatsApp", asy
   expect(res.headers()["location"]).toMatch(/^https:\/\/wa\.me\/917028846840\?/);
 });
 
+test("TC-UI-13 buttons on the stay cards fit on one line @mobile", async ({ page }) => {
+  await page.goto("/");
+  for (const name of ["Golden Tide Retreat", "Dada Vengurlekar's Beach House", "Hotel Vedansh"]) {
+    const card = page.locator("article").filter({ has: page.getByRole("heading", { name }) });
+    const buttons = card.locator("a.rounded-pill");
+    for (const b of await buttons.all()) {
+      const fits = await b.evaluate((el) => el.scrollWidth <= el.clientWidth && el.getBoundingClientRect().height < 60);
+      expect(fits, `${name}: ${await b.textContent()}`).toBe(true);
+    }
+  }
+});
+
 test("TC-E2E-31 a WhatsApp tap redirects to wa.me and is counted once", async ({ request }) => {
   const before = await taps();
   const res = await request.get(`/go/wa/${DADA}?src=detail`, { maxRedirects: 0, headers: { "user-agent": BROWSER_UA, "x-forwarded-for": "203.0.113.31" } });

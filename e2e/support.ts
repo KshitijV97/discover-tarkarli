@@ -34,14 +34,13 @@ export const TEST_PHONE = "9876500000";
 
 /**
  * Books through the real UI: dates come from the URL (step 1 opens on rooms),
- * then rooms → meals → details → confirm. Returns the manage page URL.
+ * then rooms → details → confirm. Returns the manage page URL.
  */
 export async function bookViaUi(page: Page, opts: { checkIn: string; checkOut: string; room: string; name?: string; email?: string }) {
   await page.goto(`/book?checkIn=${opts.checkIn}&checkOut=${opts.checkOut}`);
   const card = page.locator("article").filter({ has: page.getByRole("heading", { name: opts.room, exact: true }) });
   await card.getByRole("button", { name: "Select room" }).click();
-  await clickNext(page, "Plan meals");
-  await clickNext(page, "Guest details");
+  await clickNext(page, "Continue");
   await page.getByLabel("Full name").fill(opts.name ?? "E2E Guest");
   await page.getByLabel("Mobile (WhatsApp)").fill(TEST_PHONE);
   await page.getByLabel("Email").fill(opts.email ?? "guest@e2e.test");

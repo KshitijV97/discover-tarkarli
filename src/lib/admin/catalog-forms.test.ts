@@ -7,7 +7,7 @@ describe("room form", () => {
   it("[smoke] TC-ADM2-11 parses a valid room and makes a slug from the name", () => {
     const r = parseRoomForm(room);
     expect(r).toEqual({ ok: true, value: {
-      name: "Sea Breeze Suite", slug: "sea-breeze-suite", description: "Sea view", basePrice: 6500, maxOccupancy: 4,
+      name: "Sea Breeze Suite", roomType: "", slug: "sea-breeze-suite", description: "Sea view", basePrice: 6500, maxOccupancy: 4,
       photos: ["https://a.example/1.jpg", "https://a.example/2.jpg"], amenities: ["AC", "Sea view"], sortOrder: 0, active: true,
     } });
   });
