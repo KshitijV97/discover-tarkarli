@@ -1,8 +1,8 @@
 # Deployment
 
-Today: **Vercel** (Next.js app) + **Supabase** (Postgres), both in Tokyo. **Moving to Google Cloud Run + Supabase, both in Mumbai** (ADR 035): see [Google Cloud in Mumbai](#google-cloud-in-mumbai). Sections 1 to 4 describe the Vercel setup and go away once the move is done.
+Today: **Vercel** (Next.js app) + **Supabase** (Postgres and photos), both in Mumbai since 2026-12-23. **The site is moving from Vercel to Google Cloud Run, also in Mumbai** (ADR 035): see [Google Cloud in Mumbai](#google-cloud-in-mumbai). Sections 1 to 4 describe the Vercel setup and go away once the move is done.
 
-> Regions: `vercel.json` sets where the functions run, and the Supabase project sets where the data lives. Both are Tokyo until stage 2 of the [move](owner-checklist.md#hosting-move-to-mumbai), and Mumbai after it.
+> Regions: `vercel.json` sets where the functions run (`bom1`, Mumbai), and the Supabase project sets where the data lives. Keep them together.
 
 ## 1. Supabase (database)
 1. Create a project at supabase.com — region **Mumbai (ap-south-1)** for Indian guests. Save the DB password.
@@ -93,7 +93,7 @@ GitHub main → tests → image → "migrate" → "site"
 |---|---|---|
 | At most 2 copies of the site, 40 requests each, 60 seconds a request, nothing running when idle | `infra/gcp` | Yes, by capping how fast it can grow |
 | [Spend cap](https://docs.cloud.google.com/billing/docs/how-to/budgets-spend-caps) on Cloud Run | Billing → Budgets, by hand | Yes: it **pauses the site** until next month or until lifted. It is not instant, and what was used before it acts is billed |
-| Alerts at 50, 90 and 100 percent, and when the forecast passes 100 | `infra/gcp` | No, email only |
+| Alerts at 50, 90 and 100 percent of `monthly_budget`, and when the forecast passes 100. The amount is in the **billing account's own currency** | `infra/gcp` | No, email only |
 | Old images deleted, three kept | `infra/gcp` | Keeps storage in the free allowance |
 
 The forwarder's free plan allows [100,000 requests a day](https://developers.cloudflare.com/workers/platform/pricing/), and every image or script the site itself serves counts. Past that, visitors see an error until midnight UTC.

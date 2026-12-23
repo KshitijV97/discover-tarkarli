@@ -5,13 +5,10 @@ Everything only the owner can do: accounts, keys, DNS, legal advice and content.
 Each open item is also a GitHub issue labelled `owner-action` or `owner-decision`; [#47](https://github.com/KshitijV97/discover-tarkarli/issues/47) is the map. All accounts belong to the business account, not a personal one.
 
 ## Do these next
-1. **Hosting move, stage 1:** Google Cloud, spend cap and Google sign-in (O-7, O-9).
-2. **Stage 2:** the database and photos move to Mumbai, and photo uploads switch on (O-7, O-13).
-3. **Stage 3:** the site starts on Cloud Run (O-7).
-4. **Staff:** invite the first accounts and set up the Telegram alert (O-8, O-11).
-5. **Decide** the backup routine (O-12) and book the CA (O-1).
-
-Stages 1 to 3 have a runbook each: ask an agent for it.
+1. **Open Google sign-in to everyone:** fill in Google's Branding page and publish the app (O-9).
+2. **Hosting move, stage 3:** the site starts on Cloud Run (O-7). It has a runbook: ask an agent for it.
+3. **Staff:** invite the first accounts and set up the Telegram alert (O-8, O-11).
+4. **Decide** the backup routine (O-12) and book the CA (O-1).
 
 ## Decisions waiting
 Only these hold up current work. Questions for plans that have not started sit in that plan's issue, each with a default, and are asked when the plan starts.
@@ -32,13 +29,13 @@ Only these hold up current work. Questions for plans that have not started sit i
 | O-4 | **Point goldentideretreat.com at the deployment.** Add the domain to the hosting project and set DNS records. | Plan 03 slice 6 (custom domain for Partner #1) | todo |
 | O-5 | **Choose 2–3 pilot Partners**, ideally a second homestay, one Food partner and one Shop, plus 3 Public listings. | Plan 03 pilot, plan 04 content | todo |
 | O-6 | **Brand inputs.** Approve a direction from the plan 04 prototype. Provide or approve photos (beach, water sports, fort, food). | Plan 04 slice 4 | todo |
-| O-7 | **Hosting move to Mumbai, high priority**: see [the section below](#hosting-move-to-mumbai). | Promoting the site (the current plan does not suit a business) | doing: runbooks for stages 1 to 3 ready |
+| O-7 | **Hosting move to Mumbai, high priority**: see [the section below](#hosting-move-to-mumbai). | Promoting the site (the current plan does not suit a business) | doing: stages 1 and 2 done, runbook for stage 3 ready |
 | O-8 | **Invite the first accounts on production**: the Golden Tide owner, Dada's Beach House owner, and a platform admin. Once Google sign-in is live, use `/admin/team` and ask people to **sign in with Google**. Authenticator apps set up before stage 4 of the move must be set up again after it. Send each link privately. | Partners and staff signing in on discovertarkarli.com | todo |
-| O-9 | **Set up Google sign-in.** Part of stage 1 of the move ([steps by hand](auth.md#todo-set-up-google-sign-in)). | Customers signing in, and businesses applying at `/partners`. Until the app is published, only named test users can sign in | runbook started |
+| O-9 | **Set up Google sign-in.** Part of stage 1 of the move ([steps by hand](auth.md#todo-set-up-google-sign-in)). | Customers signing in, and businesses applying at `/partners`. Until the app is published, only named test users can sign in | doing: works for test users; publish the app |
 | O-10 | **Optional: account email.** Open a Resend account, verify a sending domain, set `EMAIL_PROVIDER`, `EMAIL_FROM` and `RESEND_API_KEY` on the host, redeploy. | Emailed invites and application news (links and WhatsApp work without it) | todo |
 | O-11 | **Staff alerts.** Create a Telegram bot and staff group ([steps](notifications.md#telegram-recommended-for-staff--free-instant)), set `TELEGRAM_BOT_TOKEN` on every host that runs the site (Vercel until stage 5, Google Cloud from stage 3), and add the group under Admin → Settings → Notifications. Then make a test booking and check that the alert arrives. | Staff hearing about new bookings (needs O-8 first) | todo |
 | O-12 | **Database backups:** choose a routine (see [Decisions waiting](#decisions-waiting)). The free database plan has none. | Relying on the site for real bookings | decision needed |
-| O-13 | **Switch on photo uploads.** Stage 2 of the move adds the storage address and key for production. | Partners adding their own photos | runbook ready |
+| O-13 | **Switch on photo uploads.** Stage 2 of the move adds the storage address and key for production. | Partners adding their own photos | done |
 | O-14 | **Policy pages:** terms and contact. An agent can draft them; the rules are yours. The privacy policy is at `/privacy`: once it is live, add it on Google's Branding page and publish the sign-in app (O-9). Cancellation, refund and pet charges are published at `/stays/golden-tide-retreat/policies`. | Razorpay activation | wording needed |
 | O-15 | **Golden Tide's missing details:** how many guests each room sleeps (every room is set to 2 until confirmed), bed type, view, and photos per room; lunch and dinner prices (still sample values); the dish list with prices; whether Solkadhi comes with meals; which pets and how many. | Correct prices and room pages | todo |
 | O-16 | **Details and photos for Dada's Beach House and Hotel Vedansh.** Owner-approved photos, rooms, a starting rate, times and amenities. Their owners can enter these at `/console` once they can sign in (O-8) and uploads are on (O-13). | Useful listings for the pilots (plan 11 S2) | todo |
@@ -102,12 +99,12 @@ Switch the dashboard to **Live Mode** → generate live keys → replace `RAZORP
 
 ## Hosting move to Mumbai
 
-> **Status: started, high priority (ADR 035).** Today the site runs on Vercel and Supabase, both in Tokyo. It moves to Google Cloud Run and a new Supabase project, both in Mumbai. All accounts belong to the business account, not a personal one.
+> **Status: started, high priority (ADR 035).** The database and photos are in Mumbai since 2026-12-23. The site still runs on Vercel, in Mumbai too, and moves to Google Cloud Run. All accounts belong to the business account, not a personal one.
 
-Agents hand over a runbook for each stage; those for stages 1 to 3 are ready. Each one leaves a working site.
+Agents hand over a runbook for each stage; stages 1 and 2 are done and the one for stage 3 is ready. Each one leaves a working site.
 
-- [ ] 1. **Google Cloud and sign-in.** Business Google account, project, billing, spend cap, OAuth client. Google sign-in goes live on the current site.
-- [ ] 2. **Database.** New Supabase project in Mumbai, copy the data and photos, and point the current site at it. The current site's functions move from Tokyo to Mumbai in the same step, so they stay next to the database. From here there is one database, so no booking can be lost in later stages.
+- [x] 1. **Google Cloud and sign-in.** Business Google account, project, billing, spend cap, OAuth client. Google sign-in goes live on the current site.
+- [x] 2. **Database.** New Supabase project in Mumbai, copy the data and photos, and point the current site at it. The current site's functions move from Tokyo to Mumbai in the same step, so they stay next to the database. From here there is one database, so no booking can be lost in later stages.
 - [ ] 3. **Site.** Apply `infra/gcp`, deploy from `main`, and test on Google's own address while the current site stays up. Its daily job stays paused until stage 4, so messages are not sent twice.
 - [ ] 4. **Domain.** Start the daily job on Google Cloud and stop the one on Vercel. Move DNS for discovertarkarli.com to Cloudflare and apply `infra/edge`. above.com must allow custom nameservers first (its account verification).
 - [ ] 5. **Close down.** After a quiet week: remove the Vercel project, pause and then delete the two old Supabase projects (one holds the database, the other the photos).
