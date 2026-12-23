@@ -27,10 +27,12 @@ export async function POST(req: NextRequest) {
   let body: unknown = null;
   try { body = JSON.parse(raw); } catch { /* signed but not JSON: nothing to save */ }
   try {
-    await saveInboundMessages(parseInbound(body));
+    await saveInboundMessages(parseInbound(body, (reason) => console.warn(`[whatsapp webhook] skipped a message, ${reason}`)));
     return NextResponse.json({ ok: true });
   } catch (err) {
-    console.error("[whatsapp webhook]", err);
+    // Not the whole error: Postgres can quote the failing row, which holds what the guest wrote.
+    const { code, message } = err as { code?: string; message?: string };
+    console.error("[whatsapp webhook]", code ?? "", message ?? "");
     return NextResponse.json({ error: "processing failed" }, { status: 500 });
   }
 }

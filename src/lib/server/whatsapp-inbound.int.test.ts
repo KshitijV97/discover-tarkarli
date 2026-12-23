@@ -74,9 +74,17 @@ describe("receiving WhatsApp messages", () => {
 
   it("TC-WAA-14 a message for a number that is not ours is accepted but not saved", async () => {
     expect((await post(change({}, "999"))).status).toBe(200);
-    vi.stubEnv("WHATSAPP_PHONE_NUMBER_ID", "");
-    expect((await post(change({}, "999"))).status).toBe(200);
     expect(await messages()).toHaveLength(0);
+  });
+
+  it("TC-WAA-21 a host without the number's id answers 500, so Meta keeps the message until setup is fixed", async () => {
+    const quiet = vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.stubEnv("WHATSAPP_PHONE_NUMBER_ID", "");
+    expect((await post(change())).status).toBe(500);
+    quiet.mockRestore();
+    vi.stubEnv("WHATSAPP_PHONE_NUMBER_ID", NUMBER);
+    expect((await post(change())).status).toBe(200);
+    expect(await messages()).toHaveLength(1);
   });
 
   it("TC-WAA-15 a missing or wrong signature, or no app secret on the host, is refused and nothing is saved", async () => {

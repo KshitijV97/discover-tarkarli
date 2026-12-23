@@ -73,7 +73,7 @@ Default wording: `src/lib/notifications/templates.ts`. Override any `event.audie
 ## Channels
 
 ### WhatsApp (Meta WhatsApp Cloud API)
-> **Do not set these keys in production yet.** The number is reserved for the WhatsApp agent and its 1,000 free replies a month (plan 16, ADR 037). With the keys set, booking messages go out on it by default.
+> **Do not set the access token in production yet.** The number is reserved for the WhatsApp agent and its 1,000 free replies a month (plan 16, ADR 037). With the token and the number's id set, booking messages go out on it by default. Receiving messages does not need the token ([configuration.md](configuration.md)).
 
 Env: `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, optional `WHATSAPP_API_VERSION`.
 1. Meta Business account → developers.facebook.com → create app → add **WhatsApp** product.

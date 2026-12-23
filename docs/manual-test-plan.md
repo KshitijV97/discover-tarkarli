@@ -281,7 +281,7 @@ Run after every deploy. Cases are marked **S** below; this is the checklist:
 ### F-SEC / F-A11Y / F-PERF · Platform quality
 | ID | Case | Steps | Expected | Suite | Auto |
 |---|---|---|---|---|---|
-| TC-SEC-01 | Protected routes | `/api/cron/*` and `/api/webhooks/razorpay` without secrets | 401 / rejected | S | e2e |
+| TC-SEC-01 | Protected routes | `/api/cron/*`, `/api/webhooks/razorpay` and `/api/webhooks/whatsapp` without secrets | 401 / rejected | S | e2e |
 | TC-SEC-02 | No secrets in browser | `npm run build`; `grep -r "RAZORPAY_KEY_SECRET\|AUTH_SECRET" .next/static` | No matches | R | unit (script) |
 | TC-SEC-03 | Error shape | Send bad input to each API | JSON error via `errorResponse()`, no stack traces | R | int |
 | TC-A11Y-01 | Keyboard only | Complete a booking with Tab/Enter/Space only | Possible; visible focus; logical order | R | manual |
@@ -333,6 +333,28 @@ Run after every deploy. Cases are marked **S** below; this is the checklist:
 | TC-ENQ-07 | Suspended Partners, draft listings, unknown slugs and unknown channels return 404 and record nothing (integration) | S |
 | TC-ENQ-10 | On iOS Safari and Android Chrome the WhatsApp button opens the app as fast as a direct link; also try the call link before wiring it into the Call buttons (manual) | R |
 | TC-LST-17 | At 375 px the landing page shows three stay cards with 44 px buttons and no horizontal scroll (manual) | N |
+
+### WhatsApp agent (F-WAA, plan 16)
+| ID | Case | Suite |
+|---|---|---|
+| TC-WAA-01 | A text message is read with its number, guest and time (unit) | S |
+| TC-WAA-02 | A guest with a WhatsApp username and no phone number is still read; without Meta's user id the phone number is used (unit) | S |
+| TC-WAA-03 | Words from buttons, lists and captions are kept; other kinds keep their type (unit) | N |
+| TC-WAA-04 | Every message in a batch is read; an unreadable one is skipped alone and reported without its text; an odd optional field loses nothing (unit) | N |
+| TC-WAA-05 | Delivery updates, system notices and junk are ignored; zero bytes are removed (unit) | N |
+| TC-WAA-06 | Only the app secret's signature is accepted (unit) | S |
+| TC-WAA-10 | A signed message is saved under the Partner that owns the number (integration) | S |
+| TC-WAA-11 | The same message delivered again, or several times at once, is saved once (integration) | S |
+| TC-WAA-12 | A guest's messages share one chat; a late, older message does not move it back (integration) | N |
+| TC-WAA-13 | A known phone number is kept when Meta stops sending it (integration) | N |
+| TC-WAA-14 | A message for a number that is not ours is accepted but not saved (integration) | N |
+| TC-WAA-15 | A missing or wrong signature, or no app secret on the host, is refused (integration) | S |
+| TC-WAA-16 | Signed content that is not a message gets 200 (integration) | N |
+| TC-WAA-17 | A failed save answers 500 with nothing half-saved, and the resend is saved (integration) | S |
+| TC-WAA-18 | Meta's webhook check is answered only for our verify token (integration) | N |
+| TC-WAA-19 | The daily job deletes a chat 90 days after the guest's last message, no sooner (integration) | S |
+| TC-WAA-21 | A host without the number's id answers 500, so Meta keeps the message until setup is fixed (integration) | N |
+| TC-WAA-20 | With the real number connected, a message sent from a phone is saved (manual) | R |
 
 ### Partner on/off (F-PLIST)
 | ID | Case | Suite |

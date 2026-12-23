@@ -22,7 +22,8 @@ See `.env.example` (copy to `.env.local` for development).
 | `PAYMENT_PROVIDER` | | `razorpay` (default). |
 | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | for payments | Enables online deposits. |
 | `RAZORPAY_WEBHOOK_SECRET` | for payments | Verifies webhooks. |
-| `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_API_VERSION` | for WhatsApp | Meta Cloud API. |
+| `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_API_VERSION` | for WhatsApp | Meta Cloud API. The access token and the number's id together switch on **sending**, booking messages included. |
+| `WHATSAPP_APP_SECRET`, `WHATSAPP_WEBHOOK_VERIFY_TOKEN` | to receive WhatsApp messages | The Meta app's secret, which signs each webhook call, and a random value you also type into Meta's webhook form. Receiving needs these two and `WHATSAPP_PHONE_NUMBER_ID`, not the access token. |
 | `TELEGRAM_BOT_TOKEN` | for Telegram | |
 | `SMS_PROVIDER` | for SMS | `msg91` or `twilio`. |
 | `MSG91_AUTH_KEY` | msg91 | |

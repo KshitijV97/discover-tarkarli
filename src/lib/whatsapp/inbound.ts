@@ -28,20 +28,22 @@ const words = text.optional().catch(undefined);
 const caption = z.object({ caption: words }).optional().catch(undefined);
 const title = z.object({ title: words }).optional().catch(undefined);
 
+const guestId = z.string().min(1).optional().catch(undefined);
+
 const messageSchema = z.object({
   id: z.string().min(1),
-  timestamp: z.string().regex(/^\d{1,11}$/),
+  timestamp: z.coerce.string().regex(/^\d{1,11}$/),
   type: z.string().min(1),
-  from: z.string().min(1).optional(),
-  from_user_id: z.string().min(1).optional(),
+  from: guestId,
+  from_user_id: guestId,
   text: z.object({ body: words }).optional().catch(undefined),
   button: z.object({ text: words }).optional().catch(undefined),
   interactive: z.object({ button_reply: title, list_reply: title }).optional().catch(undefined),
   image: caption, video: caption, document: caption,
 });
 const contactSchema = z.object({
-  wa_id: z.string().optional(),
-  user_id: z.string().optional(),
+  wa_id: guestId,
+  user_id: guestId,
   profile: z.object({ name: words }).optional().catch(undefined),
 });
 const valueSchema = z.object({
@@ -55,19 +57,28 @@ const envelopeSchema = z.object({
   }).nullable().catch(null)),
 });
 
-const readable = <T extends z.ZodTypeAny>(schema: T, items: unknown[]): z.output<T>[] =>
-  items.flatMap((i) => { const r = schema.safeParse(i); return r.success ? [r.data] : []; });
+const readable = <T extends z.ZodTypeAny>(schema: T, items: unknown[], onUnread?: (reason: string) => void): z.output<T>[] =>
+  items.flatMap((i) => {
+    const r = schema.safeParse(i);
+    if (r.success) return [r.data];
+    onUnread?.(`unreadable field: ${r.error.issues.map((e) => e.path.join(".") || "message").join(", ")}`);
+    return [];
+  });
 
-/** Every guest message in one webhook call. Delivery updates and WhatsApp's own notices are left out. */
-export function parseInbound(body: unknown): InboundMessage[] {
+/**
+ * Every guest message in one webhook call. Delivery updates and WhatsApp's own notices are left out.
+ * `onUnread` hears about each message we had to skip: field names only, never what the guest wrote.
+ */
+export function parseInbound(body: unknown, onUnread?: (reason: string) => void): InboundMessage[] {
   const envelope = envelopeSchema.safeParse(body);
   if (!envelope.success) return [];
   const changes = envelope.data.entry.flatMap((e) => e?.changes ?? []).filter((c) => c?.field === "messages");
   return readable(valueSchema, changes.map((c) => c!.value)).flatMap((value) => {
     const contacts = readable(contactSchema, value.contacts);
-    return readable(messageSchema, value.messages).flatMap((m) => {
+    return readable(messageSchema, value.messages, onUnread).flatMap((m) => {
+      if (m.type === "system") return [];
       const userId = m.from_user_id ?? m.from;
-      if (!userId || m.type === "system") return [];
+      if (!userId) { onUnread?.("no sender"); return []; }
       const contact = contacts.find((c) => (c.user_id && c.user_id === m.from_user_id) || (c.wa_id && c.wa_id === m.from));
       return [{
         phoneNumberId: value.metadata.phone_number_id,

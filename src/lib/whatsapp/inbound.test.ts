@@ -56,6 +56,17 @@ describe("parseInbound", () => {
     for (const junk of [null, 7, "x", {}, { entry: "x" }, { entry: [null] }]) expect(parseInbound(junk)).toEqual([]);
   });
 
+  it("TC-WAA-04 an odd optional field does not lose the message, and an unreadable one is reported", () => {
+    expect(one({ ...text, from: null })).toMatchObject({ userId: "IN.13491208655302741918", phone: null });
+    expect(one({ ...text, from: "" })).toMatchObject({ phone: null });
+    expect(one({ ...text, timestamp: 1749416383 })).toMatchObject({ sentAt: new Date("2025-06-08T20:59:43Z") });
+    const unread: string[] = [];
+    parseInbound(payload([{ type: "text", text: { body: "secret" } }, text]), (reason) => unread.push(reason));
+    expect(unread).toHaveLength(1);
+    expect(unread[0]).toContain("id");
+    expect(unread[0]).not.toContain("secret");
+  });
+
   it("TC-WAA-05 drops zero bytes, which Postgres cannot store and Meta would then resend for hours", () => {
     expect(one({ type: "text", text: { body: "hi\u0000 there" } }).text).toBe("hi there");
   });

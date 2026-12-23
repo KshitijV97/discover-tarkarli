@@ -54,7 +54,7 @@ src/
     api/bookings                   create booking
     api/manage/[token]/meals|pay   guest meal edit, start deposit checkout
     api/payments/[provider]/verify browser payment callback
-    api/webhooks/razorpay          provider webhook
+    api/webhooks/razorpay|whatsapp provider webhooks
     api/cron/daily|notifications   scheduled jobs (Bearer CRON_SECRET)
     api/passkey/…                  passkey challenges and registration
     go/[channel]/[slug]            counted WhatsApp and call redirects
@@ -78,6 +78,7 @@ src/
     booking/{meals,pricing,rules,schemas}.ts   domain rules (pure)
     notifications/                 event types, config schema, templates, delivery planner, channels/
     payments/                      PaymentProvider interface, razorpay adapter, registry
+    whatsapp/                      reading Meta's webhooks, chat retention (pure)
     storage/, email/               StorageProvider and EmailProvider interfaces
     i18n/                          language choice, translator, Marathi and Hindi text (pure)
     auth/                          roles, authenticator codes, invites (pure)
