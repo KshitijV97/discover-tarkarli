@@ -32,7 +32,7 @@ All rules are implemented in pure functions (`src/lib/booking/*`) shared by the 
 - Each meal on date D locks at *meals.cutoffTime* (18:00) on D − *meals.cutoffDaysBefore* (1), in property time.
 - The cutoff applies at **booking time too** (a same-day booking can't add tonight's dinner).
 - Locked meals keep their quantity; attempting to change one is a validation error.
-- Admin edits will pass `bypassCutoff`.
+- Staff can edit meals after the cutoff from the booking page (`bypassCutoff`).
 
 ### Price snapshots
 - Each `booking_meals` row stores `price_at_booking` and `gst_rate` when first added. Editing quantity keeps that price; newly added meals use current prices.
@@ -53,7 +53,7 @@ All rules are implemented in pure functions (`src/lib/booking/*`) shared by the 
 ## Deposit & balance
 - Deposit = *deposit.value*% of the total incl. GST (*deposit.type* `percent`), or a fixed ₹ amount (`fixed`), **rounded up to the whole rupee**, never more than the total.
 - Before the deposit is paid, the deposit follows the total (e.g. after meal edits). Once paid, it's fixed.
-- Balance = total − deposit, settled at the property (admin marks paid — upcoming).
+- Balance = total − deposit, settled at the property; staff record it on the booking ([admin.md](admin.md)).
 
 ## Cancellation and refunds
 Published at `/stays/golden-tide-retreat/policies`; the wording is `policies` in `src/content/site.ts`. The app does not calculate or send refunds: staff cancel in `/admin` and refund by hand.

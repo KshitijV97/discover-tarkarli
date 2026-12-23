@@ -13,7 +13,7 @@ Today: **Vercel** (Next.js app) + **Supabase** (Postgres), both in Tokyo. **Movi
    DATABASE_URL="postgresql://postgres.<ref>:<password>@aws-0-ap-south-1.pooler.supabase.com:6543/postgres" npm run db:migrate
    DATABASE_URL="…same…" npm run db:seed
    ```
-4. Nothing else in Supabase is used yet (no supabase-js, no RLS policies, no edge functions). RLS is enabled on all tables so the public anon key can't read data.
+4. Supabase is used for Postgres and photo storage only: no supabase-js, auth or edge functions. Row-level security keeps its public API keys out ([data-model.md](data-model.md#security)).
 
 ## 2. Vercel (app)
 ```bash
@@ -28,7 +28,7 @@ npx vercel --prod
 Or connect the GitHub repo in the Vercel dashboard for automatic deploys on push (preview deployments for branches).
 
 - **Cron**: `vercel.json` schedules `/api/cron/daily` once a day (Hobby plan allows daily crons). Vercel sends `Authorization: Bearer $CRON_SECRET`.
-- **Region**: set the Vercel function region to `bom1` (Mumbai) in Project → Settings → Functions to sit next to the database.
+- **Region**: `vercel.json` sets it. Keep it next to the database.
 - After the first deploy, set `NEXT_PUBLIC_SITE_URL` to the real URL and redeploy.
 
 ## Migrations on deploy
@@ -121,7 +121,6 @@ Read from the providers' own pages on 2026-12-22. **Chosen: Google Cloud Run in 
 |---|---|---|
 | Supabase Postgres | Neon, RDS, Cloud SQL, any VPS Postgres 13+ | `pg_dump`/`pg_restore`, then change `DATABASE_URL` |
 | Vercel | Any Node 18+ host (Render, Railway, Fly, Docker, VPS) | `npm run build && npm start`; schedule `GET /api/cron/daily` with the Bearer secret (crontab, GitHub Actions…) |
-| Supabase Auth (upcoming admin) | Any auth | swap `lib/server/auth.ts` |
 | Supabase Storage (photos) | S3 / R2 / local | implement `StorageProvider` in `src/lib/storage/index.ts`, copy the files, and update the URLs in `rooms.photos` and `listings.photos` |
 
 No code uses Vercel-specific APIs.

@@ -28,11 +28,20 @@ See `.env.example` (copy to `.env.local` for development).
 | `MSG91_AUTH_KEY` | msg91 | |
 | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM` | twilio | |
 
-**Test-only** (never set in Vercel; see [testing.md](testing.md)):
+**Build and deploy** (set by the build itself, or left alone):
+
+| Variable | Purpose |
+|---|---|
+| `NEXT_OUTPUT` | `standalone` makes the small server used in the `Dockerfile`. |
+| `RUN_MIGRATIONS` | `true` makes `npm run vercel-build` apply migrations outside a Vercel production build. |
+| `DB_SEED_ON_BUILD` | `true` also runs the idempotent sample-data seed in that build. |
+
+**Test-only** (never set on a host; see [testing.md](testing.md)):
 
 | Variable | Purpose |
 |---|---|
 | `TEST_DATABASE_URL` | Postgres for integration tests. Unset: a throwaway embedded Postgres on port 54330. |
+| `ALLOW_REMOTE_TEST_DB` | `1` lets integration tests use a database that is not local. They create and drop schemas, so never point them at production. |
 | `E2E_DATABASE_URL` | Postgres server for E2E runs (CI's service); `golden_tide_e2e` is created on it. Unset: embedded Postgres on port 54331. |
 | `E2E_NO_BUILD` | `1` reuses the last E2E build in `.next-e2e` instead of rebuilding. |
 | `E2E_REUSE` | `1` (local only) lets Playwright reuse an E2E server already running on port 3100. Its database is not reset, so booking tests may then fail. |
