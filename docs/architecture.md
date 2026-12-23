@@ -60,6 +60,7 @@ src/
     go/[channel]/[slug]            counted WhatsApp and call redirects
     stays/[slug], local/[slug]     listing pages (stays; food, shops, experiences)
     stays/golden-tide-retreat      Golden Tide's own pages and policies
+    privacy                        privacy policy (text in content/privacy.ts)
     partners, partners/apply       how to join, and the application form
     console, console/[slug]/…      Partner console: listing editor, photos
     setup/[token]                  one-time sign-in setup link

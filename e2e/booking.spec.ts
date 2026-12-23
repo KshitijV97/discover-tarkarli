@@ -181,3 +181,19 @@ test("TC-UI-10 the policy stays readable while Golden Tide is hidden, because ex
     await setStatus("active");
   }
 });
+
+test("TC-UI-12 the privacy policy is public, and linked wherever we ask for details @mobile", async ({ page }) => {
+  await page.goto("/");
+  const footer = page.locator("footer").getByRole("link", { name: "Privacy policy" });
+  await expect(footer).toHaveAttribute("href", "/privacy");
+  await page.goto("/signin");
+  await expect(page.locator("main").getByRole("link", { name: "privacy policy" })).toHaveAttribute("href", "/privacy");
+
+  const res = await page.goto("/privacy");
+  expect(res?.status()).toBe(200);
+  await expect(page.getByRole("heading", { level: 1, name: "Privacy policy" })).toBeVisible();
+  // Google asks for this before other people may sign in with it.
+  await expect(page.getByRole("heading", { name: "When you sign in with Google" })).toBeVisible();
+  await expect(page.locator("main").locator('a[href^="mailto:"]')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});
