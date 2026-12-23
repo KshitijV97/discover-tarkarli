@@ -1,3 +1,4 @@
+import { getT } from "@/lib/server/i18n";
 import type { Metadata } from "next";
 import { brand } from "@/content/brand";
 import { pageMetadata } from "@/lib/seo";
@@ -17,6 +18,7 @@ export const dynamic = "force-dynamic";
 
 export default async function GoldenTidePage() {
   if (!(await isPartnerActive("golden-tide-retreat"))) notFound();
+  const t = getT();
   const [rooms, menu, settings] = await Promise.all([listActiveRooms(), listActiveMenuItems(), getSettings()]);
   return (
     <>
@@ -24,7 +26,7 @@ export default async function GoldenTidePage() {
       <Stats />
       <section id="rooms" className="scroll-mt-20 pb-20 md:pb-28">
         <div className="container-page">
-          <SectionHeading eyebrow="Rooms" title="Choose your room" body="All with air-conditioning, fresh linen, and breakfast included. Swipe to explore." />
+          <SectionHeading eyebrow={t("Rooms")} title={t("Choose your room")} body={t("All with air-conditioning, fresh linen, and breakfast included. Swipe to explore.")} />
           <RoomsShowcase rooms={groupByType(rooms)} />
         </div>
       </section>

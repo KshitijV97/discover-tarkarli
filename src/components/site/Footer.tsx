@@ -1,3 +1,4 @@
+import { getT } from "@/lib/server/i18n";
 import Link from "next/link";
 import type { AppSettings } from "@/lib/settings";
 import { Aurora } from "@/components/fx/Aurora";
@@ -6,6 +7,7 @@ import { privacy } from "@/content/privacy";
 import { site } from "@/content/site";
 
 export function Footer({ property }: { property: AppSettings["property"] }) {
+  const t = getT();
   return (
     <footer className="relative mt-section overflow-hidden bg-ink text-ink-foreground">
       <Aurora className="opacity-40" />
@@ -13,24 +15,24 @@ export function Footer({ property }: { property: AppSettings["property"] }) {
         <div>
           <p className="font-heading text-2xl font-semibold">{brand.name}</p>
           <p className="mt-1 text-xs font-semibold uppercase tracking-[0.2em] text-gold">{brand.region}</p>
-          <p className="mt-3 max-w-sm text-sm text-ink-foreground/70">Stays and food from local hosts on the Tarkarli coast. Talk to your host directly.</p>
+          <p className="mt-3 max-w-sm text-sm text-ink-foreground/70">{t("Stays and food from local hosts on the Tarkarli coast. Talk to your host directly.")}</p>
         </div>
         <div className="space-y-2 text-sm">
-          <p className="font-semibold">Explore</p>
-          <Link href="/#stays" className="block text-ink-foreground/70 hover:text-ink-foreground">All stays</Link>
-          <Link href="/food" className="block text-ink-foreground/70 hover:text-ink-foreground">Local food</Link>
-          <Link href="/book" className="block text-ink-foreground/70 hover:text-ink-foreground">Book {property.name}</Link>
-          <Link href={site.policies.path} className="block text-ink-foreground/70 hover:text-ink-foreground">{site.policies.title}</Link>
-          <Link href={privacy.path} className="block text-ink-foreground/70 hover:text-ink-foreground">{privacy.title}</Link>
-          <Link href="/account" className="block text-ink-foreground/70 hover:text-ink-foreground">My bookings</Link>
-          <Link href="/partners" className="block text-ink-foreground/70 hover:text-ink-foreground">List your business</Link>
+          <p className="font-semibold">{t("Explore")}</p>
+          <Link href="/#stays" className="block text-ink-foreground/70 hover:text-ink-foreground">{t("All stays")}</Link>
+          <Link href="/food" className="block text-ink-foreground/70 hover:text-ink-foreground">{t("Local food")}</Link>
+          <Link href="/book" className="block text-ink-foreground/70 hover:text-ink-foreground">{t("Book {name}", { name: property.name })}</Link>
+          <Link href={site.policies.path} className="block text-ink-foreground/70 hover:text-ink-foreground">{t(site.policies.title)}</Link>
+          <Link href={privacy.path} className="block text-ink-foreground/70 hover:text-ink-foreground">{t(privacy.title)}</Link>
+          <Link href="/account" className="block text-ink-foreground/70 hover:text-ink-foreground">{t("My bookings")}</Link>
+          <Link href="/partners" className="block text-ink-foreground/70 hover:text-ink-foreground">{t("List your business")}</Link>
         </div>
         <div className="space-y-2 text-sm">
-          <p className="font-semibold">Contact {property.name}</p>
+          <p className="font-semibold">{t("Contact {name}", { name: property.name })}</p>
           {property.phone && <a href={`tel:${property.phone}`} className="block text-ink-foreground/70 hover:text-ink-foreground">{property.phone}</a>}
           {property.email && <a href={`mailto:${property.email}`} className="block text-ink-foreground/70 hover:text-ink-foreground">{property.email}</a>}
           {property.address && <p className="text-ink-foreground/70">{property.address}</p>}
-          {!property.phone && !property.email && !property.address && <p className="text-ink-foreground/50">Contact details coming soon</p>}
+          {!property.phone && !property.email && !property.address && <p className="text-ink-foreground/50">{t("Contact details coming soon")}</p>}
         </div>
       </div>
       <div className="container-page relative border-t border-white/10 py-5 text-xs text-ink-foreground/50">

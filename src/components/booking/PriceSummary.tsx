@@ -1,4 +1,7 @@
-import { formatDate, type ISODate } from "@/lib/dates";
+"use client";
+
+import { useT } from "@/components/i18n/LocaleProvider";
+import type { ISODate } from "@/lib/dates";
 import { formatINR } from "@/lib/money";
 import type { Quote } from "@/lib/booking/pricing";
 import { mealLabel, type MealType } from "@/lib/booking/meals";
@@ -12,6 +15,7 @@ interface Props {
 }
 
 export function PriceSummary({ quote, checkIn, checkOut, intraState, compact }: Props) {
+  const t = useT();
   // Aggregate meals per type for a readable summary.
   const mealsByType = new Map<MealType, { qty: number; amount: number; free: boolean }>();
   for (const m of quote.meals) {
@@ -24,24 +28,24 @@ export function PriceSummary({ quote, checkIn, checkOut, intraState, compact }: 
   return (
     <div className="space-y-3 text-sm">
       <div className="text-muted">
-        {formatDate(checkIn)} → {formatDate(checkOut)} · {quote.nights} night{quote.nights === 1 ? "" : "s"}
+        {t.date(checkIn)} → {t.date(checkOut)} · {t.count(quote.nights, "night", "nights")}
       </div>
-      {quote.rooms.length === 0 && <p className="text-muted">No rooms selected yet.</p>}
+      {quote.rooms.length === 0 && <p className="text-muted">{t("No rooms selected yet.")}</p>}
       {quote.rooms.map((r) => (
         <div key={r.roomId} className={row}>
-          <span>{r.name} <span className="text-muted">· {r.guests} guest{r.guests > 1 ? "s" : ""}, {formatINR(r.pricePerNight)} × {r.nights}</span></span>
+          <span>{t(r.name)} <span className="text-muted">· {t.count(r.guests, "guest", "guests")}, {formatINR(r.pricePerNight)} × {r.nights}</span></span>
           <span className="tabular-nums">{formatINR(r.amount)}</span>
         </div>
       ))}
       {[...mealsByType.entries()].map(([type, m]) => (
         <div key={type} className={row}>
-          <span>{mealLabel(type)} <span className="text-muted">· {m.qty} meal{m.qty === 1 ? "" : "s"}</span></span>
-          <span className={`tabular-nums ${m.free ? "text-success" : ""}`}>{m.free ? "Included" : formatINR(m.amount)}</span>
+          <span>{t(mealLabel(type))} <span className="text-muted">· {t.count(m.qty, "meal", "meals")}</span></span>
+          <span className={`tabular-nums ${m.free ? "text-success" : ""}`}>{m.free ? t("Included") : formatINR(m.amount)}</span>
         </div>
       ))}
       {!compact && quote.tax > 0 && (
         <div className="space-y-1 border-t border-border pt-3 text-muted">
-          <div className={row}><span>Subtotal</span><span className="tabular-nums">{formatINR(quote.subtotal)}</span></div>
+          <div className={row}><span>{t("Subtotal")}</span><span className="tabular-nums">{formatINR(quote.subtotal)}</span></div>
           {quote.taxBreakdown.filter((b) => b.tax > 0).map((b) =>
             intraState ? (
               <div key={b.rate} className={row}>
@@ -58,12 +62,12 @@ export function PriceSummary({ quote, checkIn, checkOut, intraState, compact }: 
         </div>
       )}
       <div className={`${row} border-t border-border pt-3 text-base font-semibold`}>
-        <span>Total</span><span className="tabular-nums">{formatINR(quote.total)}</span>
+        <span>{t("Total")}</span><span className="tabular-nums">{formatINR(quote.total)}</span>
       </div>
       {quote.total > 0 && (
         <div className="space-y-1 rounded-md bg-surface-muted p-3">
-          <div className={`${row} font-semibold text-primary`}><span>Deposit due now</span><span className="tabular-nums">{formatINR(quote.deposit)}</span></div>
-          <div className={`${row} text-muted`}><span>Balance due at property</span><span className="tabular-nums">{formatINR(quote.balance)}</span></div>
+          <div className={`${row} font-semibold text-primary`}><span>{t("Deposit due now")}</span><span className="tabular-nums">{formatINR(quote.deposit)}</span></div>
+          <div className={`${row} text-muted`}><span>{t("Balance due at property")}</span><span className="tabular-nums">{formatINR(quote.balance)}</span></div>
         </div>
       )}
     </div>

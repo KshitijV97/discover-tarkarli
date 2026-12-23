@@ -72,12 +72,14 @@ src/
   components/site                  header, footer, Google sign-in actions
   components/auth                  staff sign-in forms, passkey buttons, their server actions
   components/ui                    Button, Card, Field, Stepper
+  components/i18n                  language switch, and the language for client components (useT)
   components/booking               DateRangeCalendar, RoomCard, MealPlanner, PriceSummary, BookingFlow, ManageMeals, PayDeposit
   lib/
     booking/{meals,pricing,rules,schemas}.ts   domain rules (pure)
     notifications/                 event types, config schema, templates, delivery planner, channels/
     payments/                      PaymentProvider interface, razorpay adapter, registry
     storage/, email/               StorageProvider and EmailProvider interfaces
+    i18n/                          language choice, translator, Marathi and Hindi text (pure)
     auth/                          roles, authenticator codes, invites (pure)
     server/                        db, repos, bookings, payments, notify, daily-jobs, cron, http
     settings.ts                    typed settings schema + defaults
@@ -110,6 +112,9 @@ Partner-owned data is reached through one choke point, `src/lib/server/db.ts`:
 - `resolvePartner(request?)` in `partner-context.ts` decides which Partner a request serves: Partner #1 until plan 03.
 - Cross-Partner repos are named `platform-*`. They connect as the owner role, which is exempt from the policies (we do not `force row level security`, or the owner could no longer read across Partners).
 - **Operational:** the migration creates the `app_partner` role and grants it table access, and the connecting role must be allowed to `set role` to it (it is made a member). On PG16+ that needs the SET option, which migration 0012 grants; if a host still refuses, `withPartner` throws an error that names the fix (`grant app_partner to <user> with set true`). Local Docker and CI connect as a superuser and cannot show this failure, so the regression test `app-partner-grant.int.test.ts` uses a non-superuser role. A request holds its transaction for its whole duration, and `notify` sends after commit.
+
+## Languages
+Wrap guest-facing text in `t("English text")`: `getT()` from `lib/server/i18n.ts` in server components, `useT()` in client components. Use `t.count(n, "night", "nights")` and `t.date(d)` for counts and dates. Then add the Marathi and Hindi to `lib/i18n/messages.ts`; the unit tests fail until both are there. A phrase that reaches `t()` through a variable also goes in the list in `messages.test.ts`. Text a Partner writes shows as written unless the same words are in the list.
 
 ## Extension points
 

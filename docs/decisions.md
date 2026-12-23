@@ -145,6 +145,11 @@ Rejected: Vercel Pro (monthly fee); Google's load balancer (about $18 a month); 
 
 Costs accepted: a payment method is on file and data sent to visitors is billed after the free allowance; the first visit after a quiet spell is slower; the spend cap is set by hand and acts with a delay; two more accounts to look after. The app itself stays host-neutral: the image runs anywhere.
 
+### 036 · Marathi and Hindi with our own small translator, same addresses (2026-12-23)
+Many guests read Marathi or Hindi first. Decision: guest pages use the language chosen with the switch, kept in a cookie for a year; otherwise the first of English, Marathi or Hindi in the browser's own list; otherwise English. The English text in the code is the key, so a missing translation shows English instead of a code, and a unit test fails when any phrase lacks Marathi or Hindi. Only the chosen language is sent to the browser, and the Devanagari font (Noto Sans, served from our own site) downloads only when it is needed.
+
+Rejected: `next-intl` or similar (a dependency and message ids for about 300 phrases) and machine translation in the browser (poor Malvani food words, no control). Separate addresses such as `/mr/…` would let search engines list each language, but would change every link; until then search engines mostly see English. Costs accepted: changing English text means changing its key; what Partners write is translated only where the same words are in our list; legal pages, staff pages and messages to guests stay in English for now.
+
 ### 037 · A WhatsApp agent on one shared number, with Partners on their own accounts (2026-12-23)
 Guests ask about dates and prices on WhatsApp, and answers wait for a person. Decision: an AI agent answers from live availability and the same price code as the site. One new number, named "Discover Tarkarli", serves the Platform and Golden Tide, because the Owner runs both. Every other Partner uses its own WhatsApp Business account and pays Meta directly. This is an exception to ADR 031 for plan 16 S1 to S4 only, because it helps Golden Tide take bookings; later slices wait until staff-approved drafts prove reliable.
 

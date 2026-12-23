@@ -1,10 +1,10 @@
+import { getT } from "@/lib/server/i18n";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { site } from "@/content/site";
 import { getBookingByToken } from "@/lib/server/bookings";
 import { getSettings } from "@/lib/server/settings-repo";
-import { formatDate } from "@/lib/dates";
 import { formatINR } from "@/lib/money";
 import { Card } from "@/components/ui/Card";
 import { ManageMeals } from "@/components/booking/ManageMeals";
@@ -26,6 +26,7 @@ const STATUS: Record<string, { label: string; tone: string }> = {
 };
 
 export default async function BookingPage({ params, searchParams }: { params: { token: string }; searchParams: { new?: string; pay?: string } }) {
+  const t = getT();
   const [booking, settings] = await Promise.all([getBookingByToken(params.token), getSettings()]);
   if (!booking) notFound();
   const status = STATUS[booking.status];
@@ -40,10 +41,10 @@ export default async function BookingPage({ params, searchParams }: { params: { 
           <div className="relative flex items-start gap-4">
           <SuccessCheck />
           <div>
-          <p className="text-sm opacity-90">{booking.status === "pending" ? "Almost done — pay the deposit to confirm" : "Booking received"}</p>
-          <h1 className="text-2xl font-semibold">Thank you, {booking.guestName.split(" ")[0]}!</h1>
+          <p className="text-sm opacity-90">{booking.status === "pending" ? t("Almost done — pay the deposit to confirm") : t("Booking received")}</p>
+          <h1 className="text-2xl font-semibold">{t("Thank you, {name}!", { name: booking.guestName.split(" ")[0] })}</h1>
           <p className="mt-1 text-sm opacity-90">
-            Save this page — it&apos;s your private link to view your booking and change meals.
+            {t("Save this page — it's your private link to view your booking and change meals.")}
           </p>
           </div>
           </div>
@@ -55,36 +56,36 @@ export default async function BookingPage({ params, searchParams }: { params: { 
           <Card className="p-5">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <p className="text-sm text-muted">Booking reference</p>
+                <p className="text-sm text-muted">{t("Booking reference")}</p>
                 <p className="font-heading text-2xl font-semibold tracking-wide">{booking.reference}</p>
               </div>
-              <span className={`rounded-pill px-3 py-1 text-sm font-semibold ${status.tone}`}>{status.label}</span>
+              <span className={`rounded-pill px-3 py-1 text-sm font-semibold ${status.tone}`}>{t(status.label)}</span>
             </div>
             <dl className="mt-4 grid grid-cols-2 gap-4 text-sm sm:grid-cols-4">
-              <div><dt className="text-muted">Check-in</dt><dd className="font-medium">{formatDate(booking.checkIn)}<br /><span className="text-muted">from {settings.booking.checkInTime}</span></dd></div>
-              <div><dt className="text-muted">Check-out</dt><dd className="font-medium">{formatDate(booking.checkOut)}<br /><span className="text-muted">by {settings.booking.checkOutTime}</span></dd></div>
-              <div><dt className="text-muted">Guests</dt><dd className="font-medium">{booking.numGuests}</dd></div>
-              <div><dt className="text-muted">Rooms</dt><dd className="font-medium">{booking.rooms.map((r) => r.name).join(", ")}</dd></div>
+              <div><dt className="text-muted">{t("Check-in")}</dt><dd className="font-medium">{t.date(booking.checkIn)}<br /><span className="text-muted">{t(`from ${settings.booking.checkInTime}`)}</span></dd></div>
+              <div><dt className="text-muted">{t("Check-out")}</dt><dd className="font-medium">{t.date(booking.checkOut)}<br /><span className="text-muted">{t(`by ${settings.booking.checkOutTime}`)}</span></dd></div>
+              <div><dt className="text-muted">{t("Guests")}</dt><dd className="font-medium">{booking.numGuests}</dd></div>
+              <div><dt className="text-muted">{t("Rooms")}</dt><dd className="font-medium">{booking.rooms.map((r) => r.name).join(", ")}</dd></div>
             </dl>
           </Card>
 
           <section>
-            <h2 className="mb-3 text-xl font-semibold">Meals</h2>
+            <h2 className="mb-3 text-xl font-semibold">{t("Meals")}</h2>
             <ManageMeals booking={JSON.parse(JSON.stringify(booking))} settings={settings} editable={editable} serverNow={new Date().toISOString()} />
           </section>
         </div>
 
         <aside>
           <Card className="space-y-3 p-5 text-sm lg:sticky lg:top-20">
-            <h2 className="text-lg font-semibold">Payment</h2>
-            <div className="flex justify-between"><span>Total{booking.quote.tax > 0 && " (incl. GST)"}</span><span className="font-semibold tabular-nums">{formatINR(booking.quote.total)}</span></div>
+            <h2 className="text-lg font-semibold">{t("Payment")}</h2>
+            <div className="flex justify-between"><span>{t(booking.quote.tax > 0 ? "Total incl. GST" : "Total")}</span><span className="font-semibold tabular-nums">{formatINR(booking.quote.total)}</span></div>
             <div className="flex justify-between">
-              <span>Deposit</span>
-              <span className="tabular-nums">{formatINR(booking.quote.deposit)} {booking.depositPaid ? <span className="text-success">· paid</span> : <span className="text-warning">· due</span>}</span>
+              <span>{t("Deposit")}</span>
+              <span className="tabular-nums">{formatINR(booking.quote.deposit)} {booking.depositPaid ? <span className="text-success">· {t("paid")}</span> : <span className="text-warning">· {t("due")}</span>}</span>
             </div>
             <div className="flex justify-between">
-              <span>Balance at property</span>
-              <span className="tabular-nums">{formatINR(booking.quote.balance)} {booking.balancePaid && <span className="text-success">· paid</span>}</span>
+              <span>{t("Balance at property")}</span>
+              <span className="tabular-nums">{formatINR(booking.quote.balance)} {booking.balancePaid && <span className="text-success">· {t("paid")}</span>}</span>
             </div>
             {canPayOnline ? (
               <PayDeposit
@@ -95,12 +96,12 @@ export default async function BookingPage({ params, searchParams }: { params: { 
                 autoOpen={searchParams.pay === "1"}
               />
             ) : !booking.depositPaid && booking.status === "confirmed" ? (
-              <p className="rounded-md bg-surface-muted p-3 text-xs text-muted">Our team will contact you to collect the deposit.</p>
+              <p className="rounded-md bg-surface-muted p-3 text-xs text-muted">{t("Our team will contact you to collect the deposit.")}</p>
             ) : null}
             {booking.status === "expired" && (
-              <p className="rounded-md bg-danger/10 p-3 text-xs text-danger">This booking expired because the deposit wasn&apos;t paid in time. Please make a new booking.</p>
+              <p className="rounded-md bg-danger/10 p-3 text-xs text-danger">{t("This booking expired because the deposit wasn't paid in time. Please make a new booking.")}</p>
             )}
-            <Link href={site.policies.path} className="inline-flex min-h-11 items-center font-semibold text-primary underline">{site.policies.title}</Link>
+            <Link href={site.policies.path} className="inline-flex min-h-11 items-center font-semibold text-primary underline">{t(site.policies.title)}</Link>
           </Card>
         </aside>
       </div>

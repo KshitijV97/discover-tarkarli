@@ -1,3 +1,4 @@
+import { LocaleProvider } from "@/components/i18n/LocaleProvider";
 import Link from "next/link";
 import { requireStaff } from "@/lib/server/session";
 
@@ -19,8 +20,9 @@ const NAV = [
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const user = await requireStaff();
   const links = NAV.filter((n) => (!n.adminOnly || user.role === "admin") && (!("platformOnly" in n) || user.platformAdmin));
+  // Staff pages are in English for now, shared parts such as the meal planner included.
   return (
-    <div className="container-page pb-10 pt-24">
+    <LocaleProvider locale="en" messages={{}}><div lang="en" className="container-page pb-10 pt-24">
       <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">{user.role}</p>
       <nav aria-label="Admin" className="mt-3 flex gap-1 overflow-x-auto border-b border-border">
         {links.map((l) => (
@@ -30,6 +32,6 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         ))}
       </nav>
       <div className="mt-8">{children}</div>
-    </div>
+    </div></LocaleProvider>
   );
 }
