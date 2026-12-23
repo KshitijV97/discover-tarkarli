@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import { brand } from "@/content/brand";
 import { site } from "@/content/site";
 import { pageMetadata } from "@/lib/seo";
-import { isPartnerActive } from "@/lib/server/platform-partners-repo";
 import { getSettings } from "@/lib/server/settings-repo";
 
 const p = site.policies;
@@ -18,8 +16,8 @@ export const dynamic = "force-dynamic";
 
 const link = "inline-flex min-h-11 items-center font-semibold text-primary underline";
 
+/** Stays readable while the Partner is switched off: bookings already made stay valid, and link here. */
 export default async function PoliciesPage() {
-  if (!(await isPartnerActive("golden-tide-retreat"))) notFound();
   const { property } = await getSettings();
   return (
     <div className="container-page max-w-3xl pb-16 pt-28">

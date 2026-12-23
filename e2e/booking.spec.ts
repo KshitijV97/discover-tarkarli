@@ -159,3 +159,14 @@ test("TC-UI-09 the cancellation and pet policy is readable before and after book
   await page.locator("main").getByRole("link", { name: policy }).click();
   await expect(page.getByRole("heading", heading)).toBeVisible();
 });
+
+test("TC-UI-10 the policy stays readable while Golden Tide is hidden, because existing bookings stay valid", async ({ request }) => {
+  const setStatus = (status: string) => withDb((sql) => sql`update partners set status = ${status} where slug = 'golden-tide-retreat'`);
+  await setStatus("suspended");
+  try {
+    expect((await request.get("/stays/golden-tide-retreat")).status()).toBe(404);
+    expect((await request.get("/stays/golden-tide-retreat/policies")).status()).toBe(200);
+  } finally {
+    await setStatus("active");
+  }
+});
