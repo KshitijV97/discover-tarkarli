@@ -84,7 +84,7 @@ export const site = {
     { title: "Pay a small deposit", body: "Secure your room online. The balance is settled at the property." },
   ],
   bookingBanner: photo("golden-hour-1"),
-  // Pet policy wording: confirm with the owner before launch (docs/owner-checklist.md).
+  // The rules on extra charges are in `policies.pets` below.
   pets: {
     eyebrow: "Pet friendly",
     title: "Bring your pet. They're family here too.",
@@ -95,6 +95,27 @@ export const site = {
       "Sand, sea and garden walks, right outside",
       "Tell us in advance and we'll set up a bed and bowl",
     ],
+  },
+  // Booking policies, set by the owner on 2026-12-22. Shown at /stays/golden-tide-retreat/policies.
+  policies: {
+    path: "/stays/golden-tide-retreat/policies",
+    title: "Cancellation and pet policy",
+    intro: "What happens to your deposit if plans change, and what we ask of guests who bring a pet.",
+    cancellation: {
+      title: "Cancellation and refunds",
+      body: "Your refund depends on how many days before your check-in date you cancel.",
+      tiers: [
+        { when: "7 days or more before check-in", refund: "Full refund of your deposit" },
+        { when: "3 to 6 days before check-in", refund: "50% of your deposit" },
+        { when: "Less than 3 days before check-in, or no-show", refund: "No refund" },
+      ],
+      how: "To cancel, call or email us with your booking reference.",
+    },
+    pets: {
+      title: "Pets",
+      body: "Pets are welcome in every room. Please tell us in advance that you're bringing one.",
+      charges: "If your pet makes anything dirty or breaks anything, we may charge you extra for it.",
+    },
   },
   // Local dishes are cooked to order. Names are the Konkan names; descriptions are marketing copy.
   localFood: {

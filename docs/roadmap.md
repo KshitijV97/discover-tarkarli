@@ -11,6 +11,7 @@ discovertarkarli.com is a destination marketplace for stays, food and experience
 
 ## Built
 - **Booking core:** live availability and calendar, multi-room, occupancy, DB-enforced no double-booking, meals with cutoff, price snapshots, GST-exclusive pricing, configurable deposit.
+- **Cancellation and pet policy:** a public page for Golden Tide, linked from the footer, the pets section, the booking flow and each booking page. Refunds are still made by hand.
 - **Payments:** Razorpay deposits (orders, checkout, signature check, webhook, holds, late payments). Online payment switches on once keys are set (see the [owner checklist](owner-checklist.md)).
 - **Notifications:** WhatsApp, Telegram, SMS (MSG91/Twilio); outbox, dedupe, retries; daily balance reminders and kitchen summary.
 - **Site:** animated redesign, real property photos, link previews (Open Graph, canonical URLs), production on discovertarkarli.com.
