@@ -28,7 +28,7 @@ variable "github_repository_id" {
 variable "monthly_budget" {
   type        = number
   description = "Email alerts at 50, 90 and 100 percent of this amount, in the billing account's currency. Alerts do not stop spending; the spend cap does (docs/deployment.md)."
-  default     = 200
+  default     = 10
 }
 
 variable "max_instances" {

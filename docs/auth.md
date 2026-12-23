@@ -68,7 +68,7 @@ Add `--base https://discovertarkarli.com` when inviting someone on production (a
 **Partners who apply themselves** need no invite: they sign in with Google, apply at `/partners/apply`, and approval gives that account the owner role (ADR 030).
 
 ## TODO: Set up Google sign-in
-> **Status: being set up with stage 1 of the [hosting move](owner-checklist.md#hosting-move-to-mumbai)**, whose runbook replaces the steps below. They are kept for a set-up by hand. Until it is done, `/signin` shows "Google sign-in isn't set up yet", `/partners` says applications open soon, and everything else works.
+> **Status: live since 2026-12-23, for test users only** until the owner publishes the app on Google (step 2). The steps are kept for a set-up by hand on another host.
 
 - [ ] 1. Go to https://console.cloud.google.com → create (or pick) a project, e.g. "Golden Tide Retreat".
 - [ ] 2. **APIs & Services → OAuth consent screen**: User type **External**. App name, support email, app domain `https://discovertarkarli.com`. Scopes: `openid`, `email`, `profile` (the defaults, so Google does not require a review). Leave the logo empty: showing a name and logo needs a short [brand check](https://developers.google.com/identity/protocols/oauth2/production-readiness/brand-verification). On **Branding**, set the homepage `https://discovertarkarli.com` and the privacy policy `https://discovertarkarli.com/privacy`; Google refuses to publish without them. **Publish** the app ("In production"), or only test users can sign in.
