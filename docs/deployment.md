@@ -2,7 +2,7 @@
 
 Today: **Vercel** (Next.js app) + **Supabase** (Postgres), both in Tokyo. **Moving to Google Cloud Run + Supabase, both in Mumbai** (ADR 035): see [Google Cloud in Mumbai](#google-cloud-in-mumbai). Sections 1 to 4 describe the Vercel setup and go away once the move is done.
 
-> Current regions: Vercel functions in **Tokyo (`hnd1`)**, Supabase in **Tokyo (`ap-northeast-1`)**. The steps for the move are in the [owner checklist](owner-checklist.md#hosting-move-to-mumbai).
+> Regions: `vercel.json` sets where the functions run, and the Supabase project sets where the data lives. Both are Tokyo until stage 2 of the [move](owner-checklist.md#hosting-move-to-mumbai), and Mumbai after it.
 
 ## 1. Supabase (database)
 1. Create a project at supabase.com — region **Mumbai (ap-south-1)** for Indian guests. Save the DB password.
