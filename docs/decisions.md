@@ -144,3 +144,18 @@ Limits: at most two copies of the site, nothing running when idle, a spend cap t
 Rejected: Vercel Pro (monthly fee); Google's load balancer (about $18 a month); Cloud Run in Singapore with preview domain mapping (farther, and not production-ready); Netlify (Ohio) and Northflank (Delhi, and its terms restrict commercial use); switching billing off automatically at a limit, because Google warns resources may be lost for good. Separate folders and a staging project need a Google organisation and add upkeep, so they wait.
 
 Costs accepted: a payment method is on file and data sent to visitors is billed after the free allowance; the first visit after a quiet spell is slower; the spend cap is set by hand and acts with a delay; two more accounts to look after. The app itself stays host-neutral: the image runs anywhere.
+
+### 037 · A WhatsApp agent on one shared number, with Partners on their own accounts (2026-12-23)
+Guests ask about dates and prices on WhatsApp, and answers wait for a person. Decision: an AI agent answers from live availability and the same price code as the site. One new number, named "Discover Tarkarli", serves the Platform and Golden Tide, because the Owner runs both. Every other Partner uses its own WhatsApp Business account and pays Meta directly. This is an exception to ADR 031 for plan 16 S1 to S4 only, because it helps Golden Tide take bookings; later slices wait until staff-approved drafts prove reliable.
+
+**Limits.** Meta gives each number 1,000 free replies a month, and without a payment method it stops delivering after that. So the shared number has no payment method, and the app reminds at 950 and stops at 1,000. Template messages always need a payment method, so booking messages use other channels.
+
+**What the agent may do.** It reads facts through tools and sends a booking link. It does not create bookings, because a booking confirms at once while online payment is off. Discounts, refunds, complaints and anything it cannot look up go to staff. It stays on stays, bookings and local services: Meta bars services whose main product is the AI itself, and asks for a clear way to reach a person.
+
+**Model.** Claude Haiku, behind an interface, at an estimated ₹100 per 1,000 replies. The AI cost is the Platform's, not the Partner's, so it gets a monthly spending limit.
+
+Rejected: one shared number for all Partners (one allowance, and the Owner would pay for everyone); Golden Tide's current number (sharing it with the phone app needs Meta Tech Provider status); free AI tiers such as Gemini's (guest messages may be read by reviewers and used to improve products, and Meta restricts using its data to train AI); booking inside the chat for now.
+
+Costs accepted: Platform chats can use up replies Golden Tide needs, so part of the allowance is kept for it; staff answer in `/admin`, not the phone app; Golden Tide guests see the Platform's name first; guests get no reply on this number after 1,000 until the next month. To confirm before Partners connect: whether businesses in India can keep the phone app on a connected number.
+
+Sources, read on 2026-12-23: [Meta pricing](https://developers.facebook.com/docs/whatsapp/pricing), [who Meta bills](https://developers.facebook.com/documentation/business-messaging/whatsapp/solution-providers/overview), [Meta platform terms](https://www.facebook.com/legal/Meta-Terms-for-WhatsApp-Business-Platform), [messaging policy](https://whatsappbusiness.com/policy/), [Gemini terms](https://aistudio.google.com/docs/terms), [Claude pricing](https://platform.claude.com/docs/en/about-claude/pricing).

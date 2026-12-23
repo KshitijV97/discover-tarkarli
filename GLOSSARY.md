@@ -40,6 +40,10 @@ _Avoid_: Profile, page
 A traveller contacting a Partner from a Listing, by WhatsApp or by phone. It is counted as Usage.
 _Avoid_: Lead
 
+**WhatsApp agent**:
+The AI that answers guests' WhatsApp messages from live availability and Listings, and hands over to staff. Planned (ADR 037).
+_Avoid_: Chatbot, assistant (the on-site one)
+
 **Trip plan**:
 A traveller's shortlist of Listings and Places of interest across several Partners. It has no combined payment; each booking is with one Partner.
 _Avoid_: Cart, basket, itinerary

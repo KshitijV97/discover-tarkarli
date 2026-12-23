@@ -28,7 +28,7 @@ discovertarkarli.com is a destination marketplace for stays, food and experience
 - **Performance quick wins:** fonts served from the repo's own packages, cheaper hero preload, per-request settings dedupe.
 
 ## Owner actions (not code)
-Tracked in [owner-checklist.md](owner-checklist.md): the order to do them in, the actions O-1 to O-17, the decisions waiting, and the Razorpay and hosting steps. Each open one is also a GitHub issue.
+Tracked in [owner-checklist.md](owner-checklist.md): the order to do them in, the actions O-1 to O-20, the decisions waiting, and the Razorpay and hosting steps. Each open one is also a GitHub issue.
 
 ## Focus: ready by Christmas (25 December 2026, ADR 031)
 The owner moved the date from 22 March 2027 to Christmas on 2026-12-22. The scope is unchanged; the order below is the order to cut from the bottom if time runs out.
@@ -49,13 +49,15 @@ The owner moved the date from 22 March 2027 to Christmas on 2026-12-22. The scop
 5. **Admin on a phone:** today's arrivals and marking a room as booked, each within 10 seconds on a slow mobile connection.
 6. **Online booking for Partner #2** (`resolvePartner()` by path, plan 03 S3, plus that Partner's payment and message settings). Starts only when the gate below is met.
 
+**Alongside, and the first to cut:** the WhatsApp agent for Golden Tide, up to drafts that staff approve ([plan 16](#plan-16-whatsapp-agent) S1 to S4, ADR 037).
+
 **Gate for a second bookable Partner:** real room photos, rates, a commitment to use it, and GST-registered or liable to be, unless the CA advises otherwise.
 
 **Payments and messages until then:** offline. Bookings confirm at once, staff arrange the deposit by UPI and WhatsApp, and staff alerts go by Telegram. Razorpay and WhatsApp Business setup can continue in the background, but nothing waits for them.
 
 **What to measure once it is live:** Golden Tide bookings made on the site; enquiries per pilot Partner per month (target 20 to 30, checked with the Partner); listing views that lead to a tap.
 
-**Deferred** until the owner reviews the focus after Christmas: plan 05 (offline PWA), plan 09 (site builder), plan 12 S2 onwards (MCP server), à la carte ordering, produce shop, OTA calendar sync, other destinations, and Razorpay Route or any split payments. Also waiting, because they do not pass the test: plans 10, 14 and 15, the rest of plan 04, feature flags, the AI assistant and SaaS billing.
+**Deferred** until the owner reviews the focus after Christmas: plan 05 (offline PWA), plan 09 (site builder), plan 12 S2 onwards (MCP server), à la carte ordering, produce shop, OTA calendar sync, other destinations, and Razorpay Route or any split payments. Also waiting, because they do not pass the test: plans 10, 14 and 15, the rest of plan 04, feature flags, the on-site AI assistant and SaaS billing. **Exception:** plan 16 S1 to S4 (ADR 037).
 
 ## Platform and marketplace plans
 Every slice must be finishable alone in one session and proved by tests with `TC-<FEATURE>-<NN>` ids. A plan is **Draft** (open questions remain, do not implement), **Ready** (agents may start), **In progress** or **Deferred** (do not start until the owner lifts it). Slice states: `todo`, `doing`, `in review`, `done`, `blocked: <reason>`.
@@ -77,6 +79,22 @@ Every slice must be finishable alone in one session and proved by tests with `TC
 | 13 | **WhatsApp and call tap tracking** (F-ENQ) | In progress | S1 to S2 none; S3 to S4 need 02 | S1 `usage_events` and `/go/wa`, `/go/call` redirects `done`; S2 `listing_view` events and daily roll-up; S3 Partner "Your activity" page (`todo`; a 30-day tap count is already on `/console`); S4 Owner view and CSV export; S5 mark an enquiry "became a booking". |
 | 14 | **Flow diagrams** (F-FLOW) | Draft | none | S1 `docs/flows/` skeleton, conventions, mermaid parse check, pilot sign-in flow; S2 to S4 flows for what is built, per persona; S5 planned flows written with each plan; S6 persona capability maps. |
 | 15 | **Journey analytics** (F-JNY, ADR 025) | Draft | S1 to S3 none; S5 needs 02 | S1 step catalog, `journey_events`, `track()`, `POST /api/track`; S2 server-side steps; S3 browser beacon; S4 daily roll-up, 90-day retention, Owner funnel page; S5 Partner funnel; S6 optional forwarder to a hosted tool. |
+| 16 | **WhatsApp agent** (F-WAA, ADR 037) | Ready for S1 to S4; S5 to S7 wait | S1 to S4 01; S7 needs 06 S4 | S1 receive messages: webhook with signature check, no duplicates, saved chats `todo`; S2 monthly allowance: count, remind at 950, stop at 1,000 `todo`; S3 staff chat screen in `/admin`, with Telegram alerts `todo`; S4 agent drafts that staff approve `todo`; S5 automatic replies on availability and price `todo`, starts when the drafts prove reliable; S6 other services from published Listings `blocked: O-19`; S7 Partners' own numbers `blocked: O-20`. [Details](#plan-16-whatsapp-agent). |
+
+### Plan 16: WhatsApp agent
+Guests message one Discover Tarkarli number and get answers based on live availability. The decisions and reasons are in ADR 037.
+
+- **S1 Receive.** `POST /api/webhooks/whatsapp` checks Meta's signature, saves the message and ignores repeats by message id. Chats and messages are Partner-owned tables with `partner_id`, in the isolation suite. Replies must not depend on one host's background feature.
+- **S2 Allowance.** Counts delivered replies per number and calendar month from Meta's status updates, including staff replies. The limit (1,000), the reminder (950) and the share kept for Golden Tide are settings. From 950 the number sends only short handovers; at 1,000 it stops. Reminders go by Telegram or email. Automatic booking messages move off this number.
+- **S3 Staff chat.** The number does not work in the WhatsApp phone app, so staff read and answer in `/admin`, phone first. A guest who asks for a person, or a question the agent may not answer, raises a Telegram alert. When staff reply, the agent stays quiet in that chat.
+- **S4 Drafts.** Claude Haiku behind an interface, with a fake for tests. Tools only read: free rooms, quote, property details, booking link (`/book?checkIn=…&checkOut=…`), hand over to staff. The model never states a price or a free room that a tool did not return, and never creates a booking. A set of sample chats in English, Hindi and Marathi checks it. No database transaction stays open while waiting for the model.
+- **S5 Automatic replies** for availability and price. Everything else still goes to staff.
+- **S6 Other services.** When a guest asks, share matching published Listings and their contact link. The guest makes contact; the guest's number is not passed on. No bookings and no commission. When several stays match, list them all and say that Golden Tide is run by the Owner.
+- **S7 Partners' own numbers.** Each Partner connects its own WhatsApp Business account and pays Meta directly. Until then its buttons open its own WhatsApp, as today.
+
+**Before S1 saves a real guest's message:** update the privacy policy, which says we don't see what guests write on WhatsApp. **Before S4 reads one:** name the AI provider there too.
+
+**Open questions, with the default used if nobody answers:** the share of the 1,000 kept for Golden Tide (700); how long chats are kept (90 days); who sees chats on the shared number (Golden Tide staff and platform admins); whether cabs are a Rental or their own Partner type (Rental).
 
 ### Rules for every slice
 - **Isolation is a regression group.** All `TC-TEN-*` cases stay green. A slice that adds a Partner-owned table adds it to the isolation suite in the same change, or the meta-test fails.
@@ -99,7 +117,7 @@ Each was a full design doc; recover it from git (see top) before starting. Check
 | **Room types and channel sync** (F-RTYPE) | Types for guests are built (`rooms.room_type`, set in `/admin/rooms`). Next: assign the physical room inside the transaction, so two guests after the last rooms of a type never need a retry; iCal first, then a channel manager for OTAs. | tenancy |
 | **Third-party activities** (F-ACT) | Operators list parasailing, scuba, kayaking and so on as configurable offers; guests add them to a stay; operator owns price, slots, waiver. A type is data, not code. | tenancy, flags |
 | **Feature flags** | Module registry, `isFeatureOn()`, tenant `/admin/features`, platform console. | tenancy, admin |
-| **Guided walkthroughs and AI assistant** (F-TOUR, F-ASSIST) | Skippable guest and admin tours; assistant for FAQ, availability, quote, booking lookup, owner handoff, per-tenant token budget. Both are flag modules. | flags, tenancy |
+| **Guided walkthroughs and AI assistant** (F-TOUR, F-ASSIST) | Skippable guest and admin tours; assistant for FAQ, availability, quote, booking lookup, owner handoff, per-tenant token budget. Both are flag modules. The WhatsApp assistant is plan 16. | flags, tenancy |
 | **Web check-in, guest ID, guest register** (F-CHK, F-KYC) | Collect ETA, vehicles, allergies, GSTIN and ID before arrival without adding a booking step; upload first, DigiLocker later; register export and Form C. Never a reason to refuse a booking. Legal points need local confirmation. | admin, tenancy |
 | **Konkan produce shop** (F-SHOP, F-SHIP) | Season-windowed catalogue (kokum, mango, jackfruit, cashew); v1 pickup at checkout or add to room bill; v2 split carry-now and ship-home. FSSAI and GST scope to confirm first. Deferred (ADR 031). | room bill |
 | **Guest conveniences** (F-CHK and others) | Switchable per-Partner extras: QR room guide, requests, feedback and perks (never rewards for public reviews). Each `off`/`optional`/`required`, none adds a booking step. | tenancy |
@@ -108,7 +126,7 @@ Each was a full design doc; recover it from git (see top) before starting. Check
 | **E2E visual checks** | Screenshot comparison per UI pack, on top of the built E2E suites. | UI packs |
 
 ## Later / ideas
-Seasonal and weekend rates, extra-guest charges, child policy, promo codes, email channel, assistant on WhatsApp in Hindi and Marathi, UI packs.
+Seasonal and weekend rates, extra-guest charges, child policy, promo codes, email channel, UI packs.
 
 ## Selling before everything is done
 - **First paying buyer, fastest:** deploy a second **silo** (separate project, database and env vars). It needs only `src/content/site.ts` and `src/content/brand.ts` edited. Fine for one pilot, not for a third.
