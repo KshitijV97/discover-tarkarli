@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
+import { site } from "@/content/site";
 import { AnimatedNumber } from "@/components/fx/AnimatedNumber";
 import { addDays, diffDays, formatDate, type ISODate } from "@/lib/dates";
 import { formatINR } from "@/lib/money";
@@ -301,6 +302,10 @@ export function BookingFlow({ rooms, settings, today, serverNow, initialCheckIn 
                     : `Our team will contact you to collect the deposit of ${formatINR(quote.deposit)}.`}
                 </p>
               )}
+              {/* New tab, so reading the policy does not lose the booking in progress. */}
+              <a href={site.policies.path} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center text-sm font-semibold text-primary underline">
+                {site.policies.title}
+              </a>
             </Card>
           )}
 

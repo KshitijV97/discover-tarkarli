@@ -2,7 +2,7 @@
 
 Everything only the owner can do: accounts, keys, DNS, legal advice and content. Agents never do these, but a roadmap slice may be blocked on one. For a step-by-step script on a dashboard, ask an agent to run `/mattpocock-skills:wizard` on that item.
 
-Also pending, content only the owner can supply: the **pet policy** (which animals, how many, extra charges, rules; `src/content/site.ts` `pets` promises pets in every room), the **dish list and prices** (`site.localFood.dishes` and `menu_items`), whether **Solkadhi** is served with meals, and **where to host the owner's private photos** (`photos/` is gitignored). Policy pages (terms, cancellation and refund, privacy, contact) are needed for Razorpay activation. Check each against the live site before assuming it is still open.
+Also pending, content only the owner can supply: the rest of the **pet policy** (which animals and how many; extra charges for mess or damage are published, and `src/content/site.ts` promises pets in every room), the **dish list and prices** (`site.localFood.dishes` and `menu_items`), whether **Solkadhi** is served with meals, and **where to host the owner's private photos** (`photos/` is gitignored). Policy pages are needed for Razorpay activation: cancellation and refund is done (`/stays/golden-tide-retreat/policies`); terms, privacy and contact are still to come. Check each against the live site before assuming it is still open.
 
 Golden Tide's room names, prices, phone, email and address are the owner's (migration 0014, 2026-12-22). **Still needed for the rooms:** how many guests each sleeps (every room is set to 2 until confirmed), bed type, view, and a photo set per room. Lunch and dinner prices are still the sample values.
 
