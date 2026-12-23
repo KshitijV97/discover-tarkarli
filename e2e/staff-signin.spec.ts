@@ -238,6 +238,9 @@ test("TC-E2E-56 a Partner account lands on its console, not on a guest's booking
   await signInAs(context, "admin");
   await page.goto("/signin");
   await expect(page).toHaveURL(/\/console$/);
+  // "Platform admin" describes the person signed in, never the Partners on the cards.
+  await expect(page.getByTestId("console-partner-hotel-vedansh")).toContainText("Hotel Vedansh");
+  await expect(page.getByTestId("console-partner-hotel-vedansh")).not.toContainText("Platform admin");
   await page.goto("/account");
   await expect(page.getByRole("link", { name: "Open the console" })).toBeVisible();
   await expect(page.getByText("Upcoming stays")).toHaveCount(0);

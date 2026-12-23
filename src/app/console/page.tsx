@@ -12,7 +12,8 @@ export const metadata: Metadata = { title: "Partner console", robots: { index: f
 export const dynamic = "force-dynamic";
 
 const LISTED = { active: "Listed", suspended: "Hidden", applied: "Not yet listed" } as Record<string, string>;
-const ROLE = { owner: "Owner", staff: "Staff", platform: "Platform admin" } as const;
+// Your own role at that Partner. A platform admin has none there, so the card must not suggest the Partner is one.
+const ROLE = { owner: "You are the owner", staff: "You are staff", platform: null } as const;
 
 /**
  * Where Partner owners, staff and platform admins land after signing in (plan 02 S2 grows it into the
@@ -37,7 +38,7 @@ export default async function ConsolePage() {
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <h2 className="font-semibold">{p.name}</h2>
-                  <p className="text-xs text-muted">{ROLE[p.role]} · {LISTED[p.status] ?? p.status}</p>
+                  <p className="text-xs text-muted">{[ROLE[p.role], LISTED[p.status] ?? p.status].filter(Boolean).join(" · ")}</p>
                 </div>
               </div>
               <p className="mt-4 text-sm"><strong className="text-2xl font-semibold">{p.taps30d}</strong> WhatsApp and call taps in the last 30 days</p>
