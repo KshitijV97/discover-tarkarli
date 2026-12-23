@@ -29,7 +29,8 @@ export function requestOrigin(req: Request): string {
 
 const rpIdOf = (origin: string) => new URL(origin).hostname;
 
-export async function registrationOptions(user: StaffUser, origin: string): Promise<{ challengeId: string; options: PublicKeyCredentialCreationOptionsJSON }> {
+/** `other` = a phone or security key. Otherwise the browser is asked for this device's own fingerprint, face or screen lock. */
+export async function registrationOptions(user: StaffUser, origin: string, other = false): Promise<{ challengeId: string; options: PublicKeyCredentialCreationOptionsJSON }> {
   const existing = await listPasskeys(user.id);
   const options = await generateRegistrationOptions({
     rpName: RP_NAME,
@@ -39,8 +40,10 @@ export async function registrationOptions(user: StaffUser, origin: string): Prom
     userDisplayName: user.name ?? user.email ?? "",
     attestationType: "none",
     excludeCredentials: existing.map((p) => ({ id: p.id })),
-    // Discoverable credentials, so signing in needs no email: tap "Sign in with a passkey" and pick it.
-    authenticatorSelection: { residentKey: "required", userVerification: "preferred" },
+    // Discoverable credentials, so signing in needs no email.
+    authenticatorSelection: { residentKey: "required", userVerification: other ? "preferred" : "required" },
+    // Without this the browser may lead with a QR code or security key instead of the fingerprint sensor.
+    preferredAuthenticatorType: other ? undefined : "localDevice",
   });
   const c = await createChallenge("register", user.id, origin, new Date(), options.challenge);
   return { challengeId: c.id, options };
@@ -69,7 +72,8 @@ export async function finishRegistration(userId: string, challengeId: string, re
 export async function loginOptions(origin: string): Promise<{ challengeId: string; options: PublicKeyCredentialRequestOptionsJSON }> {
   const options = await generateAuthenticationOptions({ rpID: rpIdOf(origin), userVerification: "preferred" });
   const c = await createChallenge("login", null, origin, new Date(), options.challenge);
-  return { challengeId: c.id, options };
+  // Lead with this device; a passkey kept on a phone can still be chosen.
+  return { challengeId: c.id, options: { ...options, hints: ["client-device"] } };
 }
 
 /** Check a passkey answer. Returns the user, or null for anything that does not verify (never throws on bad input). */

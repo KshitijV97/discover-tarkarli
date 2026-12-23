@@ -59,9 +59,11 @@ Add `--base https://discovertarkarli.com` when inviting someone on production (a
 1. Opens the link and installs an authenticator app (Google Authenticator, Microsoft Authenticator, 1Password…).
 2. Scans the QR code (or types the key shown), enters the code, presses **Finish setup**.
 3. On `/signin`, under **Partner and staff sign-in**, enters their email and the next code. They land on `/console`.
-4. Optional, recommended: on `/account`, **Add a passkey** (fingerprint, face or phone lock). Next time, **Sign in with a passkey** needs no typing.
+4. Optional: on `/account`, open **Fingerprint or face sign-in** and press **Use fingerprint or face on this device** (a passkey). Next time, **Sign in with fingerprint or face** needs no typing. Do it once per device. The browser is asked for the device's own sensor or screen lock; a phone or security key is the second choice. It is a closed row under the bookings, with no reminders elsewhere. Browsers built into other apps often cannot use the sensor: open the page in Safari or Chrome.
 
 **Rules:** a code works once; five wrong codes in a row pause code sign-in for 15 minutes (a passkey still works); a passkey made on one site (for example a Vercel preview) works only on that site; TOTP secrets are encrypted with a key derived from `AUTH_SECRET`, so changing `AUTH_SECRET` means inviting everyone again. **Remove access** on `/admin/team`; it applies on the next page load.
+
+**After signing in** (any method), a Partner or platform admin lands on `/console` and allow-listed staff on `/admin`, unless they were on their way to a particular page. Guests go back to where they were. A Partner's `/account` leads to the console and lists stays only if they booked some.
 
 **Partners who apply themselves** need no invite: they sign in with Google, apply at `/partners/apply`, and approval gives that account the owner role (ADR 030).
 
