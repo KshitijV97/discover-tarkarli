@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { decisionMessage, newApplicationMessage } from "./application-messages";
 import { enquiryText, listingPath, priceFromLabel } from "./listings";
-import { checkApplication, freeSlug, readForm, slugify, type ApplicationForm } from "./partner-application";
+import { checkApplication, checkListing, freeSlug, listingToForm, readForm, slugify, type ApplicationForm } from "./partner-application";
 
 const good: ApplicationForm = {
   businessName: "Sai Boat Trips", partnerType: "experience", contactName: "Sai", area: "Devbag", phoneWhatsapp: "98765 43210",
@@ -34,7 +34,33 @@ describe("checkApplication", () => {
   });
 });
 
+describe("checkListing", () => {
+  const listing: ApplicationForm = { area: "Tarkarli", phoneWhatsapp: "+917620342785", tagline: "Right on the beach", summary: "Four simple rooms in a tiled family house on the beach.", priceFrom: "2500" };
+
+  it("TC-LST-19 checks a Partner's own edits with the application's rules, ignoring name and kind", () => {
+    const r = checkListing({ ...listing, businessName: "Taj Mahal Palace", partnerType: "food", roomCount: "4", ac: "non_ac" }, "stay");
+    expect(r.ok && r.details).toEqual({ area: "Tarkarli", phoneWhatsapp: "+917620342785", tagline: "Right on the beach", summary: listing.summary, body: "", highlights: [], roomCount: 4, ac: "non_ac", priceFrom: "2500" });
+    const bad = checkListing({ ...listing, mapsUrl: "https://evil.test", priceFrom: "-5", tagline: "" }, "stay");
+    expect(!bad.ok && Object.keys(bad.errors).sort()).toEqual(["mapsUrl", "priceFrom", "tagline"]);
+  });
+
+  it("TC-LST-19 drops room facts for anything that is not a stay", () => {
+    const r = checkListing({ ...listing, roomCount: "abc", ac: "ac" }, "food");
+    expect(r.ok && [r.details.roomCount, r.details.ac]).toEqual([undefined, undefined]);
+  });
+
+  it("TC-LST-20 fills the form from a listing, with rates in rupees and one highlight per line", () => {
+    expect(listingToForm({
+      area: "Tarkarli", mapsUrl: null, phoneWhatsapp: "+917620342785", phoneCall: null, tagline: "T", summary: "S", body: "",
+      highlights: ["On the beach", "Family run"], roomCount: 4, ac: "non_ac", priceFrom: 249950,
+    })).toEqual({ area: "Tarkarli", phoneWhatsapp: "+917620342785", tagline: "T", summary: "S", highlights: "On the beach\nFamily run", roomCount: "4", ac: "non_ac", priceFrom: "2499.50" });
+  });
+});
+
 describe("form and slug helpers", () => {
+  it("TC-LST-24 keeps paragraphs: browsers send line breaks as CRLF", () => {
+    expect(readForm((n) => (n === "body" ? "One\r\n\r\nTwo" : undefined)).body).toBe("One\n\nTwo");
+  });
   it("TC-ONB-03 keeps known fields only", () => {
     const data: Record<string, unknown> = { businessName: "  A  ", status: "approved", area: "", summary: "x".repeat(9000) };
     const f = readForm((n) => data[n]);

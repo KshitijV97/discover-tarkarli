@@ -66,7 +66,7 @@ Prices, tax and the deposit are admin-only. Day-to-day work (arrivals, payments 
 4. Update [configuration.md](configuration.md) if the setting is user-facing.
 
 ## Not built yet
-- Photo upload (today: paste https links). Needs a `FileStore` interface and storage credentials; planned with partner onboarding (P8).
+- Photo upload for rooms (today: paste https links). Listings have it at `/console/<slug>/photos`; rooms can reuse the same storage and image code.
 - Editing WhatsApp/SMS provider template mappings (set by SQL; see [notifications.md](notifications.md)).
 
 ## Partners (platform admins only)

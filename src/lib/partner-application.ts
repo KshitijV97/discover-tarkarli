@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { normalizePhone } from "@/lib/booking/rules";
-import type { AcKind, PartnerType } from "@/lib/listings";
+import type { AcKind, Listing, PartnerType } from "@/lib/listings";
+import { paiseToRupeesString } from "@/lib/money";
 
 /** Partner application form (pure): what is asked, how it is checked, and the public slug it becomes. */
 
@@ -28,7 +29,8 @@ export function readForm(get: (name: string) => unknown): ApplicationForm {
   const out: ApplicationForm = {};
   for (const f of APPLICATION_FIELDS) {
     const v = get(f);
-    if (typeof v === "string" && v.trim()) out[f] = v.trim().slice(0, MAX_RAW);
+    // Browsers send line breaks in a textarea as CRLF; the listing page splits paragraphs on LF.
+    if (typeof v === "string" && v.trim()) out[f] = v.replace(/\r\n?/g, "\n").trim().slice(0, MAX_RAW);
   }
   return out;
 }
@@ -82,12 +84,37 @@ export type FieldErrors = Partial<Record<ApplicationField, string>>;
 
 /** Full check, on submit and again on approval. Room facts are dropped for anything that is not a stay. */
 export function checkApplication(form: ApplicationForm): { ok: true; details: ApplicationDetails } | { ok: false; errors: FieldErrors } {
-  const input = form.partnerType === "stay" ? form : { ...form, roomCount: undefined, ac: undefined };
-  const r = schema.safeParse(input);
-  if (r.success) return { ok: true, details: r.data };
+  const r = schema.safeParse(forType(form, form.partnerType));
+  return r.success ? { ok: true, details: r.data } : { ok: false, errors: fieldErrors(r.error) };
+}
+
+const forType = (form: ApplicationForm, type?: string) => (type === "stay" ? form : { ...form, roomCount: undefined, ac: undefined });
+
+function fieldErrors(error: z.ZodError): FieldErrors {
   const errors: FieldErrors = {};
-  for (const i of r.error.issues) errors[i.path[0] as ApplicationField] ??= i.message;
-  return { ok: false, errors };
+  for (const i of error.issues) errors[i.path[0] as ApplicationField] ??= i.message;
+  return errors;
+}
+
+/** What a Partner may change on its live listing. The name and kind were approved, so they stay as they are. */
+const listingSchema = schema.omit({ businessName: true, partnerType: true, contactName: true, address: true });
+export type ListingDetails = z.infer<typeof listingSchema>;
+
+export function checkListing(form: ApplicationForm, type: PartnerType): { ok: true; details: ListingDetails } | { ok: false; errors: FieldErrors } {
+  const r = listingSchema.safeParse(forType(form, type));
+  return r.success ? { ok: true, details: r.data } : { ok: false, errors: fieldErrors(r.error) };
+}
+
+export type ListingContent = Pick<Listing, "area" | "mapsUrl" | "phoneWhatsapp" | "phoneCall" | "tagline" | "summary" | "body" | "highlights" | "roomCount" | "ac" | "priceFrom">;
+
+/** A live listing as the form shows it. */
+export function listingToForm(l: ListingContent): ApplicationForm {
+  const values: ApplicationForm = {
+    area: l.area, mapsUrl: l.mapsUrl ?? "", phoneWhatsapp: l.phoneWhatsapp ?? "", phoneCall: l.phoneCall ?? "", tagline: l.tagline, summary: l.summary, body: l.body,
+    highlights: l.highlights.join("\n"), roomCount: l.roomCount?.toString() ?? "", ac: l.ac ?? "",
+    priceFrom: l.priceFrom == null ? "" : paiseToRupeesString(l.priceFrom).replace(/\.00$/, ""),
+  };
+  return readForm((f) => values[f as ApplicationField]);
 }
 
 export function slugify(name: string): string {
