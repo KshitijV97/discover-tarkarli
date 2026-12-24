@@ -6,7 +6,7 @@ Each open item is also a GitHub issue labelled `owner-action` or `owner-decision
 
 ## Do these next
 1. **Open Google sign-in to everyone:** fill in Google's Branding page and publish the app (O-9).
-2. **Hosting move, stage 3:** the site starts on Cloud Run (O-7). It has a runbook: ask an agent for it.
+2. **Hosting move, stage 4:** the domain moves to the new site (O-7). above.com must verify the account first; then ask an agent to prepare the stage.
 3. **Staff:** invite the first accounts and set up the Telegram alert (O-8, O-11).
 4. **Decide** the backup routine (O-12) and book the CA (O-1).
 
@@ -29,7 +29,7 @@ Only these hold up current work. Questions for plans that have not started sit i
 | O-4 | **Point goldentideretreat.com at the deployment.** Add the domain to the hosting project and set DNS records. | Plan 03 slice 6 (custom domain for Partner #1) | todo |
 | O-5 | **Choose 2–3 pilot Partners**, ideally a second homestay, one Food partner and one Shop, plus 3 Public listings. | Plan 03 pilot, plan 04 content | todo |
 | O-6 | **Brand inputs.** Approve a direction from the plan 04 prototype. Provide or approve photos (beach, water sports, fort, food). | Plan 04 slice 4 | todo |
-| O-7 | **Hosting move to Mumbai, high priority**: see [the section below](#hosting-move-to-mumbai). | Promoting the site (the current plan does not suit a business) | doing: stages 1 and 2 done, runbook for stage 3 ready |
+| O-7 | **Hosting move to Mumbai, high priority**: see [the section below](#hosting-move-to-mumbai). | Promoting the site (the current plan does not suit a business) | doing: stages 1 to 3 done, stage 4 next |
 | O-8 | **Invite the first accounts on production**: the Golden Tide owner, Dada's Beach House owner, and a platform admin. Once Google sign-in is live, use `/admin/team` and ask people to **sign in with Google**. Authenticator apps set up before stage 4 of the move must be set up again after it. Send each link privately. | Partners and staff signing in on discovertarkarli.com | todo |
 | O-9 | **Set up Google sign-in.** Part of stage 1 of the move ([steps by hand](auth.md#todo-set-up-google-sign-in)). | Customers signing in, and businesses applying at `/partners`. Until the app is published, only named test users can sign in | doing: works for test users; publish the app |
 | O-10 | **Optional: account email.** Open a Resend account, verify a sending domain, set `EMAIL_PROVIDER`, `EMAIL_FROM` and `RESEND_API_KEY` on the host, redeploy. | Emailed invites and application news (links and WhatsApp work without it) | todo |
@@ -115,13 +115,13 @@ Switch the dashboard to **Live Mode** → generate live keys → replace `RAZORP
 
 ## Hosting move to Mumbai
 
-> **Status: started, high priority (ADR 035).** The database and photos are in Mumbai since 2026-12-23. The site still runs on Vercel, in Mumbai too, and moves to Google Cloud Run. All accounts belong to the business account, not a personal one.
+> **Status: started, high priority (ADR 035).** The database and photos are in Mumbai since 2026-12-23. The site has also run on Google Cloud Run since 2026-12-24, on Google's own address. Guests still use the one on Vercel, in Mumbai too, until the domain moves in stage 4. All accounts belong to the business account, not a personal one.
 
-Agents hand over a runbook for each stage; stages 1 and 2 are done and the one for stage 3 is ready. Each one leaves a working site.
+Stages 1 to 3 are done. An agent prepares each remaining stage with the owner, and each one leaves a working site. Until stage 5, every merge to `main` deploys to both Vercel and Google Cloud, and both use the same database.
 
 - [x] 1. **Google Cloud and sign-in.** Business Google account, project, billing, spend cap, OAuth client. Google sign-in goes live on the current site.
 - [x] 2. **Database.** New Supabase project in Mumbai, copy the data and photos, and point the current site at it. The current site's functions move from Tokyo to Mumbai in the same step, so they stay next to the database. From here there is one database, so no booking can be lost in later stages.
-- [ ] 3. **Site.** Apply `infra/gcp`, deploy from `main`, and test on Google's own address while the current site stays up. Its daily job stays paused until stage 4, so messages are not sent twice.
+- [x] 3. **Site.** `infra/gcp` is applied, `main` deploys to it, and it passed its checks on Google's own address while the current site stayed up. Its daily job stays paused until stage 4, so messages are not sent twice.
 - [ ] 4. **Domain.** Start the daily job on Google Cloud and stop the one on Vercel. Move DNS for discovertarkarli.com to Cloudflare and apply `infra/edge`. above.com must allow custom nameservers first (its account verification).
 - [ ] 5. **Close down.** After a quiet week: remove the Vercel project, pause and then delete the two old Supabase projects (one holds the database, the other the photos).
 
