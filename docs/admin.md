@@ -26,9 +26,9 @@ Prices, tax and the deposit are admin-only. Day-to-day work (arrivals, payments 
   - **Dates and rooms:** change check-in, check-out, rooms and guests (pending, confirmed and checked-in bookings; an in-house guest can only move check-out). Rooms already on the booking keep their snapshot price, added rooms use today's price, paid meals carry over where the slot still exists (headcount capped at the new guest count), the deposit stays fixed once paid, and "fully paid" re-opens if the stay gets longer. A room taken by someone else is refused and nothing changes. Sends `booking.updated`.
   - **Meals:** staff edit meals at any time, including after the guest cutoff (`staffUpdateMeals`, `bypassCutoff`).
   - **Staff notes** (guests never see them), **messages** for the booking with resend, and a **history** of staff changes.
-- **Messages** (`/admin/notifications`): the latest 100 notifications, filter by status, resend any of them. Resending on a channel that isn't set up reports that and sends nothing.
+- **Messages** (`/admin/notifications`): the latest 100 notifications, filter by status, resend any of them. Resending on a channel that isn't set up, or an old WhatsApp booking message, reports that and sends nothing.
 - **Rooms** and **menu** editors: add and edit, hide instead of delete (bookings and orders refer to them). Room price changes apply to new bookings only (price snapshots). Photo links must be `https://`. Duplicate room web addresses are refused.
-- **Settings editor:** one form per group (property, deposit, meals, tax, booking rules), driven by `src/lib/admin/settings-form.ts` and re-validated with the zod schema on the server. Every save writes the changed fields to the audit log (for example `deposit.value: 30 → 25`) and shows under **Recent changes**.
+- **Settings editor:** one form per group (property, deposit, meals, tax, booking rules, WhatsApp replies), driven by `src/lib/admin/settings-form.ts` and re-validated with the zod schema on the server. Every save writes the changed fields to the audit log (for example `deposit.value: 30 → 25`) and shows under **Recent changes**.
 - **Notifications editor** (`/admin/settings/notifications`) and **theme editor** (`/admin/settings/theme`): see [notifications.md](notifications.md#configuration) and [design-system.md](design-system.md#changing-the-theme).
 - **Audit log:** `admin_audit_log` records every staff action above with the actor's email.
 
@@ -67,7 +67,7 @@ Prices, tax and the deposit are admin-only. Day-to-day work (arrivals, payments 
 
 ## Not built yet
 - Photo upload for rooms (today: paste https links). Listings have it at `/console/<slug>/photos`; rooms can reuse the same storage and image code.
-- Editing WhatsApp/SMS provider template mappings (set by SQL; see [notifications.md](notifications.md)).
+- Editing SMS provider template mappings (set by SQL; see [notifications.md](notifications.md)).
 
 ## Partner console
 `/console` is where Partner owners, staff and platform admins land after signing in. Each Partner card shows whether it is listed and how many WhatsApp and call taps it had in the last 30 days.

@@ -98,6 +98,9 @@ export function withPlatform<T>(fn: () => Promise<T>): Promise<T> {
   return scope.run({ kind: "platform" }, fn);
 }
 
+/** True inside `withPartner`, where a transaction is open. Code that waits on another service first checks it is not. */
+export const inPartnerTransaction = () => scope.getStore()?.kind === "partner";
+
 /** The Partner of the current scope. Outside `withPartner` there is none, and asking is an error (fail closed). */
 export function currentPartnerId(): string {
   const s = scope.getStore();

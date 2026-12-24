@@ -1,4 +1,4 @@
-import crypto from "node:crypto";
+import { hmacHex, safeEqual } from "@/lib/hmac";
 import type { PaymentProvider, WebhookPaymentEvent } from "./types";
 
 /**
@@ -7,15 +7,6 @@ import type { PaymentProvider, WebhookPaymentEvent } from "./types";
  * Docs: https://razorpay.com/docs/payments/server-integration/
  */
 const API = "https://api.razorpay.com/v1";
-
-export function hmacHex(secret: string, payload: string) {
-  return crypto.createHmac("sha256", secret).update(payload).digest("hex");
-}
-
-export function safeEqual(a: string, b: string) {
-  const x = Buffer.from(a), y = Buffer.from(b);
-  return x.length === y.length && crypto.timingSafeEqual(x, y);
-}
 
 export const razorpay: PaymentProvider = {
   name: "razorpay",

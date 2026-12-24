@@ -54,7 +54,7 @@ src/
     api/bookings                   create booking
     api/manage/[token]/meals|pay   guest meal edit, start deposit checkout
     api/payments/[provider]/verify browser payment callback
-    api/webhooks/razorpay          provider webhook
+    api/webhooks/razorpay|whatsapp provider webhooks
     api/cron/daily|notifications   scheduled jobs (Bearer CRON_SECRET)
     api/passkey/…                  passkey challenges and registration
     go/[channel]/[slug]            counted WhatsApp and call redirects
@@ -78,6 +78,7 @@ src/
     booking/{meals,pricing,rules,schemas}.ts   domain rules (pure)
     notifications/                 event types, config schema, templates, delivery planner, channels/
     payments/                      PaymentProvider interface, razorpay adapter, registry
+    whatsapp/                      reading Meta's webhooks, allowance rules, chat retention (pure); cloud-api.ts sends
     storage/, email/               StorageProvider and EmailProvider interfaces
     i18n/                          language choice, translator, Marathi and Hindi text (pure)
     auth/                          roles, authenticator codes, invites (pure)
@@ -121,7 +122,7 @@ Wrap guest-facing text in `t("English text")`: `getT()` from `lib/server/i18n.ts
 | To add… | Do this |
 |---|---|
 | A payment provider (Stripe, Cashfree…) | Implement `PaymentProvider` in `lib/payments/<name>.ts`, register in `lib/payments/index.ts`, add a webhook route. |
-| A notification channel (email, push, Slack…) | Add the name to `CHANNELS` in `notifications/types.ts`, implement `NotificationChannel` in `channels/<name>.ts`, register in `channels/index.ts`. |
+| A notification channel (push, Slack…) | Add the name to `CHANNELS` in `notifications/types.ts`, implement `NotificationChannel` in `channels/<name>.ts`, register in `channels/index.ts`. |
 | A notification event | Add to `NOTIFICATION_EVENTS`, add default templates + routes, call `notify()` where it happens. |
 | A business setting | Add a field (with default) to the zod schema in `lib/settings.ts`; it's immediately readable via `getSettings()`. |
 | A schema change | New file `db/migrations/NNNN_description.sql`; never edit applied migrations. |

@@ -8,10 +8,16 @@ export interface PlannedDelivery extends OutboundMessage {
   skipReason?: string;
 }
 
+/** The configured list. Operator email falls back to the property's own address, so reminders work without setup. */
+function staffRecipients({ notifications, property }: AppSettings, audience: "operator" | "kitchen", channel: ChannelName): string[] {
+  const list = notifications.recipients[audience][channel];
+  return channel === "email" && audience === "operator" && list.length === 0 && property.email ? [property.email] : list;
+}
+
 /**
  * Pure: works out every (audience, channel, recipient) message for an event,
  * from settings.notifications routes + recipients. Guests are reached on
- * their booking phone (WhatsApp/SMS); staff via configured recipient lists.
+ * their booking phone (SMS); staff via configured recipient lists.
  */
 export function planDeliveries(params: {
   event: NotificationEvent;
@@ -37,8 +43,8 @@ export function planDeliveries(params: {
     for (const channel of chans) {
       const recipients =
         audience === "guest"
-          ? channel === "telegram" || !guestPhone ? [] : [guestPhone]
-          : n.recipients[audience][channel];
+          ? channel !== "sms" || !guestPhone ? [] : [guestPhone]
+          : staffRecipients(settings, audience, channel);
       for (const to of recipients) {
         let skipReason: string | undefined;
         if (!n.channels[channel]) skipReason = `${channel} disabled in settings`;
