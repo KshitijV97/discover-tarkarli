@@ -26,8 +26,8 @@ The pre-push hook runs the same. Add `npm run test:integration` for anything tou
 ## 4. Deploy
 | Host | What happens on merge |
 |---|---|
-| Vercel (serves the domain today) | `scripts/vercel-build.mjs` applies pending migrations, then builds and goes live |
-| Google Cloud Run (since 2026-12-24, ADR 035) | The CI job **"Deploy to Mumbai"** runs after every test passes: it stores the image, applies migrations, then switches the site over. Guests reach it once the domain moves (stage 4) |
+| Vercel (the way back until stage 5) | `scripts/vercel-build.mjs` applies pending migrations, then builds and goes live |
+| Google Cloud Run (serves discovertarkarli.com, ADR 035) | The CI job **"Deploy to Mumbai"** runs after every test passes: it stores the image, applies migrations, then switches the site over. It is skipped until the repository variable `GCP_PROJECT_ID` exists |
 
 Between stages 3 and 5 of the [hosting move](owner-checklist.md#hosting-move-to-mumbai) both run on each merge and share one database, so a migration must work with the version still running on the other host.
 

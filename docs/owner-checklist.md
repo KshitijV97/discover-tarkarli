@@ -6,7 +6,7 @@ Each open item is also a GitHub issue labelled `owner-action` or `owner-decision
 
 ## Do these next
 1. **Open Google sign-in to everyone:** fill in Google's Branding page and publish the app (O-9).
-2. **Hosting move, stage 4:** the domain moves to the new site (O-7). above.com must verify the account first; then ask an agent to prepare the stage.
+2. **Hosting move, stage 5:** after a quiet week, close Vercel and the two old databases (O-7). Ask an agent to prepare it.
 3. **Staff:** invite the first accounts and set up the Telegram alert (O-8, O-11).
 4. **Decide** the backup routine (O-12) and book the CA (O-1).
 5. **By 3 January:** finish the travel agent rate card, so calls can start on 5 January (O-21).
@@ -30,11 +30,11 @@ Only these hold up current work. Questions for plans that have not started sit i
 | O-4 | **Point goldentideretreat.com at the deployment.** Add the domain to the hosting project and set DNS records. | Plan 03 slice 6 (custom domain for Partner #1) | todo |
 | O-5 | **Choose 2–3 pilot Partners**, ideally a second homestay, one Food partner and one Shop, plus 3 Public listings. | Plan 03 pilot, plan 04 content | todo |
 | O-6 | **Brand inputs.** Approve a direction from the plan 04 prototype. Provide or approve photos (beach, water sports, fort, food). | Plan 04 slice 4 | todo |
-| O-7 | **Hosting move to Mumbai, high priority**: see [the section below](#hosting-move-to-mumbai). | Promoting the site (the current plan does not suit a business) | doing: stages 1 to 3 done, stage 4 next |
-| O-8 | **Invite the first accounts on production**: the Golden Tide owner, Dada's Beach House owner, and a platform admin. Once Google sign-in is live, use `/admin/team` and ask people to **sign in with Google**. Authenticator apps set up before stage 4 of the move must be set up again after it. Send each link privately. | Partners and staff signing in on discovertarkarli.com | todo |
+| O-7 | **Hosting move to Mumbai, high priority**: see [the section below](#hosting-move-to-mumbai). | Promoting the site (the current plan does not suit a business) | doing: stages 1 to 4 done; stage 5 after a quiet week |
+| O-8 | **Invite the first accounts on production**: the Golden Tide owner, Dada's Beach House owner, and a platform admin. Once Google sign-in is live, use `/admin/team` and ask people to **sign in with Google**. Authenticator apps set up before the domain moved on 2026-12-24 must be set up again: send those people a new invite. Send each link privately. | Partners and staff signing in on discovertarkarli.com | todo |
 | O-9 | **Set up Google sign-in.** Part of stage 1 of the move ([steps by hand](auth.md#todo-set-up-google-sign-in)). | Customers signing in, and businesses applying at `/partners`. Until the app is published, only named test users can sign in | doing: works for test users; publish the app |
 | O-10 | **Optional: account email.** Open a Resend account, verify a sending domain, set `EMAIL_PROVIDER`, `EMAIL_FROM` and `RESEND_API_KEY` on the host, redeploy. | Emailed invites and application news (links and WhatsApp work without it) | todo |
-| O-11 | **Staff alerts.** Create a Telegram bot and staff group ([steps](notifications.md#telegram-recommended-for-staff--free-instant)), set `TELEGRAM_BOT_TOKEN` on every host that runs the site (Vercel until stage 5, Google Cloud from stage 3), and add the group under Admin → Settings → Notifications. Then make a test booking and check that the alert arrives. | Staff hearing about new bookings (needs O-8 first) | todo |
+| O-11 | **Staff alerts.** Create a Telegram bot and staff group ([steps](notifications.md#telegram-recommended-for-staff--free-instant)), set `TELEGRAM_BOT_TOKEN` on Google Cloud ([how](deployment.md#google-cloud-in-mumbai)), and add the group under Admin → Settings → Notifications. Then make a test booking and check that the alert arrives. | Staff hearing about new bookings (needs O-8 first) | todo |
 | O-12 | **Database backups:** choose a routine (see [Decisions waiting](#decisions-waiting)). The free database plan has none. | Relying on the site for real bookings | decision needed |
 | O-13 | **Switch on photo uploads.** Stage 2 of the move adds the storage address and key for production. | Partners adding their own photos | done |
 | O-14 | **Policy pages:** terms and contact. An agent can draft them; the rules are yours. The privacy policy is at `/privacy`: once it is live, add it on Google's Branding page and publish the sign-in app (O-9). Cancellation, refund and pet charges are published at `/stays/golden-tide-retreat/policies`. | Razorpay activation | wording needed |
@@ -87,7 +87,7 @@ Send from the business account, never a personal address. An agent may draft and
 ### Checklist
 - [ ] 1. Create a Razorpay account
 - [ ] 2. Generate **Test** API keys
-- [ ] 3. Add the keys to the app (local + Vercel)
+- [ ] 3. Add the keys to the app (local + Google Cloud)
 - [ ] 4. Add the webhook
 - [ ] 5. Make a test booking and pay
 - [ ] 6. Complete KYC / activation
@@ -107,12 +107,8 @@ Local / production env file (`.env.production.local`, never committed):
 RAZORPAY_KEY_ID=rzp_test_xxxxxxxx
 RAZORPAY_KEY_SECRET=xxxxxxxxxxxx
 ```
-Vercel:
-```bash
-npx vercel env add RAZORPAY_KEY_ID production
-npx vercel env add RAZORPAY_KEY_SECRET production
-npx vercel --prod
-```
+Live site: add `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` on Google Cloud, following "Adding a key later" in [deployment.md](deployment.md#google-cloud-in-mumbai).
+
 `settings.booking.paymentsEnabled` is already `true`, so payments activate as soon as the keys exist.
 
 ### 4. Webhook
@@ -122,7 +118,7 @@ Lets Razorpay confirm a payment even if the guest closes the browser.
    - URL: `https://<your-domain>/api/webhooks/razorpay`
    - Secret: the value from step 1
    - Active events: `payment.captured`, `payment.failed`, `order.paid`
-3. `npx vercel env add RAZORPAY_WEBHOOK_SECRET production` (same secret), then redeploy.
+3. Add `RAZORPAY_WEBHOOK_SECRET` (same secret) on Google Cloud, the same way as the keys.
 
 ### 5. Test
 Make a booking on the live site → **Pay deposit** → pay with UPI id `success@razorpay` (or `failure@razorpay` to test a failure). Check:
@@ -131,26 +127,26 @@ Make a booking on the live site → **Pay deposit** → pay with UPI id `success
 - Razorpay dashboard → Webhooks shows a successful delivery
 
 ### 6. KYC / activation (needed for real money)
-Dashboard → **Activate account**. Typically: business type, PAN (individual or business), bank account for settlements, address proof, website URL (the Vercel/own domain), and GSTIN if registered. Also add business policies (terms, refund/cancellation, privacy, contact). Razorpay checks the website has these pages; see roadmap.
+Dashboard → **Activate account**. Typically: business type, PAN (individual or business), bank account for settlements, address proof, website URL (discovertarkarli.com), and GSTIN if registered. Also add business policies (terms, refund/cancellation, privacy, contact). Razorpay checks the website has these pages; see roadmap.
 
 ### 7. Go live
-Switch the dashboard to **Live Mode** → generate live keys → replace `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET` in Vercel → create the webhook again in Live mode (webhooks are per mode) → redeploy → make one small real payment and refund it.
+Switch the dashboard to **Live Mode** → generate live keys → replace `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET` on Google Cloud → create the webhook again in Live mode (webhooks are per mode) and replace its secret too → redeploy → make one small real payment and refund it.
 
 ## Hosting move to Mumbai
 
-> **Status: started, high priority (ADR 035).** The database and photos are in Mumbai since 2026-12-23. The site has also run on Google Cloud Run since 2026-12-24, on Google's own address. Guests still use the one on Vercel, in Mumbai too, until the domain moves in stage 4. All accounts belong to the business account, not a personal one.
+> **Status: started, high priority (ADR 035).** The database and photos are in Mumbai since 2026-12-23. Since 2026-12-24 discovertarkarli.com is served by Google Cloud Run in Mumbai, through Cloudflare. The copy on Vercel stays up as the way back until stage 5. All accounts belong to the business account, not a personal one.
 
-Stages 1 to 3 are done. An agent prepares each remaining stage with the owner, and each one leaves a working site. Until stage 5, every merge to `main` deploys to both Vercel and Google Cloud, and both use the same database.
+Stages 1 to 4 are done. An agent prepares the last stage with the owner. Until stage 5, every merge to `main` deploys to both Vercel and Google Cloud, and both use the same database.
 
 - [x] 1. **Google Cloud and sign-in.** Business Google account, project, billing, spend cap, OAuth client. Google sign-in goes live on the current site.
 - [x] 2. **Database.** New Supabase project in Mumbai, copy the data and photos, and point the current site at it. The current site's functions move from Tokyo to Mumbai in the same step, so they stay next to the database. From here there is one database, so no booking can be lost in later stages.
-- [x] 3. **Site.** `infra/gcp` is applied, `main` deploys to it, and it passed its checks on Google's own address while the current site stayed up. Its daily job stays paused until stage 4, so messages are not sent twice.
-- [ ] 4. **Domain.** Start the daily job on Google Cloud and stop the one on Vercel. Move DNS for discovertarkarli.com to Cloudflare and apply `infra/edge`. above.com must allow custom nameservers first (its account verification).
+- [x] 3. **Site.** `infra/gcp` is applied, `main` deploys to it, and it passed its checks on Google's own address while the current site stayed up.
+- [x] 4. **Domain.** DNS for discovertarkarli.com is on Cloudflare, `infra/edge` is applied, and `http://` links go to `https://`. The daily job runs on Google Cloud and is removed from Vercel.
 - [ ] 5. **Close down.** After a quiet week: remove the Vercel project, pause and then delete the two old Supabase projects (one holds the database, the other the photos).
 
 **Good to know**
 - Home and office Wi-Fi may block the database ports (5432 and 6543). Use a phone hotspot for stage 2.
 - Supabase cannot change a project's region, which is why a new project is needed.
-- A new `AUTH_SECRET` means everyone who uses an authenticator app must be invited again. Google sign-in is not affected.
+- The new site has a new `AUTH_SECRET`: everyone must sign in again, and anyone who uses an authenticator app must be invited again. Google sign-in is not affected.
 - During stage 2, take no bookings for a few minutes while the final copy runs.
-- **Going back:** until stage 5, point `DATABASE_URL` and the domain back. Bookings made in Mumbai by then must be copied back first.
+- **Going back:** until stage 5, the domain can go back to Vercel ([steps](deployment.md#3-custom-domain)). Both copies use the same database, so no booking is lost.

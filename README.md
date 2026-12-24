@@ -34,7 +34,7 @@ Run a homestay, a dive centre, a boat tour, a shop or a Malvani kitchen in Tarka
 ## For developers
 Next.js 14 (App Router) · TypeScript (strict) · Tailwind · PostgreSQL (`postgres.js`) · Auth.js · Razorpay · Vitest · Playwright
 
-It runs on any Node host with any Postgres. It is hosted in Mumbai on Vercel and Supabase, and the site is moving from Vercel to Google Cloud Run ([deployment](docs/deployment.md)).
+It runs on any Node host with any Postgres. It is hosted in Mumbai on Google Cloud Run and Supabase ([deployment](docs/deployment.md)).
 
 ```bash
 cp .env.example .env.local

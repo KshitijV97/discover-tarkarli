@@ -44,7 +44,7 @@ Without credentials, every delivery is logged in `notifications` as `skipped` an
 - **Never trust the client**: API routes validate with zod; services recompute prices.
 - **Config over constants**: business values belong in `settings` (with a default in `lib/settings.ts`).
 - **Styling**: theme tokens only (see design-system.md).
-- **Migrations**: append-only, numbered `NNNN_name.sql`. Two files are numbered 0019 (room capacity and WhatsApp sends); both may be applied already, so leave them. The next is 0020.
+- **Migrations**: append-only, numbered `NNNN_name.sql`. Two files are numbered 0019 (room capacity and WhatsApp sends); both may be applied already, so leave them. Take the next free number, and check open pull requests for it first.
 - **Notifications**: call `notify()` after the DB commit; pass a `dedupeKey` for anything that may be triggered twice.
 - **Docs**: update `docs/` in the same commit as the behaviour change.
 

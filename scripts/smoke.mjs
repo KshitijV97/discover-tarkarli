@@ -15,6 +15,7 @@ const day = (offset) => {
 
 const checks = [
   ["TC-UI-01 home page loads", "/", (r) => r.status === 200],
+  ["browsers are told to always use https", "/", (r) => /max-age=\d{8}/.test(r.headers.get("strict-transport-security") || "")],
   ["availability API returns JSON", `/api/availability?checkIn=${day(30)}&checkOut=${day(32)}`,
     async (r) => r.status === 200 && Array.isArray((await r.json()).availableRoomIds)],
   ["cron is protected without the secret", "/api/cron/daily", (r) => r.status === 401 || r.status === 503],

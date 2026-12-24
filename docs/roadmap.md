@@ -22,7 +22,7 @@ discovertarkarli.com is a destination marketplace for stays, food and experience
 - **Admin (`/admin`):** overview, bookings, booking detail (check-in/out, cancel, change dates/rooms/guests/meals), desk payments, notes, message log with resend, rooms and menu editors, settings editor with audit log, notifications editor, theme editor. See [admin.md](admin.md).
 - **Quality foundation:** pre-push hook, CI, unit tests, integration tests on real Postgres, HTTP smoke script, Playwright E2E sanity and regression suites on a fresh database; unit tests and E2E sanity are required to merge. See [testing.md](testing.md).
 - **Partner console (first cut):** `/console` shows each Partner's listing state and its taps in the last 30 days, with links to edit its listing and photos.
-- **Mumbai hosting:** the database, photos and current site are in Mumbai. The site also runs on Google Cloud Run in Mumbai, deployed from `main` and set up as code (ADR 035). Guests reach it once the domain moves; until then it answers only on Google's own address and its daily job is paused.
+- **Mumbai hosting:** the database, photos and site are in Mumbai. discovertarkarli.com reaches Google Cloud Run through Cloudflare, deployed from `main` and set up as code (ADR 035). The daily job runs there too. The copy on Vercel stays as the way back until stage 5.
 - **Partners layer:** Partners #2 and #3 (Dada Vengurlekar's Beach House, Hotel Vedansh) on a landing page through `partners`/`listings` (ADR 022); owner on/off switch from `/admin/partners`, `npm run partner:status` or SQL (ADR 023); WhatsApp and call tap tracking through counted `/go/` redirects, stored in `usage_events`.
 - **Golden Tide real details:** the owner's room names, prices, capacities and contact details replace the sample data, with a WhatsApp button on its card. Beds and views are still to come ([owner checklist](owner-checklist.md)).
 - **Tenancy core (plan 01, S1 to S4):** `partner_id` on every Partner-owned table, request-scoped Partner context, row-level security under the `app_partner` role, and the standing isolation suite. Golden Tide runs as Partner #1 unchanged.
@@ -38,7 +38,7 @@ The order of work from 24 December 2026. Steps 1 to 3 follow decisions already m
 
 | Step | When | Owner | Agents build |
 |---|---|---|---|
-| **1. Safe to take real bookings** | Now | Publish Google sign-in (O-9); domain move, stage 4 (O-7); staff accounts and Telegram alerts (O-8, O-11); choose the backup routine (O-12); room and meal details (O-15) | The backup routine, once chosen; stage 4 with the owner |
+| **1. Safe to take real bookings** | Now | Publish Google sign-in (O-9); close down the old hosting after a quiet week, stage 5 (O-7); staff accounts and Telegram alerts (O-8, O-11); choose the backup routine (O-12); room and meal details (O-15) | The backup routine, once chosen; stage 5 with the owner |
 | **2. Bring in guests** | January 2027 | Finish the rate card by 3 January and call agents from 5 January (O-21); choose the pilots (O-5) and get their photos and rates (O-16); book the CA (O-1) | Listing views and the daily roll-up (plan 13 S2), the Partner activity page (S3), "became a booking" (S5), a few area guides (plan 04 S5) with a sitemap, admin on a phone |
 | **3. Answer guests faster** | After the staff alerts work | WhatsApp number (O-2), Claude API key (O-18) | Staff chat screen (plan 16 S3), then drafts that staff approve (S4). Do not give guests the number before S3 is live |
 | **4. Review, then widen** | After some weeks of real numbers, and before 1 April 2027 because of the Bill in ADR 019 | Answer the questions below | Only what the answers support |
@@ -67,7 +67,7 @@ The owner moved the date from 22 March 2027 to Christmas on 2026-12-22. The scop
 **The test for all work:** does it help Golden Tide take bookings, or prove demand with 2 to 3 pilot Partners? If not, it waits.
 
 **First, clear the blockers.** Owner tasks, in the [owner checklist](owner-checklist.md):
-1. Hosting and database move to Mumbai (O-7, high priority): stages 1 (Google Cloud, sign-in), 2 (database and photos, photo uploads) and 3 (the site on Cloud Run) are done. Stage 4, the domain and the daily job, is next. Google sign-in works for test users until the owner publishes the app (O-9).
+1. Hosting and database move to Mumbai (O-7, high priority): stages 1 (Google Cloud, sign-in), 2 (database and photos, photo uploads), 3 (the site on Cloud Run) and 4 (the domain and the daily job) are done. Stage 5, closing Vercel and the old databases, follows after a quiet week. Google sign-in works for test users until the owner publishes the app (O-9).
 2. Staff can sign in and are told about new bookings (O-8, O-11).
 3. Tax: settle Golden Tide's own GST position, then the Platform's (O-1).
 4. A backup routine for the database (O-12).
