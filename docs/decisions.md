@@ -164,3 +164,12 @@ Rejected: one shared number for all Partners (one allowance, and the Owner would
 Costs accepted: Platform chats can use up replies Golden Tide needs, so part of the allowance is kept for it; staff answer in `/admin`, not the phone app; Golden Tide guests see the Platform's name first; guests get no reply on this number after 1,000 until the next month. To confirm before Partners connect: whether businesses in India can keep the phone app on a connected number.
 
 Sources, read on 2026-12-23: [Meta pricing](https://developers.facebook.com/docs/whatsapp/pricing), [who Meta bills](https://developers.facebook.com/documentation/business-messaging/whatsapp/solution-providers/overview), [Meta platform terms](https://www.facebook.com/legal/Meta-Terms-for-WhatsApp-Business-Platform), [messaging policy](https://whatsappbusiness.com/policy/), [Gemini terms](https://aistudio.google.com/docs/terms), [Claude pricing](https://platform.claude.com/docs/en/about-claude/pricing).
+
+### 038 · Sell through travel agents by hand first, from the existing free mailbox (2026-12-24)
+Travel agents in Mumbai and Pune already sell Tarkarli trips, so they can bring bookings before the site ranks in search. Decision: Golden Tide pays agents a commission on completed stays, and the first agents are found and tracked by hand, in a private call list with a code for each agent. Code comes later (plan 17 S2 to S4), once agents have brought 5 completed stays. The stay pays the commission. The Platform does not collect it or take a share, so this does not change how the Platform earns (ADR 018, 019).
+
+**Email.** Messages go from the business Gmail account, in small numbers, after a phone call and with the owner's approval. discovertarkarli.com has no mailbox or mail records yet.
+
+Rejected: Google Workspace (a monthly fee the owner does not want now); Zoho's free plan (works only in Zoho's own apps, so an agent cannot easily help send); forwarding services (their free plans receive but do not send); bulk email tools and bought lists (likely to be marked as spam); building agent accounts first (no proof yet that agents will book).
+
+Costs accepted: a Gmail address looks less professional than one on our own domain; commission is worked out by hand; staff must remember to note the agent's code. Look again at a mailbox on the domain when agents book regularly.
