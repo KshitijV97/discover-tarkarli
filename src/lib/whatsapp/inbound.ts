@@ -28,11 +28,14 @@ const words = text.optional().catch(undefined);
 const caption = z.object({ caption: words }).optional().catch(undefined);
 const title = z.object({ title: words }).optional().catch(undefined);
 
+/** Meta sends times as seconds since 1970. */
+export const metaTimestamp = z.coerce.string().regex(/^\d{1,11}$/).transform((s) => new Date(Number(s) * 1000));
+
 const guestId = z.string().min(1).optional().catch(undefined);
 
 const messageSchema = z.object({
   id: z.string().min(1),
-  timestamp: z.coerce.string().regex(/^\d{1,11}$/),
+  timestamp: metaTimestamp,
   type: z.string().min(1),
   from: guestId,
   from_user_id: guestId,
@@ -57,7 +60,7 @@ const envelopeSchema = z.object({
   }).nullable().catch(null)),
 });
 
-const readable = <T extends z.ZodTypeAny>(schema: T, items: unknown[], onUnread?: (reason: string) => void): z.output<T>[] =>
+export const readable = <T extends z.ZodTypeAny>(schema: T, items: unknown[], onUnread?: (reason: string) => void): z.output<T>[] =>
   items.flatMap((i) => {
     const r = schema.safeParse(i);
     if (r.success) return [r.data];
@@ -65,15 +68,19 @@ const readable = <T extends z.ZodTypeAny>(schema: T, items: unknown[], onUnread?
     return [];
   });
 
+/** The parts of a webhook call about messages on our numbers: guests' messages and delivery updates. */
+export function messageChanges(body: unknown): unknown[] {
+  const envelope = envelopeSchema.safeParse(body);
+  if (!envelope.success) return [];
+  return envelope.data.entry.flatMap((e) => e?.changes ?? []).filter((c) => c?.field === "messages").map((c) => c!.value);
+}
+
 /**
  * Every guest message in one webhook call. Delivery updates and WhatsApp's own notices are left out.
  * `onUnread` hears about each message we had to skip: field names only, never what the guest wrote.
  */
 export function parseInbound(body: unknown, onUnread?: (reason: string) => void): InboundMessage[] {
-  const envelope = envelopeSchema.safeParse(body);
-  if (!envelope.success) return [];
-  const changes = envelope.data.entry.flatMap((e) => e?.changes ?? []).filter((c) => c?.field === "messages");
-  return readable(valueSchema, changes.map((c) => c!.value)).flatMap((value) => {
+  return readable(valueSchema, messageChanges(body)).flatMap((value) => {
     const contacts = readable(contactSchema, value.contacts);
     return readable(messageSchema, value.messages, onUnread).flatMap((m) => {
       if (m.type === "system") return [];
@@ -90,7 +97,7 @@ export function parseInbound(body: unknown, onUnread?: (reason: string) => void)
         text: m.text?.body ?? m.button?.text
           ?? m.interactive?.button_reply?.title ?? m.interactive?.list_reply?.title
           ?? m.image?.caption ?? m.video?.caption ?? m.document?.caption ?? null,
-        sentAt: new Date(Number(m.timestamp) * 1000),
+        sentAt: m.timestamp,
       }];
     });
   });

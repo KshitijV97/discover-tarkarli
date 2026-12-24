@@ -14,13 +14,18 @@ export const NOTIFICATION_EVENTS = [
   "order.placed",             // à la carte order → kitchen
   "order.updated",
   "kitchen.daily_summary",    // tomorrow's meal counts
+  "whatsapp.allowance",       // the shared WhatsApp number is nearly or fully out of free replies
 ] as const;
 export type NotificationEvent = (typeof NOTIFICATION_EVENTS)[number];
 
 export const AUDIENCES = ["guest", "operator", "kitchen"] as const;
 export type Audience = (typeof AUDIENCES)[number];
 
-export const CHANNELS = ["whatsapp", "sms", "telegram"] as const;
+/**
+ * WhatsApp is not here on purpose: its free replies are kept for guests' chats (ADR 037), and only
+ * lib/server/whatsapp-send.ts, which counts them, may send on that number.
+ */
+export const CHANNELS = ["sms", "telegram", "email"] as const;
 export type ChannelName = (typeof CHANNELS)[number];
 
 /** Flat string variables available to templates, e.g. {{guestName}}. */
@@ -30,7 +35,7 @@ export interface OutboundMessage {
   channel: ChannelName;
   event: NotificationEvent;
   audience: Audience;
-  to: string;        // E.164 phone, or Telegram chat id
+  to: string;        // E.164 phone, Telegram chat id or email address
   text: string;      // rendered free-text body
   vars: TemplateVars;
 }

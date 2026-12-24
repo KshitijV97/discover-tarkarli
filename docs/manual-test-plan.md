@@ -18,7 +18,7 @@ Copy `.env.example` to `.env.local`. Choose a **mode**, because behaviour differ
 |---|---|---|
 | **A. Bare** | no payment or channel keys | Bookings confirm instantly; notifications are logged as `skipped`. Use for most cases. |
 | **B. Payments** | `RAZORPAY_*` test keys + webhook secret | Bookings stay `pending` until the deposit is paid. Needed for `TC-PAY-*`. |
-| **C. Channels** | WhatsApp / Telegram / SMS credentials | Notifications really send. Needed for `TC-NTF-06`. |
+| **C. Channels** | Telegram / SMS credentials | Notifications really send. Needed for `TC-NTF-06`. |
 
 ### Test accounts
 - **Guest:** any Google account not in the lists below.
@@ -170,7 +170,7 @@ Run after every deploy. Cases are marked **S** below; this is the checklist:
 | TC-NTF-03 | Routing | Check which audience gets `booking.pending` | Operator only, never the guest | R | unit |
 | TC-NTF-04 | Retry | Mode C with a wrong token; create booking; fix token; run `/api/cron/notifications` | Row retried, `attempts` rises, ends `sent` | R | int |
 | TC-NTF-05 | Template override | Add a `templates` override in the `notifications` setting | New wording used | R | unit |
-| TC-NTF-06 | Real delivery | Mode C: book; check WhatsApp, Telegram, SMS | Each channel delivers the right text to the right person | R | manual |
+| TC-NTF-06 | Real delivery | Mode C: book; check Telegram, SMS | Each channel delivers the right text to the right person | R | manual |
 | TC-NTF-07 | Kitchen summary | Book dinner for tomorrow; run daily cron | `kitchen.daily_summary` with correct breakfast/lunch/dinner counts | N | int |
 | TC-NTF-08 | Balance reminder | Booking checking out tomorrow; run daily cron | `booking.balance_reminder` created once | R | int |
 
@@ -270,6 +270,9 @@ Run after every deploy. Cases are marked **S** below; this is the checklist:
 | TC-NTF-10 | Staff numbers | Add `98200 12345`; then `12` | First saved as `+919820012345`; second refused with a message | N | unit |
 | TC-NTF-11 | Routes and wording | Untick a route; edit one message | Only the edited wording is stored; route change applies | N | unit |
 | TC-NTF-12 | Used for real | Add a staff SMS number and route; make a booking | `notifications` row for that number | N | int |
+| TC-NTF-13 | Saved WhatsApp routes | Settings saved before plan 16 S2 name WhatsApp | Read as SMS for guests, Telegram for staff; other recipients kept | S | unit |
+| TC-NTF-14 | Reminder always routed | Saved routes older than the allowance reminder | It still goes by Telegram and email; can be unticked | N | unit |
+| TC-NTF-15 | Old WhatsApp message | Resend or retry a booking message logged on WhatsApp | Nothing is sent; staff are told why | S | int |
 | TC-THM-01 | Theme defaults | Open `/admin/settings/theme`; save | Nothing stored | S | unit |
 | TC-THM-02 | Change a colour | Change the main colour; save | Site uses it; only that value stored | N | unit |
 | TC-THM-03 | Unsafe values | Type `red;}body{display:none` as a colour | Refused | R | unit |
@@ -355,6 +358,28 @@ Run after every deploy. Cases are marked **S** below; this is the checklist:
 | TC-WAA-19 | The daily job deletes a chat 90 days after the guest's last message, no sooner (integration) | S |
 | TC-WAA-21 | A host without the number's id answers 500, so Meta keeps the message until setup is fixed (integration) | N |
 | TC-WAA-20 | With the real number connected, a message sent from a phone is saved (manual) | R |
+| TC-WAA-30 | Allowance defaults: 1,000, 950, 700, India time (unit) | N |
+| TC-WAA-31 | Replies stop at 950, handovers at 1,000 (unit) | S |
+| TC-WAA-32 | Platform chats get only what is not kept for the Partner (unit) | S |
+| TC-WAA-33 | The month starts at midnight in the account's time zone, across a year end (unit) | N |
+| TC-WAA-34 | A limit above 1,000 or an unknown time zone falls back to the defaults (unit) | N |
+| TC-WAA-35 | Text goes to the phone number, or to Meta's guest id without one, with our reference (unit) | N |
+| TC-WAA-36 | A refusal by Meta is told apart from no clear answer (unit) | S |
+| TC-WAA-37 | Read and played imply delivered; sent, unknown statuses and junk are ignored (unit) | S |
+| TC-WAA-38 | Only the counting sender uses Meta's API (unit) | S |
+| TC-WAA-40 | A message counts at once, stays counted when delivered, and is given back when it fails (integration) | S |
+| TC-WAA-41 | Twenty simultaneous sends with five left send exactly five (integration) | S |
+| TC-WAA-42 | The same key sends once, even at the same moment; after a refusal it may be tried again (integration) | S |
+| TC-WAA-43 | No answer from Meta: still counted, not sent twice, matched later by our reference (integration) | S |
+| TC-WAA-44 | Platform chats stop at 300 while Golden Tide can still answer (integration) | N |
+| TC-WAA-45 | Last month's deliveries do not count; a message still on its way does (integration) | N |
+| TC-WAA-46 | A message sent outside the app is counted once; other numbers are not (integration) | N |
+| TC-WAA-47 | Late and out-of-order updates never lower the count of delivered messages (integration) | N |
+| TC-WAA-48 | Without credentials nothing is sent or counted; inside a transaction it is an error (integration) | N |
+| TC-WAA-49 | One reminder at 950 and one at 1,000 (integration) | S |
+| TC-WAA-50 | The reminder also goes by email, to the property's address unless another is set (integration) | N |
+| TC-WAA-51 | Send records are deleted after 90 days (integration) | N |
+| TC-WAA-52 | With the real number connected, a reply arrives and its row gets `delivered_at` (manual, from S3) | R |
 
 ### Partner on/off (F-PLIST)
 | ID | Case | Suite |
@@ -421,6 +446,7 @@ Run with `npm run e2e:sanity` (S, required to merge) and `npm run e2e` (all). Th
 | TC-E2E-56 | A Partner account lands on its console and is not shown a guest's empty bookings page; a guest still is (desktop and phone) | N |
 | TC-E2E-52 | Applying needs a sign-in; reviewing needs a platform admin | N |
 | TC-E2E-53 | A Partner without GST registration never shows or adds GST | N |
+| TC-E2E-61 | Notification settings offer no WhatsApp; the WhatsApp reply limit cannot pass 1,000 | N |
 
 ## Running a session
 1. Pick the suite. Record the build (`git rev-parse --short HEAD`) and the mode (A/B/C).

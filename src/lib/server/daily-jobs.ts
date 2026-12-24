@@ -4,6 +4,7 @@ import { getSettings } from "./settings-repo";
 import { getBookingById } from "./bookings";
 import { notify, retryNotifications } from "./notify";
 import { deleteOldChats } from "./whatsapp-repo";
+import { deleteOldSends } from "./whatsapp-send";
 import { addDays, formatDate, todayInTz, type ISODate } from "@/lib/dates";
 
 export const runDailyJobs = scoped(async function runDailyJobs() {
@@ -49,6 +50,7 @@ export const runDailyJobs = scoped(async function runDailyJobs() {
   }
 
   const chatsDeleted = await deleteOldChats();
+  await deleteOldSends();
   const { retried } = await retryNotifications();
   return { today, expired, reminders, kitchenSummaryFor: meals.length ? tomorrow : null, chatsDeleted, retried };
 });

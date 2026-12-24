@@ -4,7 +4,7 @@ import { getSettings } from "./settings-repo";
 import { channels } from "@/lib/notifications/channels";
 import { planDeliveries, type PlannedDelivery } from "@/lib/notifications/plan";
 import { bookingVars, type BookingForMessage } from "@/lib/notifications/context";
-import type { NotificationEvent, TemplateVars } from "@/lib/notifications/types";
+import { CHANNELS, type NotificationEvent, type TemplateVars } from "@/lib/notifications/types";
 import type { AppSettings } from "@/lib/settings";
 
 const MAX_ATTEMPTS = 5;
@@ -88,7 +88,11 @@ export const resendNotification = scoped(async function resendNotification(id: s
   const [r] = await sql<{ event: NotificationEvent; audience: PlannedDelivery["audience"]; channel: PlannedDelivery["channel"]; recipient: string; body: string; vars: TemplateVars }[]>`
     select event, audience, channel, recipient, body, vars from notifications where id = ${id}`;
   if (!r) return { status: "missing", error: "Notification not found." };
-  if (!channels[r.channel]?.isConfigured()) {
+  if (!(CHANNELS as readonly string[]).includes(r.channel)) { // an old booking message on WhatsApp, now kept for guests' chats
+    await sql`update notifications set status = 'skipped', last_error = ${`${r.channel} no longer carries booking messages`} where id = ${id}`;
+    return { status: "skipped", error: "Booking messages no longer go by WhatsApp, so nothing was sent." };
+  }
+  if (!channels[r.channel].isConfigured()) {
     await sql`update notifications set status = 'skipped', last_error = ${`${r.channel} is not configured`} where id = ${id}`;
     return { status: "skipped", error: `${r.channel} isn't set up yet, so nothing was sent.` };
   }
@@ -121,7 +125,7 @@ export const retryNotifications = scoped(async function retryNotifications(limit
   const sql = partnerSql();
   const rows = await sql<{ id: string; event: NotificationEvent; audience: PlannedDelivery["audience"]; channel: PlannedDelivery["channel"]; recipient: string; body: string; vars: TemplateVars }[]>`
     select id, event, audience, channel, recipient, body, vars from notifications
-    where status in ('failed', 'queued') and attempts < ${MAX_ATTEMPTS} and created_at < now() - interval '1 minute'
+    where status in ('failed', 'queued') and channel in ${sql(CHANNELS)} and attempts < ${MAX_ATTEMPTS} and created_at < now() - interval '1 minute'
     order by created_at limit ${limit}`;
   await Promise.allSettled(
     rows.map((r) => deliver(r.id, { event: r.event, audience: r.audience, channel: r.channel, to: r.recipient, text: r.body, vars: r.vars }, settings)),
