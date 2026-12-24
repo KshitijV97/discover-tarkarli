@@ -29,7 +29,37 @@ discovertarkarli.com is a destination marketplace for stays, food and experience
 - **Performance quick wins:** fonts served from the repo's own packages, cheaper hero preload, per-request settings dedupe.
 
 ## Owner actions (not code)
-Tracked in [owner-checklist.md](owner-checklist.md): the order to do them in, the actions O-1 to O-21, the decisions waiting, and the Razorpay and hosting steps. Each open one is also a GitHub issue.
+Tracked in [owner-checklist.md](owner-checklist.md): the order to do them in, the actions O-1 to O-21, the decisions waiting, and the Razorpay and hosting steps. Most open ones are also GitHub issues; where they differ, the checklist is right.
+
+## What comes next
+The order of work from 24 December 2026. Steps 1 to 3 follow decisions already made. Step 4 is a **proposal**: the owner decides it at the review ([#84](https://github.com/KshitijV97/discover-tarkarli/issues/84)), and nothing in it starts before its condition is met.
+
+**Where the Christmas scope stands:** build items 1 and 2 are done, and so are the first two slices of the WhatsApp agent. Items 3 to 6 were not built by Christmas and carry over in the same order.
+
+| Step | When | Owner | Agents build |
+|---|---|---|---|
+| **1. Safe to take real bookings** | Now | Publish Google sign-in (O-9); domain move, stage 4 (O-7); staff accounts and Telegram alerts (O-8, O-11); choose the backup routine (O-12); room and meal details (O-15) | The backup routine, once chosen; stage 4 with the owner |
+| **2. Bring in guests** | January 2027 | Finish the rate card by 3 January and call agents from 5 January (O-21); choose the pilots (O-5) and get their photos and rates (O-16); book the CA (O-1) | Listing views and the daily roll-up (plan 13 S2), the Partner activity page (S3), "became a booking" (S5), a few area guides (plan 04 S5) with a sitemap, admin on a phone |
+| **3. Answer guests faster** | After the staff alerts work | WhatsApp number (O-2), Claude API key (O-18) | Staff chat screen (plan 16 S3), then drafts that staff approve (S4). Do not give guests the number before S3 is live |
+| **4. Review, then widen** | After some weeks of real numbers, and before 1 April 2027 because of the Bill in ADR 019 | Answer the questions below | Only what the answers support |
+
+**Questions for the review**
+1. Did Golden Tide get bookings on the site, and how many room-nights came through travel agents?
+2. Did each pilot get 20 to 30 enquiries a month, confirmed by the Partner?
+3. What did the CA say about online booking for other stays (O-1)?
+
+**What each answer leads to (proposed)**
+
+| If | Then start |
+|---|---|
+| A second stay meets the [gate](#focus-ready-by-christmas-25-december-2026-adr-031) | Online booking for Partner #2 (plan 03 S3, plan 06 S1, plan 11 S5). This may start before the review |
+| Agents have brought 5 completed stays | Travel agents in the admin (plan 17 S2, then S3 and S4) |
+| WhatsApp drafts prove reliable | Automatic replies (plan 16 S5), then other services (S6, needs O-19) |
+| Staff spend real time chasing deposits | Razorpay keys (policy pages first, O-14), then refunds and the GST invoice |
+| Pilots get enquiries and want more | Featured slots (plan 03 S7), category pages, the rest of plan 02 |
+| Demand is not proven | Fix listings, guides and agent sales first. Nothing deferred comes back |
+
+Everything else keeps the state shown in the plans below.
 
 ## Focus: ready by Christmas (25 December 2026, ADR 031)
 The owner moved the date from 22 March 2027 to Christmas on 2026-12-22. The scope is unchanged; the order below is the order to cut from the bottom if time runs out.
@@ -74,7 +104,7 @@ Every slice must be finishable alone in one session and proved by tests with `TC
 | 05 | **Partner PWA with offline queue** (F-PWA) | Deferred (ADR 031) | 02 | S1 installable PWA; S2 offline read cache for the day view; S3 idempotent action endpoint; S4 client queue, replay and "Needs attention". |
 | 06 | **Partner money** (F-PACC, F-TAX, F-UPI, F-WA) | In progress | 02, 03 | S1 payment account settings; S2 tax profiles: pricing `done` (ADR 032), receipt wording `blocked: O-1`; S3 UPI deposit flow; S4 message metering and allowance; S5 per-language utility templates from the platform number (`blocked: O-2, O-3`); S6 owner's turnover tracker. |
 | 07 | **Partner photo uploads** (F-MEDIA) | In progress | none | S1 storage interface and image pipeline `done`; S2 media table dropped (ADR 034); S3 room photos screen `todo`; S4 Listing photos `done`, Partner site photos wait for plan 09. |
-| 08 | **Site performance** | Ready, in progress | none (S8 region needs O-7) | S1 baseline and budgets `todo`; S2 self-hosted fonts `done`; S3 cheaper hero `doing`; S4 cached public reads `doing`; S5 static or ISR public pages; S6 JS diet; S7 static-route regression guard; S8 region (arrives with the Mumbai move, O-7) and photo CDN. |
+| 08 | **Site performance** | Ready, in progress | none | S1 baseline and budgets `todo`; S2 self-hosted fonts `done`; S3 cheaper hero `doing`; S4 cached public reads `doing`; S5 static or ISR public pages; S6 JS diet; S7 static-route regression guard; S8 region `done` (functions and database in Mumbai), photo CDN `todo`. |
 | 09 | **Partner site builder** (low-code) | Deferred (ADR 031) | 01, 02, 07, 08 S5 | S1 block model and registry (pure); S2 tables, repo, seed from `site.ts`; S3 render public pages from published blocks; S4 console editor with preview, publish, rollback; S5 media picker; S6 guardrails (sanitising, quotas, audit); S7 spike: drag-and-drop editor. |
 | 10 | **Price visibility controls** (ADR 021) | Draft | S1 to S2 none; S3 needs 02 | S1 `display` settings group and pure helper; S2 honour it on the public site; S3 console toggles; S4 close leaks (structured data, OG text, public API). |
 | 11 | **Onboard Partners #2 and #3** | In progress | S1 none; later need 01, 02, 03 | S1 listings layer and landing page `done`; S1b owner on/off switch `done`; S2 real details and photos `blocked: owner`; S3 move onto the tenancy core `done` (`listings` has row-level security and is in the isolation suite; new Partners come from approval, not migrations); S4 listing editor: text and rates `done` (ADR 033), photos `done` (ADR 034), pause and Usage `todo`; S5 online booking for Dada's house. |
@@ -144,7 +174,7 @@ Each was a full design doc; recover it from git (see top) before starting. Check
 | **E2E visual checks** | Screenshot comparison per UI pack, on top of the built E2E suites. | UI packs |
 
 ## Later / ideas
-A mailbox on discovertarkarli.com (ADR 038), a sitemap for search engines, partner produce and activities offered to guests during their stay (see plan 16 S6 and the produce shop), seasonal and weekend rates, extra-guest charges, child policy, promo codes, email channel, UI packs.
+A mailbox on discovertarkarli.com (ADR 038), browser error tracking if it stays free (ADR 024), partner produce and activities offered to guests during their stay (see plan 16 S6 and the produce shop), seasonal and weekend rates, extra-guest charges, child policy, promo codes, email channel, UI packs.
 
 ## Selling before everything is done
 - **First paying buyer, fastest:** deploy a second **silo** (separate project, database and env vars). It needs only `src/content/site.ts` and `src/content/brand.ts` edited. Fine for one pilot, not for a third.

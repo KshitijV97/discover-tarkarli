@@ -52,7 +52,7 @@ Each item needs its own decision first; none is promised.
 - Online booking for more stays, then room types and calendar sync with travel sites.
 - Bookable experiences with slots, capacity and waivers.
 - A Trip plan that gathers listings from several Partners, without a shared payment.
-- Marathi and Hindi, with Malvani and Konkani touches.
+- Malvani and Konkani touches, on top of the Marathi and Hindi guest pages.
 - One checkout with split payments. This would make the Platform a marketplace for tax, so it waits for a settled tax position and volume.
 
 ## Decided

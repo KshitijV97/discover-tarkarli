@@ -11,7 +11,7 @@ Start at [../AGENTS.md](../AGENTS.md) (rules, invariants, commands). Vocabulary:
 | [booking-rules.md](booking-rules.md) | Stay, occupancy, meals, cutoff, pricing, GST, deposit rules |
 | [data-model.md](data-model.md) | Tables, constraints, triggers, migrations |
 | [payments.md](payments.md) | Razorpay deposit flow, webhooks, edge cases, adding providers |
-| [notifications.md](notifications.md) | Events, WhatsApp / SMS / Telegram channels, routing, templates |
+| [notifications.md](notifications.md) | Events, Telegram and SMS channels, routing, templates, the WhatsApp number and its allowance |
 | [auth.md](auth.md) | Sign-in (Google, authenticator code, passkeys), roles, invites |
 | [admin.md](admin.md) | Admin dashboard and Partner console: what's built, how to add a setting |
 | [api.md](api.md) | HTTP endpoints |
