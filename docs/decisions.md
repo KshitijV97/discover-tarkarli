@@ -159,6 +159,8 @@ Guests ask about dates and prices on WhatsApp, and answers wait for a person. De
 
 **Model.** Claude Haiku, behind an interface, at an estimated ₹100 per 1,000 replies. The AI cost is the Platform's, not the Partner's, so it gets a monthly spending limit.
 
+**Built in S2 (2026-12-24).** A send takes its place in the count before Meta is called, and messages still on their way count until Meta reports them, so the cap holds for simultaneous sends and across a month end. The cost: a message Meta never reports on uses a place for 31 days. The 700 is a minimum for Golden Tide, not a cap. WhatsApp was removed as a notification channel instead of only changing the default routes, because routes saved in the admin would have kept using it. Guests' booking messages go by SMS, which is off until set up; Partners' own accounts (S7) can bring WhatsApp booking messages back.
+
 Rejected: one shared number for all Partners (one allowance, and the Owner would pay for everyone); Golden Tide's current number (sharing it with the phone app needs Meta Tech Provider status); free AI tiers such as Gemini's (guest messages may be read by reviewers and used to improve products, and Meta restricts using its data to train AI); booking inside the chat for now.
 
 Costs accepted: Platform chats can use up replies Golden Tide needs, so part of the allowance is kept for it; staff answer in `/admin`, not the phone app; Golden Tide guests see the Platform's name first; guests get no reply on this number after 1,000 until the next month. To confirm before Partners connect: whether businesses in India can keep the phone app on a connected number.

@@ -101,6 +101,17 @@ export const SETTINGS_GROUPS: SettingsGroupDef[] = [
       { name: "checkOutTime", label: "Check-out time", kind: "time" },
     ],
   },
+  {
+    key: "whatsapp",
+    title: "WhatsApp replies",
+    description: "Meta gives our WhatsApp number 1,000 free replies a month. Nothing goes out after the limit until the next month.",
+    fields: [
+      { name: "monthlyLimit", label: "Replies a month", kind: "number", step: 1, hint: "At most 1,000: Meta delivers nothing more without a payment method" },
+      { name: "reminderAt", label: "Remind staff at", kind: "number", step: 1, hint: "From here only short handover notes go out" },
+      { name: "partnerShare", label: "Kept for this property's guests", kind: "number", step: 1, hint: "Chats about Discover Tarkarli or other businesses share the rest" },
+      { name: "timezone", label: "Timezone", kind: "text", hint: "Must match the WhatsApp account's in Meta, e.g. Asia/Kolkata" },
+    ],
+  },
 ];
 
 export type FormValues = Record<string, string>;

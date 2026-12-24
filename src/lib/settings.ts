@@ -8,6 +8,10 @@ import { notificationsSchema } from "@/lib/notifications/config";
  */
 const hhmm = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Use HH:mm");
 
+const isTimeZone = (tz: string) => {
+  try { new Intl.DateTimeFormat("en", { timeZone: tz }); return true; } catch { return false; }
+};
+
 export const settingsSchema = z.object({
   deposit: z.object({
     type: z.enum(["percent", "fixed"]).default("percent"),
@@ -48,6 +52,14 @@ export const settingsSchema = z.object({
     email: z.string().default(""),
     address: z.string().default(""),
     gstin: z.string().default(""),
+  }).default({}),
+  // Free replies on our WhatsApp number (ADR 037). Rules: lib/whatsapp/allowance.ts.
+  whatsapp: z.object({
+    // Meta's free number a month. Not above 1,000: with no payment method Meta delivers nothing more.
+    monthlyLimit: z.number().int().min(0).max(1000).default(1000),
+    reminderAt: z.number().int().min(0).default(950),   // staff are told, and only short handovers go out from here
+    partnerShare: z.number().int().min(0).default(700), // kept for the Partner's own guests; Platform chats get the rest
+    timezone: z.string().refine(isTimeZone, "Use a name like Asia/Kolkata").default("Asia/Kolkata"), // must match the account's in Meta
   }).default({}),
   notifications: notificationsSchema.default({}),
 });

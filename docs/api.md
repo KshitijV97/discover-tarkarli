@@ -28,13 +28,13 @@ Admin, console and application forms use Next.js server actions, not HTTP endpoi
 | Path | Auth |
 |---|---|
 | POST `/api/webhooks/razorpay` | `X-Razorpay-Signature` HMAC with `RAZORPAY_WEBHOOK_SECRET` |
-| POST `/api/webhooks/whatsapp` | `X-Hub-Signature-256` HMAC with `WHATSAPP_APP_SECRET`. Saves guests' messages, each once. 200 for anything signed, 400 for a bad signature, 500 when saving fails or `WHATSAPP_PHONE_NUMBER_ID` is missing, so Meta sends it again |
+| POST `/api/webhooks/whatsapp` | `X-Hub-Signature-256` HMAC with `WHATSAPP_APP_SECRET`. Saves guests' messages, each once, and delivery updates for ours. 200 for anything signed, 400 for a bad signature, 500 when saving fails or `WHATSAPP_PHONE_NUMBER_ID` is missing, so Meta sends it again |
 | GET `/api/webhooks/whatsapp` | Meta's one-time check: echoes `hub.challenge` when `hub.verify_token` is `WHATSAPP_WEBHOOK_VERIFY_TOKEN`, else 403 |
 
 ## Cron (Bearer `CRON_SECRET`)
 | Path | Does |
 |---|---|
-| GET `/api/cron/daily` | expire holds, balance reminders, kitchen summary for tomorrow, delete WhatsApp chats past 90 days, retry notifications |
+| GET `/api/cron/daily` | expire holds, balance reminders, kitchen summary for tomorrow, delete WhatsApp chats and send records past 90 days, retry notifications |
 | GET `/api/cron/notifications` | retry failed notifications |
 
 Scheduled in `vercel.json` (daily 02:30 UTC = 08:00 IST). On Google Cloud the `daily` job calls the same address through `scripts/run-daily.mjs`. Any scheduler can call them; run only one, so the daily job does not run twice.

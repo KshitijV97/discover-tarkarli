@@ -2,7 +2,7 @@
 
 Two places:
 - **Environment variables** — secrets and infrastructure. Never in the DB or git.
-- **`settings` table** — business rules, editable at runtime from `/admin/settings` (admin only; deposit, meals, GST, booking rules, property, notifications at `/admin/settings/notifications` and theme at `/admin/settings/theme`). Typed with defaults in `src/lib/settings.ts`; a missing or invalid row falls back to defaults (invalid rows log a warning).
+- **`settings` table** — business rules, editable at runtime from `/admin/settings` (admin only; deposit, meals, GST, booking rules, property, WhatsApp replies, notifications at `/admin/settings/notifications` and theme at `/admin/settings/theme`). Typed with defaults in `src/lib/settings.ts`; a missing or invalid row falls back to defaults (invalid rows log a warning).
 
 ## Environment variables
 See `.env.example` (copy to `.env.local` for development).
@@ -17,12 +17,12 @@ See `.env.example` (copy to `.env.local` for development).
 | `CRON_SECRET` | ✅ prod | Bearer token for `/api/cron/*`. Vercel Cron sends it automatically when set; on Google Cloud the `daily` job sends it. |
 | `AUTH_SECRET` | ✅ prod | Signs session cookies. `openssl rand -base64 32`. |
 | `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET` | for Google sign-in | OAuth client; see [auth.md](auth.md). |
-| `EMAIL_PROVIDER`, `EMAIL_FROM`, `RESEND_API_KEY` | | Optional email for setup links (`resend`). Without them `/admin/team` shows a link to copy or share. |
+| `EMAIL_PROVIDER`, `EMAIL_FROM`, `RESEND_API_KEY` | | Optional email for setup links and the WhatsApp replies reminder (`resend`). Without them `/admin/team` shows a link to copy or share. |
 | `ADMIN_EMAILS`, `STAFF_EMAILS` | | Comma-separated allow-lists for staff/admin roles. |
 | `PAYMENT_PROVIDER` | | `razorpay` (default). |
 | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | for payments | Enables online deposits. |
 | `RAZORPAY_WEBHOOK_SECRET` | for payments | Verifies webhooks. |
-| `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_API_VERSION` | for WhatsApp | Meta Cloud API. The access token and the number's id together switch on **sending**, booking messages included. |
+| `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_API_VERSION` | to send on WhatsApp | Meta Cloud API. The access token and the number's id together switch on **sending**, for guests' chats only and within the monthly allowance ([notifications.md](notifications.md#whatsapp-our-number-and-its-monthly-allowance)). The version defaults to `v27.0`. |
 | `WHATSAPP_APP_SECRET`, `WHATSAPP_WEBHOOK_VERIFY_TOKEN` | to receive WhatsApp messages | The Meta app's secret, which signs each webhook call, and a random value you also type into Meta's webhook form. Receiving needs these two and `WHATSAPP_PHONE_NUMBER_ID`, not the access token. |
 | `TELEGRAM_BOT_TOKEN` | for Telegram | |
 | `SMS_PROVIDER` | for SMS | `msg91` or `twilio`. |
@@ -87,6 +87,16 @@ Each group is one row: `key` = group name, `value` = JSON (partial is fine — m
 
 ### `property`
 `name`, `timezone` (`Asia/Kolkata`), `phone`, `email`, `address`, `gstin` (empty, or 15 characters like `27ABCDE1234F1Z5`; the admin form checks the shape).
+
+### `whatsapp`
+Free replies on our WhatsApp number ([rules](notifications.md#whatsapp-our-number-and-its-monthly-allowance)). Read from the Partner that owns the number, Golden Tide.
+
+| Field | Default | |
+|---|---|---|
+| `monthlyLimit` | `1000` | nothing goes out after this many in a month; cannot be set above 1,000 |
+| `reminderAt` | `950` | staff are reminded, and only short handovers go out from here |
+| `partnerShare` | `700` | kept for Golden Tide's guests; Platform chats share the rest |
+| `timezone` | `Asia/Kolkata` | when the month starts; must match the WhatsApp account's time zone in Meta |
 
 ### `notifications`
 Edited at `/admin/settings/notifications`. See [notifications.md](notifications.md).

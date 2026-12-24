@@ -138,3 +138,24 @@ test("TC-E2E-29 every admin page renders for an admin", async ({ page, context }
     await expect(page.locator("h1").first(), path).toBeVisible();
   }
 });
+
+test("TC-E2E-61 notification settings leave WhatsApp out, and the WhatsApp reply limit cannot pass 1,000", async ({ page, context }) => {
+  await signInAs(context, "admin");
+  await page.goto("/admin/settings/notifications");
+  await expect(page.getByLabel(/^Use /)).toHaveCount(3);
+  await expect(page.getByLabel(/WhatsApp/)).toHaveCount(0);
+  await page.getByRole("button", { name: "Save notifications" }).click();
+  await expect(page.getByRole("status")).toContainText("Saved");
+
+  const saved = async () => (await withDb((sql) => sql`select (value->>'monthlyLimit')::int as n from settings where key = 'whatsapp'`))[0]?.n;
+  await page.goto("/admin/settings");
+  const limit = page.getByLabel("Replies a month");
+  const form = page.locator("form").filter({ has: limit });
+  await limit.fill("5000");
+  await form.getByRole("button", { name: /save/i }).click();
+  await expect(limit).toHaveAttribute("aria-invalid", "true");
+  expect(await saved()).toBeUndefined();
+  await limit.fill("900");
+  await form.getByRole("button", { name: /save/i }).click();
+  await expect.poll(saved).toBe(900);
+});

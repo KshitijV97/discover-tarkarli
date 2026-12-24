@@ -77,7 +77,7 @@ describe("late payments", () => {
 
   it("[sanity] TC-PAY-08 paid after the hold expired, room taken: conflict, no double-booking", async () => {
     // payment.conflict goes to the operator only, so give the operator a number.
-    await setSetting(t.sql, "notifications", { recipients: { operator: { whatsapp: ["+919800000000"] } } });
+    await setSetting(t.sql, "notifications", { recipients: { operator: { sms: ["+919800000000"], telegram: ["-1001"] } } });
     const room = await makeRoom(t.sql);
     const late = await pendingWithOrder(room);
     await expire(late.bookingId);
