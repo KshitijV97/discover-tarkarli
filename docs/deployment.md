@@ -1,6 +1,6 @@
 # Deployment
 
-Today: **Vercel** (Next.js app) + **Supabase** (Postgres and photos), both in Mumbai since 2026-12-23. **The site is moving from Vercel to Google Cloud Run, also in Mumbai** (ADR 035): see [Google Cloud in Mumbai](#google-cloud-in-mumbai). Sections 1 to 4 describe the Vercel setup and go away once the move is done.
+Today: **Vercel** (Next.js app) + **Supabase** (Postgres and photos), both in Mumbai since 2026-12-23. **The site is moving from Vercel to Google Cloud Run, also in Mumbai** (ADR 035): see [Google Cloud in Mumbai](#google-cloud-in-mumbai). Both run since 2026-12-24 and every merge to `main` deploys to both, but the domain still points at Vercel. Sections 1 to 4 describe the Vercel setup and go away once the move is done.
 
 > Regions: `vercel.json` sets where the functions run (`bom1`, Mumbai), and the Supabase project sets where the data lives. Keep them together.
 
@@ -86,7 +86,9 @@ GitHub main → tests → image → "migrate" → "site"
 | Image | `Dockerfile` | Also runs `scripts/migrate.mjs` and `scripts/run-daily.mjs` |
 | Deploys | `deploy` job in `.github/workflows/ci.yml` | Runs on a push to `main` after every test passes. Google trusts this repository's `main` branch by its numeric id, so no key is stored. It is skipped until the repository variable `GCP_PROJECT_ID` exists |
 
-**First set-up:** create the project, link billing, turn on the two services OpenTofu itself needs (`gcloud services enable cloudresourcemanager.googleapis.com serviceusage.googleapis.com`) and create a versioned bucket `<project id>-tofu-state`. Put `project_id`, `billing_account`, `admin_emails`, `google_client_id` and `supabase_url` in `infra/gcp/prod.auto.tfvars` (git-ignored). Then `tofu init -backend-config="bucket=<project id>-tofu-state"` and `tofu apply`; give each secret a value; set `run_site = true` and apply again. Copy the `github_variables` output into the repository's variables, plus `MEDIA_BASE_URL` (the new public photo folder), and push to `main`.
+**First set-up:** create the project, link billing, turn on the services the set-up itself needs (`gcloud services enable cloudresourcemanager.googleapis.com serviceusage.googleapis.com iam.googleapis.com storage.googleapis.com`) and create a versioned bucket `<project id>-tofu-state`. Put `project_id`, `billing_account`, `admin_emails`, `google_client_id` and `supabase_url` in `infra/gcp/prod.auto.tfvars` (git-ignored). Then `tofu init -backend-config="bucket=<project id>-tofu-state"` and `tofu apply`; give each secret a value; set `run_site = true` and apply again. Copy the `github_variables` output into the repository's variables, plus `MEDIA_BASE_URL` (the new public photo folder), and re-run the CI run of the latest `main` commit: the re-run reads the new variables, so no new push is needed.
+
+**Daily job:** the second apply creates the `daily` schedule switched on. While another host still runs the daily job, pause it at once (`gcloud scheduler jobs pause daily --location=asia-south1`), or guests get messages twice. It is paused until stage 4 of the move. OpenTofu does not manage the pause: a plan shows no changes while the job is paused.
 
 **Limits on use and spending:**
 | Limit | Set in | Stops spending? |
