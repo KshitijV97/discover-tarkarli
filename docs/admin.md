@@ -70,7 +70,7 @@ Prices, tax and the deposit are admin-only. Day-to-day work (arrivals, payments 
 - Editing SMS provider template mappings (set by SQL; see [notifications.md](notifications.md)).
 
 ## Partner console
-`/console` is where Partner owners, staff and platform admins land after signing in. Each Partner card shows whether it is listed and how many WhatsApp and call taps it had in the last 30 days.
+`/console` is where Partner owners, staff and platform admins land after signing in. Each Partner card shows whether it is listed and how many page views, and WhatsApp and call taps, it had in the last 30 days.
 
 | Page | Who | Does |
 |---|---|---|

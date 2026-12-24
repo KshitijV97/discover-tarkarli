@@ -335,7 +335,12 @@ Run after every deploy. Cases are marked **S** below; this is the checklist:
 | TC-ENQ-05 | HEAD requests, crawlers and link-preview fetchers redirect but are not counted (unit + integration) | S |
 | TC-ENQ-06 | `usage_events` has no column for an IP, user agent or visitor id, and a stored row contains neither (integration) | S |
 | TC-ENQ-07 | Suspended Partners, draft listings, unknown slugs and unknown channels return 404 and record nothing (integration) | S |
+| TC-ENQ-09 | Daily totals are per Partner, Indian day and kind; today is left out; running twice changes nothing; missed days are filled in (integration) | S |
 | TC-ENQ-10 | On iOS Safari and Android Chrome the WhatsApp button opens the app as fast as a direct link; also try the call link before wiring it into the Call buttons (manual) | R |
+| TC-ENQ-11 | Opening a listing page counts one view; a reload within 10 minutes adds none; views and taps count separately (integration) | S |
+| TC-ENQ-12 | Crawlers, other websites and hidden or unknown listings add no view; one address is capped without using up its taps (integration) | S |
+| TC-ENQ-13 | Single events go after 13 months and their totals stay; the daily job covers every Partner; a failure there or in the other jobs does not stop the rest (integration) | S |
+| TC-E2E-62 | Opening a listing counts one view and its owner sees it in the console (e2e, desktop and phone) | N |
 | TC-LST-17 | At 375 px the landing page shows three stay cards with 44 px buttons and no horizontal scroll (manual) | N |
 
 ### WhatsApp agent (F-WAA, plan 16)
