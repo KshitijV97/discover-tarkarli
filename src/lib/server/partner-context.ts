@@ -10,3 +10,14 @@ export const DEFAULT_PARTNER_ID = "00000000-0000-4000-8000-000000000001";
 export async function resolvePartner(_request?: Request): Promise<string> {
   return DEFAULT_PARTNER_ID;
 }
+
+/**
+ * Whose WhatsApp number did a guest write to? Today there is one number, shared by the Platform and
+ * Golden Tide (ADR 037). Partners' own numbers come with plan 16 S7. Null: not a number of ours.
+ * Throws when this host was never told its number, so a guest's message is not mistaken for a stranger's.
+ */
+export function partnerForWhatsappNumber(phoneNumberId: string): string | null {
+  const ours = process.env.WHATSAPP_PHONE_NUMBER_ID;
+  if (!ours) throw new Error("WHATSAPP_PHONE_NUMBER_ID is not set");
+  return phoneNumberId === ours ? DEFAULT_PARTNER_ID : null;
+}

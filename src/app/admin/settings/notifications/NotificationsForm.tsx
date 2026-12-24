@@ -51,12 +51,12 @@ export function NotificationsForm({ initial, defaults, connected }: {
 
       <Card className="p-6 md:p-8">
         <h2 className="text-xl font-semibold">Who gets staff messages</h2>
-        <p className="mt-1 text-sm text-muted">One per line. Phones as +91 98xxxxxxxx (or 10 digits). Telegram as a chat id (a number) or @channel. Guests are reached on the phone they booked with.</p>
+        <p className="mt-1 text-sm text-muted">One per line. Phones as +91 98xxxxxxxx (or 10 digits). Telegram as a chat id (a number) or @channel. Email is only for the WhatsApp replies reminder; left empty, it goes to the property&apos;s address. Guests are reached on the phone they booked with.</p>
         <div className="mt-5 grid gap-6 md:grid-cols-2">
           {(["operator", "kitchen"] as const).map((a) => (
             <div key={a} className="space-y-4">
               <h3 className="font-semibold">{AUDIENCE_LABEL[a]}</h3>
-              {CHANNELS.map((c) => {
+              {CHANNELS.filter((c) => c !== "email" || a === "operator").map((c) => {
                 const f = recipientField(a, c);
                 return (
                   <label key={f} className="block">
@@ -88,7 +88,7 @@ export function NotificationsForm({ initial, defaults, connected }: {
                       {audiences.map((a) => (
                         <div key={a} className="flex flex-wrap items-center gap-x-4">
                           <span className="w-32 text-muted">{AUDIENCE_LABEL[a]}</span>
-                          {channelsFor(a).map((c) => (
+                          {channelsFor(event, a).map((c) => (
                             <label key={c} className="flex min-h-11 cursor-pointer items-center gap-2">
                               <input type="checkbox" name={routeField(event, a, c)} defaultChecked={initial[routeField(event, a, c)] === "on"} className="h-5 w-5 accent-primary" />
                               {CHANNEL_LABEL[c]}
@@ -107,7 +107,7 @@ export function NotificationsForm({ initial, defaults, connected }: {
 
       <Card className="p-6 md:p-8">
         <h2 className="text-xl font-semibold">Message wording</h2>
-        <p className="mt-1 text-sm text-muted">Words in {"{{double braces}}"} are filled in for each booking. On WhatsApp, *stars* make bold. Messages the business starts after 24 hours of silence need a Meta-approved WhatsApp template; those are set up separately.</p>
+        <p className="mt-1 text-sm text-muted">Words in {"{{double braces}}"} are filled in for each booking. SMS in India needs approved wording; that is set up separately.</p>
         <div className="mt-4 divide-y divide-border">
           {EVENT_AUDIENCES.flatMap(({ event, label, audiences }) => audiences.map((a) => {
             const f = templateField(event, a);

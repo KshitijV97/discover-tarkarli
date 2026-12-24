@@ -22,7 +22,7 @@ const B = "00000000-0000-4000-8000-000000000003";
 const COVERED = [
   "rooms", "bookings", "booking_rooms", "booking_meals", "menu_items", "ala_carte_orders",
   "ala_carte_order_items", "payments", "notifications", "admin_audit_log", "settings", "usage_events", "listings",
-  "partner_memberships", "partner_applications",
+  "partner_memberships", "partner_applications", "whatsapp_conversations", "whatsapp_messages", "whatsapp_sends",
 ] as const;
 
 interface Seeded { roomId: string; bookingId: string; reference: string; token: string }
@@ -48,6 +48,10 @@ async function seedPartner(p: string, tag: string): Promise<Seeded> {
   const [member] = await sql<{ id: string }[]>`insert into users (email) values (${"member-" + tag + "@example.com"}) returning id`;
   await sql`insert into partner_memberships (partner_id, user_id, role) values (${p}, ${member.id}, 'owner')`;
   await sql`insert into partner_applications (partner_id, user_id, status) values (${p}, ${member.id}, 'approved')`;
+  const [chat] = await sql<{ id: string }[]>`
+    insert into whatsapp_conversations (partner_id, phone_number_id, user_id, last_message_at) values (${p}, '1', ${"IN." + tag}, now()) returning id`;
+  await sql`insert into whatsapp_messages (partner_id, conversation_id, provider_message_id, kind, body, sent_at) values (${p}, ${chat.id}, ${"wamid." + tag}, 'text', 'hi', now())`;
+  await sql`insert into whatsapp_sends (partner_id, phone_number_id, kind) values (${p}, '1', 'reply')`;
   return { roomId: room.id, bookingId: bk.id, reference: "GT-" + tag, token: "tok-" + tag };
 }
 
