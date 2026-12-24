@@ -139,7 +139,7 @@ describe("access from memberships", () => {
 });
 
 describe("console", () => {
-  it("[sanity] TC-STF-41 a member sees only their Partners; a platform admin sees all; taps count WhatsApp and calls from the last 30 days", async () => {
+  it("[sanity] TC-STF-41 a member sees only their Partners; a platform admin sees all; page views, and WhatsApp and call taps, count from the last 30 days", async () => {
     const dada = await enrolled("owner@dada.test", { partnerSlug: "dada-vengurlekars-beach-house", role: "owner" });
     const plat = await enrolled("admin@platform.test", { platformAdmin: true });
     const day = 86_400_000;
@@ -148,10 +148,14 @@ describe("console", () => {
       (${P2}, 'enquiry_click', 'call', ${later(-2 * day)}, 'k2'),
       (${P2}, 'enquiry_click', 'maps', ${later(-day)}, 'k3'),
       (${P2}, 'enquiry_click', 'whatsapp', ${later(-31 * day)}, 'k4'),
-      (${P1}, 'enquiry_click', 'whatsapp', ${later(-day)}, 'k5')`;
+      (${P1}, 'enquiry_click', 'whatsapp', ${later(-day)}, 'k5'),
+      (${P2}, 'listing_view', 'page', ${later(-day)}, 'k6'),
+      (${P2}, 'listing_view', 'page', ${later(-3 * day)}, 'k7'),
+      (${P2}, 'listing_view', 'page', ${later(-4 * day)}, 'k8'),
+      (${P2}, 'listing_view', 'page', ${later(-31 * day)}, 'k9')`;
 
     const mine = await listConsolePartners((await loadAccess(dada.userId))!, T0);
-    expect(mine.map((p) => [p.slug, p.role, p.taps30d])).toEqual([["dada-vengurlekars-beach-house", "owner", 2]]);
+    expect(mine.map((p) => [p.slug, p.role, p.taps30d, p.views30d])).toEqual([["dada-vengurlekars-beach-house", "owner", 2, 3]]);
     const all = await listConsolePartners((await loadAccess(plat.userId))!, T0);
     expect(all.map((p) => [p.slug, p.role])).toEqual([["golden-tide-retreat", "platform"], ["dada-vengurlekars-beach-house", "platform"], ["hotel-vedansh", "platform"]]);
     expect(await listConsolePartners({ platformAdmin: false, envRole: "guest", memberships: [] }, T0)).toEqual([]);

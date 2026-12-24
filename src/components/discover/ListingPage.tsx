@@ -5,6 +5,7 @@ import { trackedLink } from "@/lib/enquiry";
 import { acLabel, enquiryText, priceFromLabel, roomsLabel, telLink, TYPE_LABEL, whatsappLink, type Listing } from "@/lib/listings";
 import { WhatsAppLink } from "@/components/ui/WhatsAppLink";
 import { StayImage } from "./StayCard";
+import { ViewBeacon } from "./ViewBeacon";
 
 /** A Partner's public listing page, for every kind of Partner. */
 export function ListingPage({ listing: l }: { listing: Listing }) {
@@ -16,6 +17,7 @@ export function ListingPage({ listing: l }: { listing: Listing }) {
   const btn = "inline-flex min-h-12 items-center justify-center rounded-pill px-6 font-semibold transition";
   return (
     <article className="pb-20">
+      <ViewBeacon slug={l.partnerSlug} />
       <div className="h-[45svh] min-h-72 w-full overflow-hidden"><StayImage listing={l} w={1800} /></div>
       <div className="container-page max-w-3xl pt-8">
         <Link href={stay ? "/#stays" : "/#local"} className="text-sm text-muted hover:underline">← {stay ? t("All stays") : t("Food, trips and shops")}</Link>

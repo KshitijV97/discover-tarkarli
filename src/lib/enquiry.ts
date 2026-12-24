@@ -1,12 +1,14 @@
 /**
- * Pure rules for WhatsApp and call tap tracking (plan 13 in docs/roadmap.md).
+ * Pure rules for counting listing views and WhatsApp and call taps (plan 13 in docs/roadmap.md).
  * No I/O: the route handler and `lib/server/enquiry-repo.ts` do the work.
  */
 
 export type EnquiryChannel = "whatsapp" | "call";
+/** What a visitor did: tapped a button, or opened the listing's page. */
+export type UsageChannel = EnquiryChannel | "page";
 export type EnquirySource = "card" | "detail" | "other";
 
-/** Visitors tapping the same channel on the same listing inside one bucket count once. */
+/** Visitors tapping the same channel, or opening the same page, on the same listing inside one bucket count once. */
 export const DEDUPE_WINDOW_MS = 10 * 60 * 1000;
 
 /** URL segment to channel. Anything else is a 404. */
@@ -29,7 +31,11 @@ const BOT_PATTERN =
 
 /** True when this request should not be counted: HEAD requests, crawlers, link-preview fetchers, empty agents. */
 export function isUncountedRequest(method: string, userAgent: string | null | undefined): boolean {
-  if (method.toUpperCase() !== "GET") return true;
+  return method.toUpperCase() !== "GET" || isUncountedAgent(userAgent);
+}
+
+/** True for crawlers, link-preview fetchers and empty agents, whatever the request. */
+export function isUncountedAgent(userAgent: string | null | undefined): boolean {
   if (!userAgent || userAgent.trim().length < 8) return true;
   return BOT_PATTERN.test(userAgent);
 }
@@ -39,7 +45,7 @@ export const dedupeBucket = (at: Date): number => Math.floor(at.getTime() / DEDU
 
 /** The string that is hashed into a dedupe key. The hashing itself (HMAC with a daily salt) lives on the server. */
 export function dedupeMaterial(p: {
-  ip: string; userAgent: string; listingId: string; channel: EnquiryChannel; at: Date;
+  ip: string; userAgent: string; listingId: string; channel: UsageChannel; at: Date;
 }): string {
   return [p.ip, p.userAgent, p.listingId, p.channel, dedupeBucket(p.at)].join("|");
 }

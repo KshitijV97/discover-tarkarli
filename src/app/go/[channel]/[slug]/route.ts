@@ -1,14 +1,12 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { CHANNEL_BY_SEGMENT, isUncountedRequest, parseSource } from "@/lib/enquiry";
 import { enquiryText, telLink, whatsappLink } from "@/lib/listings";
-import { allowTap, recordEnquiryClick } from "@/lib/server/enquiry-repo";
+import { allowTap, clientIp, recordEnquiryClick } from "@/lib/server/enquiry-repo";
 import { getPublishedListingBySlug } from "@/lib/server/platform-listings-repo";
 
 export const dynamic = "force-dynamic";
 
 type Ctx = { params: { channel: string; slug: string } };
-
-const clientIp = (req: NextRequest) => req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
 
 /**
  * Tracked WhatsApp / call link (plan 13 in docs/roadmap.md).

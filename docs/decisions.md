@@ -175,3 +175,10 @@ Travel agents in Mumbai and Pune already sell Tarkarli trips, so they can bring 
 Rejected: Google Workspace (a monthly fee the owner does not want now); Zoho's free plan (works only in Zoho's own apps, so an agent cannot easily help send); forwarding services (their free plans receive but do not send); bulk email tools and bought lists (likely to be marked as spam); building agent accounts first (no proof yet that agents will book).
 
 Costs accepted: a Gmail address looks less professional than one on our own domain; commission is worked out by hand; staff must remember to note the agent's code. Look again at a mailbox on the domain when agents book regularly.
+
+### 039 · Listing views are counted by the browser, and kept as daily totals (2026-12-24)
+Partners see views next to taps, so a view must mean that a person opened the page. Decision: the listing page sends one small request (`POST /api/views/<slug>`) once it is open. It follows the rules for taps: the same visitor counts once in 10 minutes, bots are left out, and nothing that identifies the visitor is stored. The daily job adds finished days up into `usage_daily` for every Partner, and single events are deleted after 13 months.
+
+Rejected: counting while the server builds the page, because plan 08 wants these pages cached and a cached page would not count; counting card impressions on the landing page, because scrolling past a card is not interest in it.
+
+Costs accepted: visitors who block scripts are missed, while their taps still count. A tap on a landing page card has no matching view, so a fair rate uses only taps made on the listing's own page. The address can be called by a script, as the tap links can; a limit per address keeps that small.

@@ -42,21 +42,22 @@ export async function loadAccess(userId: string): Promise<(Access & StaffUser) |
   return { id: u.id, email: u.email, name: u.name, ...accessFrom({ isPlatformAdmin: u.is_platform_admin, role: u.role }, memberships) };
 }
 
-export interface ConsolePartner { id: string; slug: string; name: string; partnerType: PartnerType; status: string; listingStatus: string | null; role: MembershipRole | "platform"; taps30d: number }
+export interface ConsolePartner { id: string; slug: string; name: string; partnerType: PartnerType; status: string; listingStatus: string | null; role: MembershipRole | "platform"; taps30d: number; views30d: number }
 
-/** The Partners this person may look after, with their listing state and last 30 days of WhatsApp and call taps. */
+/** The Partners this person may look after, with their listing state and last 30 days of page views, and WhatsApp and call taps. */
 export async function listConsolePartners(access: Access, now = new Date()): Promise<ConsolePartner[]> {
   const ids = access.platformAdmin ? null : access.memberships.map((m) => m.partnerId);
   if (ids && ids.length === 0) return [];
   const since = new Date(now.getTime() - 30 * 86_400_000);
-  const rows = await db()<{ id: string; slug: string; name: string; partner_type: PartnerType; status: string; listing_status: string | null; taps: number }[]>`
+  const rows = await db()<{ id: string; slug: string; name: string; partner_type: PartnerType; status: string; listing_status: string | null; taps: number; views: number }[]>`
     select p.id, p.slug, p.name, p.partner_type, p.status, l.status as listing_status,
-           (select count(*)::int from usage_events u where u.partner_id = p.id and u.meter = 'enquiry_click' and u.channel in ('whatsapp', 'call') and u.occurred_at >= ${since}) as taps
+           (select count(*)::int from usage_events u where u.partner_id = p.id and u.meter = 'enquiry_click' and u.channel in ('whatsapp', 'call') and u.occurred_at >= ${since}) as taps,
+           (select count(*)::int from usage_events u where u.partner_id = p.id and u.meter = 'listing_view' and u.occurred_at >= ${since}) as views
     from partners p left join listings l on l.partner_id = p.id
     where ${ids === null} or p.id = any(${ids ?? []}::uuid[])
     order by l.sort_order nulls last, p.created_at, p.name`;
   return rows.map((r) => ({
-    id: r.id, slug: r.slug, name: r.name, partnerType: r.partner_type, status: r.status, listingStatus: r.listing_status, taps30d: r.taps,
+    id: r.id, slug: r.slug, name: r.name, partnerType: r.partner_type, status: r.status, listingStatus: r.listing_status, taps30d: r.taps, views30d: r.views,
     role: access.memberships.find((m) => m.partnerId === r.id)?.role ?? "platform",
   }));
 }
