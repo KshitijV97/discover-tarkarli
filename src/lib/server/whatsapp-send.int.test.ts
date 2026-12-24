@@ -166,6 +166,16 @@ describe("reminders", () => {
     expect(await telegram()).toHaveLength(2);
   });
 
+  it("TC-WAA-53 a reminder belongs to the month its message was counted in, even when Meta answers after midnight", async () => {
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2027-01-31T18:29:58Z") }); // 23:59:58 in India
+    try {
+      await alreadyDelivered(949);
+      const slow: WhatsappSender = { send: async (m) => { vi.setSystemTime(new Date("2027-01-31T18:30:03Z")); return meta.sender.send(m); } };
+      await sendWhatsappMessage({ to: { phone: "+919876543210" }, text: "Hi", kind: "reply", forPlatform: false, key: "midnight" }, slow);
+      expect((await telegram()).map((r) => r.dedupe_key)).toEqual([expect.stringContaining(":2027-01:low:")]);
+    } finally { vi.useRealTimers(); }
+  });
+
   it("TC-WAA-50 the reminder also goes by email, to the property's address unless another is set", async () => {
     vi.stubEnv("EMAIL_PROVIDER", "resend"); vi.stubEnv("EMAIL_FROM", "a@example.com"); vi.stubEnv("RESEND_API_KEY", "test-key");
     await setSetting(t.sql, "property", { email: "owner@example.com" });

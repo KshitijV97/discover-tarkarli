@@ -66,7 +66,9 @@ async function deliver(partnerId: string, number: string, id: string, msg: Whats
   }
 }
 
-type NearLimit = AllowanceUse & { rules: AllowanceRules };
+type AllowanceMonth = ReturnType<typeof allowanceMonth>;
+/** The month travels along: Meta may answer after midnight on the last day. */
+type NearLimit = { used: number; rules: AllowanceRules; month: AllowanceMonth };
 
 /** Take a place in this month's count, one sender at a time per number. */
 async function reserve(number: string, msg: WhatsappSend): Promise<({ id: string } | { result: WhatsappSendResult }) & { near?: NearLimit }> {
@@ -75,10 +77,11 @@ async function reserve(number: string, msg: WhatsappSend): Promise<({ id: string
   await lockNumber(number);
   const [same] = await sql`select 1 from whatsapp_sends where dedupe_key = ${msg.key} and (failed_at is null or delivered_at is not null)`;
   if (same) return { result: { status: "duplicate" } };
-  const before = await readUse(number, rules);
+  const month = allowanceMonth(new Date(), rules.timezone);
+  const before = await readUse(number, month);
   const reason = refusal(before, rules, msg);
   const used = before.used + (reason ? 0 : 1);
-  const near = used >= rules.reminderAt || used >= rules.monthlyLimit ? { ...before, used, rules } : undefined;
+  const near = used >= rules.reminderAt || used >= rules.monthlyLimit ? { used, rules, month } : undefined;
   if (reason) return { result: { status: "refused", reason }, near };
   const [row] = await sql<{ id: string }[]>`
     insert into whatsapp_sends (partner_id, phone_number_id, dedupe_key, kind, for_platform)
@@ -93,8 +96,7 @@ const lockNumber = (number: string) => partnerSql()`select pg_advisory_xact_lock
  * Meta counts a message in the month it is delivered. One still on its way may be delivered this
  * month whenever it was sent, so it counts now until Meta reports it or stops trying.
  */
-async function readUse(number: string, rules: AllowanceRules): Promise<AllowanceUse> {
-  const { start } = allowanceMonth(new Date(), rules.timezone);
+async function readUse(number: string, { start }: AllowanceMonth): Promise<AllowanceUse> {
   const [r] = await partnerSql()<{ used: number; platform_used: number }[]>`
     select count(*)::int as used, (count(*) filter (where for_platform))::int as platform_used
     from whatsapp_sends
@@ -107,13 +109,13 @@ async function readUse(number: string, rules: AllowanceRules): Promise<Allowance
 /** This month's count, for staff screens. */
 export const getWhatsappAllowance = scoped(async function getWhatsappAllowance(): Promise<WhatsappAllowance> {
   const rules = (await getSettings()).whatsapp;
-  const use = await readUse(process.env.WHATSAPP_PHONE_NUMBER_ID ?? "", rules);
-  return { ...use, limit: rules.monthlyLimit, reminderAt: rules.reminderAt, month: allowanceMonth(new Date(), rules.timezone).key };
+  const month = allowanceMonth(new Date(), rules.timezone);
+  const use = await readUse(process.env.WHATSAPP_PHONE_NUMBER_ID ?? "", month);
+  return { ...use, limit: rules.monthlyLimit, reminderAt: rules.reminderAt, month: month.key };
 });
 
 /** Tell the owner once a month at the reminder, and once at the limit. */
-async function remind(partnerId: string, number: string, { used, rules }: NearLimit) {
-  const month = allowanceMonth(new Date(), rules.timezone);
+async function remind(partnerId: string, number: string, { used, rules, month }: NearLimit) {
   const stopped = used >= rules.monthlyLimit;
   const until = formatDate(month.nextStart);
   await withPartner(partnerId, () => notify("whatsapp.allowance", {

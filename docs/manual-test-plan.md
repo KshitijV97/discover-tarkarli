@@ -379,6 +379,7 @@ Run after every deploy. Cases are marked **S** below; this is the checklist:
 | TC-WAA-49 | One reminder at 950 and one at 1,000 (integration) | S |
 | TC-WAA-50 | The reminder also goes by email, to the property's address unless another is set (integration) | N |
 | TC-WAA-51 | Send records are deleted after 90 days (integration) | N |
+| TC-WAA-53 | A reminder belongs to the month its message was counted in, even when Meta answers after midnight (integration) | N |
 | TC-WAA-52 | With the real number connected, a reply arrives and its row gets `delivered_at` (manual, from S3) | R |
 
 ### Partner on/off (F-PLIST)
