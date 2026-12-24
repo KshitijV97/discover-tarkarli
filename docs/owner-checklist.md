@@ -23,9 +23,9 @@ Only these hold up current work. Questions for plans that have not started sit i
 ## Actions
 | ID | Action | Blocks | Status |
 |---|---|---|---|
-| O-1 | **CA opinion (about 1 hour). Book it early.** (1) Settle Golden Tide's own GST registration and what its receipts must say. (2) Does the Platform owe GST under Section 9(5) when an unregistered stay takes bookings on a path under discovertarkarli.com, today and under the CGST (Amendment) Bill, 2026? (3) Does a listing with WhatsApp and call buttons fall within the Bill's advertising or listing exceptions, and does a flat fee keep it there? (4) If a Partner is registered or liable to be, does it alone owe the tax? (5) Can the owner stay unregistered while earning flat fees below the threshold, and does TCS apply if we never handle guest money? (6) What wording must unregistered and composition Partners' receipts carry? Save the general answers in `docs/research/gst-ca-opinion.md`, leaving out personal and business details (the repo is public). | Online booking for any Partner beyond Golden Tide, plan 06 slice 2 | todo |
-| O-2 | **WhatsApp Business account for "Discover Tarkarli".** A dedicated phone number, Meta business verification, INR billing (required by 31 Dec 2026), and a display name. Store the credentials as env vars, as today. | Plan 06 slices 4–5 (sending automatic messages from the platform number) | todo |
-| O-3 | **Template approval.** Submit the utility templates listed in plan 06 in English, Marathi and Hindi. | Plan 06 slice 5 | todo |
+| O-1 | **CA opinion (about 1 hour). Book it early.** (1) Settle Golden Tide's own GST registration and what its receipts must say. (2) Does the Platform owe GST under Section 9(5) when an unregistered stay takes bookings on a path under discovertarkarli.com, today and under the CGST (Amendment) Bill, 2026? (3) Does a listing with WhatsApp and call buttons fall within the Bill's advertising or listing exceptions, and does a flat fee keep it there? (4) If a Partner is registered or liable to be, does it alone owe the tax? (5) Can the owner stay unregistered while earning flat fees below the threshold, and does TCS apply if we never handle guest money? (6) What wording must unregistered and composition Partners' receipts carry? (7) Does suggesting cabs, rentals and activities in a WhatsApp chat, with only a contact link and no commission, make the Platform liable for GST on them? Save the general answers in `docs/research/gst-ca-opinion.md`, leaving out personal and business details (the repo is public). | Online booking for any Partner beyond Golden Tide, plan 06 slice 2 | todo |
+| O-2 | **WhatsApp number for "Discover Tarkarli"**, shared by the Platform and Golden Tide: a new number, one Meta Business account and **no payment method** ([steps](#whatsapp-number)). Keep the keys off every host until plan 16 S2 is live. | Guests using the WhatsApp agent (plan 16). Building S1 to S4 does not wait for it | todo |
+| O-3 | **Template approval.** Submit the utility templates listed in plan 06 in English, Marathi and Hindi. Templates need a payment method, so this waits while the number has none (ADR 037). | Plan 06 slice 5 | todo |
 | O-4 | **Point goldentideretreat.com at the deployment.** Add the domain to the hosting project and set DNS records. | Plan 03 slice 6 (custom domain for Partner #1) | todo |
 | O-5 | **Choose 2–3 pilot Partners**, ideally a second homestay, one Food partner and one Shop, plus 3 Public listings. | Plan 03 pilot, plan 04 content | todo |
 | O-6 | **Brand inputs.** Approve a direction from the plan 04 prototype. Provide or approve photos (beach, water sports, fort, food). | Plan 04 slice 4 | todo |
@@ -40,6 +40,22 @@ Only these hold up current work. Questions for plans that have not started sit i
 | O-15 | **Golden Tide's missing details:** bed type, view, and photos per room; lunch and dinner prices (still sample values); the dish list with prices; whether Solkadhi comes with meals; which pets and how many. | Correct prices and room pages | todo |
 | O-16 | **Details and photos for Dada's Beach House and Hotel Vedansh.** Owner-approved photos, rooms, a starting rate, times and amenities. Their owners can enter these at `/console` once they can sign in (O-8) and uploads are on (O-13). | Useful listings for the pilots (plan 11 S2) | todo |
 | O-17 | **Move remaining accounts to the business account:** list every service the project uses (domain registrar, GitHub, Supabase, Google Search Console) and change the owner of any that uses a personal address. Do GitHub after the hosting move, because deploys trust this repository. | One place to manage and recover everything | todo |
+| O-18 | **Claude API key** for the WhatsApp agent: a Console account under the business account, with a monthly spending limit. Store the key on the host, never in chat or git. | Trying plan 16 S4 with the real model | todo |
+| O-19 | **Other services to suggest in chat:** for each water sports, boat trip, produce, rental and cab business: name, WhatsApp number, prices, season, and permits, insurance or commercial licence where needed. They can also apply at `/partners`. | Plan 16 S6 | todo |
+| O-20 | **Register as a Meta Tech Provider**, so Partners can connect their own numbers and pay Meta themselves. Check that India is supported for keeping the phone app on the same number. | Plan 16 S7 | todo, not urgent |
+
+## WhatsApp number
+
+> **Status: not started.** For the WhatsApp agent (plan 16, ADR 037). One number serves the Platform and Golden Tide.
+
+- [ ] 1. Get a new number that can receive an SMS or a call. Do not register it on WhatsApp.
+- [ ] 2. Create a Meta Business account with the business account. Use the name Discover Tarkarli and the website discovertarkarli.com.
+- [ ] 3. At developers.facebook.com, create an app and add the WhatsApp product. If asked for a currency, choose INR.
+- [ ] 4. Add and verify the number, with the display name "Discover Tarkarli". Meta reviews the name.
+- [ ] 5. Start business verification if Meta asks for it.
+- [ ] 6. Do **not** add a payment method. Meta then stops at the 1,000 free replies a month instead of charging.
+
+**Do not set the `WHATSAPP_*` keys on a host yet.** Automatic booking messages use WhatsApp as soon as the keys exist, and would use up the free replies. Plan 16 S2 moves them first.
 
 ## Razorpay onboarding
 
