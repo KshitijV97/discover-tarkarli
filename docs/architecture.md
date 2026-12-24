@@ -1,7 +1,7 @@
 # Architecture
 
 ## Goals
-1. **Portable** — runs on any Node host + any Postgres. Vercel and Supabase are today's hosts, not dependencies.
+1. **Portable** — runs on any Node host + any Postgres. Google Cloud Run and Supabase are today's hosts, not dependencies.
 2. **Extensible** — payments, notification channels, invoicing and auth are behind small interfaces; adding a provider never touches booking logic.
 3. **Correct by construction** — invariants (no double-booking, idempotent payments, price snapshots) are enforced in the database or a single module, not scattered in UI code.
 4. **Configurable** — business rules live in the `settings` table with typed defaults in code; secrets live in env.

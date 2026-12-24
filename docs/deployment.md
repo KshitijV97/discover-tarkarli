@@ -1,12 +1,12 @@
 # Deployment
 
-Today: **Vercel** (Next.js app) + **Supabase** (Postgres and photos), both in Mumbai since 2026-12-23. **The site is moving from Vercel to Google Cloud Run, also in Mumbai** (ADR 035): see [Google Cloud in Mumbai](#google-cloud-in-mumbai). Both run since 2026-12-24 and every merge to `main` deploys to both, but the domain still points at Vercel. Sections 1 to 4 describe the Vercel setup and go away once the move is done.
+Today: **Google Cloud Run** (Next.js app) + **Supabase** (Postgres and photos), both in Mumbai, with discovertarkarli.com reaching the app through Cloudflare since 2026-12-24 (ADR 035): see [Google Cloud in Mumbai](#google-cloud-in-mumbai). The earlier **Vercel** copy still runs as the way back until stage 5 of the [move](owner-checklist.md#hosting-move-to-mumbai): every merge to `main` deploys to both, and both use the same database. Section 2 describes Vercel and goes away with it.
 
 > Regions: `vercel.json` sets where the functions run (`bom1`, Mumbai), and the Supabase project sets where the data lives. Keep them together.
 
 ## 1. Supabase (database)
 1. Create a project at supabase.com — region **Mumbai (ap-south-1)** for Indian guests. Save the DB password.
-2. **Connect → Connection string → Transaction pooler** (port `6543`). This is `DATABASE_URL` for Vercel.
+2. **Connect → Connection string → Transaction pooler** (port `6543`). This is `DATABASE_URL` on every host.
    For running migrations from your laptop either URI works; the session pooler / direct URI is fine too.
 3. Apply schema + seed from your machine:
    ```bash
@@ -15,7 +15,7 @@ Today: **Vercel** (Next.js app) + **Supabase** (Postgres and photos), both in Mu
    ```
 4. Supabase is used for Postgres and photo storage only: no supabase-js, auth or edge functions. Row-level security keeps its public API keys out ([data-model.md](data-model.md#security)).
 
-## 2. Vercel (app)
+## 2. Vercel (the way back until stage 5)
 ```bash
 npx vercel link            # create/link project
 npx vercel env add DATABASE_URL production        # transaction pooler URI
@@ -27,7 +27,7 @@ npx vercel --prod
 ```
 Or connect the GitHub repo in the Vercel dashboard for automatic deploys on push (preview deployments for branches).
 
-- **Cron**: `vercel.json` schedules `/api/cron/daily` once a day (Hobby plan allows daily crons). Vercel sends `Authorization: Bearer $CRON_SECRET`.
+- **Daily job**: runs on Google Cloud, not here. To go back to Vercel, pause it there and add this to `vercel.json`: `"crons": [{ "path": "/api/cron/daily", "schedule": "30 2 * * *" }]`. Vercel sends `Authorization: Bearer $CRON_SECRET`.
 - **Region**: `vercel.json` sets it. Keep it next to the database.
 - After the first deploy, set `NEXT_PUBLIC_SITE_URL` to the real URL and redeploy.
 
@@ -41,34 +41,32 @@ Or connect the GitHub repo in the Vercel dashboard for automatic deploys on push
 - **Deploy from a restricted sandbox fails with `fetch failed`**: run `npx vercel --prod` from a normal terminal.
 
 ## 3. Custom domain
-Production lives at **discovertarkarli.com** for now. `golden-tide-retreat.vercel.app` keeps working. goldentideretreat.com is also attached to the Vercel project; per [vision.md](vision.md) it becomes the partner site's own domain later.
+Production lives at **discovertarkarli.com**. It is registered at above.com, its DNS is on Cloudflare's free plan, and the forwarder in `infra/edge` passes visitors to Cloud Run. `golden-tide-retreat.vercel.app` keeps working until stage 5. goldentideretreat.com is also attached to the Vercel project; per [vision.md](vision.md) it becomes the partner site's own domain later.
 
-1. The domain and `www` are added to the Vercel project (Settings → Domains, or `npx vercel domains add <domain> golden-tide-retreat`). In the dashboard, set `www` to redirect to the bare domain.
-2. At the registrar's DNS settings, remove any parking A/AAAA/CNAME records on `@` and `www`, then add the records Vercel asks for. Check them with `npx vercel domains verify <domain>`. At the time of writing:
+To connect a domain the same way:
+1. Add it to Cloudflare (Free plan). Cloudflare copies the existing DNS records and marks them **Proxied**: set each to **DNS only**, so nothing changes for visitors yet. Note them down; they are the way back.
+2. At the registrar, set the two nameservers Cloudflare names. On above.com: open the domain → **Set DNS** → **Custom**, available once the above.com account is verified.
+3. Wait until Cloudflare shows the domain as **Active** and its Universal certificate (SSL/TLS → Edge Certificates) as active for the domain and `*.` the domain.
+4. Create a Cloudflare API token with one permission, **Workers Scripts: Edit**, limited to the business account, with an end date. Keep it in a git-ignored file and delete the token when done.
+5. Put `account_id`, `zone_id` and `origin` (the `site_run_url` output of `infra/gcp`) in `infra/edge/prod.auto.tfvars` (git-ignored). Run `tofu init -backend-config="bucket=<project id>-tofu-state"` in `infra/edge`, then apply only the script with `-target=cloudflare_workers_script.site`.
+6. Delete the domain's old A, AAAA and CNAME records on `@` and `www` in Cloudflare, then run a full `tofu apply` straight away. Cloudflare refuses to connect a name that still has a record (error 100117). The names did not resolve for about 10 seconds. Do `www` first as a trial.
+7. Turn on **SSL/TLS → Edge Certificates → Always Use HTTPS**. The forwarder does not send `http://` visitors to `https://` itself. This is a dashboard setting, not in `infra/edge`.
+8. Check: `npm run smoke -- https://<domain>`, `http://` and `www` redirect to the main address, and photos load. A computer may keep the old address for up to two days.
 
-   | Type | Host | Value |
-   |---|---|---|
-   | A | `@` | `216.198.79.1` |
-   | A | `@` | `64.29.17.1` |
-   | CNAME | `www` | `c76f06929fb3c732.vercel-dns-017.com` |
+`site_url` in `infra/gcp` and `brand.url` in `src/content/brand.ts` (canonical URLs and link previews) must match the live domain, and its origin and callback URL must be on the Google sign-in client ([auth.md](auth.md)).
 
-   Alternatively, point the nameservers to `ns1.vercel-dns.com` / `ns2.vercel-dns.com` and manage all DNS (including email) in Vercel.
+**Back to Vercel:** remove the two custom domains from the `discover-tarkarli` Worker in Cloudflare, add these records as **DNS only**, and move the daily job back (section 2). Check the values under Vercel → Settings → Domains first.
 
-   **above.com specifics** (discovertarkarli.com is registered there): open the domain → **Set DNS**. The options are Account default, Custom, Monetize on Above.com (parking), URL Forwarding and DNS Hosting. **Custom** nameservers stay greyed out ("Not Available - Pending Verification") until the above.com account is verified. Until then:
-   - Pick **DNS Hosting**. The nameservers stay `ns1.abovedomains.com` / `ns2.abovedomains.com`.
-   - In the domain's DNS records, delete existing `@` and `www` records and add the three records in the table above.
-   - Make sure **Monetize on Above.com** (parking) is off for the domain.
-   - Once the account is verified, you can switch to **Custom** with Vercel's nameservers instead.
-3. Once the domain shows as valid in Vercel (HTTPS is automatic):
-   - Set `NEXT_PUBLIC_SITE_URL=https://discovertarkarli.com` for Production and redeploy.
-   - Add the domain's origin and callback URL to the Google OAuth client ([auth.md](auth.md)).
-   - Point the Razorpay webhook at the new domain (below).
-   - `brand.url` in `src/content/brand.ts` is the origin for canonical URLs and link previews; it must match the live domain.
+| Type | Host | Value |
+|---|---|---|
+| A | `@` | `216.198.79.1` |
+| A | `@` | `64.29.17.1` |
+| CNAME | `www` | `c76f06929fb3c732.vercel-dns-017.com` |
 
 ## 4. After deploy
 - Razorpay webhook → `https://discovertarkarli.com/api/webhooks/razorpay` (see [payments.md](payments.md)).
 - Fill `settings.property` (phone, address, GSTIN) and notification recipients.
-- Smoke test: make a booking, check `notifications` table.
+- Smoke test: `npm run smoke -- https://discovertarkarli.com`, then make a booking and check the `notifications` table.
 
 ## Google Cloud in Mumbai
 One Google Cloud project, one region (`asia-south1`), nothing always on. All of it is code in `infra/`, applied with [OpenTofu](https://opentofu.org).
@@ -82,13 +80,15 @@ GitHub main → tests → image → "migrate" → "site"
 | Piece | Where | Notes |
 |---|---|---|
 | Site, jobs, schedule, secrets, access, budget alerts | `infra/gcp` | Secrets are created empty. Values are typed in once and never reach git or the state file |
-| Domain | `infra/edge` | Google has no free custom domains in Mumbai. The forwarder only passes requests on; the domain's DNS must be on Cloudflare |
+| Domain | `infra/edge` | Google has no free custom domains in Mumbai. The forwarder only passes requests on; the domain's DNS must be on Cloudflare ([steps](#3-custom-domain)) |
 | Image | `Dockerfile` | Also runs `scripts/migrate.mjs` and `scripts/run-daily.mjs` |
 | Deploys | `deploy` job in `.github/workflows/ci.yml` | Runs on a push to `main` after every test passes. Google trusts this repository's `main` branch by its numeric id, so no key is stored. It is skipped until the repository variable `GCP_PROJECT_ID` exists |
 
 **First set-up:** create the project, link billing, turn on the services the set-up itself needs (`gcloud services enable cloudresourcemanager.googleapis.com serviceusage.googleapis.com iam.googleapis.com storage.googleapis.com`) and create a versioned bucket `<project id>-tofu-state`. Put `project_id`, `billing_account`, `admin_emails`, `google_client_id` and `supabase_url` in `infra/gcp/prod.auto.tfvars` (git-ignored). Then `tofu init -backend-config="bucket=<project id>-tofu-state"` and `tofu apply`; give each secret a value; set `run_site = true` and apply again. Copy the `github_variables` output into the repository's variables, plus `MEDIA_BASE_URL` (the new public photo folder), and re-run the CI run of the latest `main` commit: the re-run reads the new variables, so no new push is needed.
 
-**Daily job:** the second apply creates the `daily` schedule switched on. While another host still runs the daily job, pause it at once (`gcloud scheduler jobs pause daily --location=asia-south1`), or guests get messages twice. It is paused until stage 4 of the move. OpenTofu does not manage the pause: a plan shows no changes while the job is paused.
+**Daily job:** the second apply creates the `daily` schedule switched on. Only one host should run the daily job; Google Cloud has done so since 2026-12-24. To stop it, `gcloud scheduler jobs pause daily --location=asia-south1`; to start it again, use `resume`. OpenTofu does not manage the pause: a plan shows no changes while the job is paused.
+
+**Adding a key later** (Razorpay, Telegram and so on): the live site reads its keys from Secret Manager, not from Vercel. In `infra/gcp/prod.auto.tfvars`, set `secrets` to the full list in `variables.tf` plus the new name. Create the empty secret first (`tofu apply -target=google_secret_manager_secret.site`), give it a value (`gcloud secrets versions add <NAME> --data-file=-`), then run a full `tofu apply`, which restarts the site with it. The site does not start with a secret that has no value.
 
 **Limits on use and spending:**
 | Limit | Set in | Stops spending? |
@@ -122,7 +122,7 @@ Read from the providers' own pages on 2026-12-22. **Chosen: Google Cloud Run in 
 | Component | Replace with | Change |
 |---|---|---|
 | Supabase Postgres | Neon, RDS, Cloud SQL, any VPS Postgres 13+ | `pg_dump`/`pg_restore`, then change `DATABASE_URL` |
-| Vercel | Any Node 18+ host (Render, Railway, Fly, Docker, VPS) | `npm run build && npm start`; schedule `GET /api/cron/daily` with the Bearer secret (crontab, GitHub Actions…) |
+| Cloud Run | Any Node 18+ host (Render, Railway, Fly, Docker, VPS) | `npm run build && npm start`; schedule `GET /api/cron/daily` with the Bearer secret (crontab, GitHub Actions…) |
 | Supabase Storage (photos) | S3 / R2 / local | implement `StorageProvider` in `src/lib/storage/index.ts`, copy the files, and update the URLs in `rooms.photos` and `listings.photos` |
 
 No code uses Vercel-specific APIs.

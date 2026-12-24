@@ -14,7 +14,7 @@ See `.env.example` (copy to `.env.local` for development).
 | `NEXT_PUBLIC_SITE_URL` | ✅ prod | Absolute base URL for links in messages. Production: `https://discovertarkarli.com`. |
 | `NEXT_PUBLIC_MEDIA_BASE_URL` | — | Public folder of the marketing photos. Defaults to the Supabase Storage bucket set in `src/lib/images.ts`. |
 | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | — | Photo storage: Partner photo uploads on the site, and `npm run photos:upload` on your machine. Server only. Without both, the photo screen says uploads are not switched on. The key opens the whole Supabase project, so set it for **Production only**, never for previews. |
-| `CRON_SECRET` | ✅ prod | Bearer token for `/api/cron/*`. Vercel Cron sends it automatically when set; on Google Cloud the `daily` job sends it. |
+| `CRON_SECRET` | ✅ prod | Bearer token for `/api/cron/*`. The `daily` job on Google Cloud sends it. |
 | `AUTH_SECRET` | ✅ prod | Signs session cookies. `openssl rand -base64 32`. |
 | `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET` | for Google sign-in | OAuth client; see [auth.md](auth.md). |
 | `EMAIL_PROVIDER`, `EMAIL_FROM`, `RESEND_API_KEY` | | Optional email for setup links and the WhatsApp replies reminder (`resend`). Without them `/admin/team` shows a link to copy or share. |
