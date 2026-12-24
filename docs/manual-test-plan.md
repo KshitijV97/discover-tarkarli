@@ -320,6 +320,7 @@ Run after every deploy. Cases are marked **S** below; this is the checklist:
 | TC-CAT-23 | Migration 0014 adds contact details when no property settings were ever saved (integration) | S |
 | TC-CAT-24 | Seeding again after migration 0014 does not bring the sample rooms back (integration) | S |
 | TC-CAT-25 | Migration 0017 groups Golden Tide's rooms by price into two types and keeps a type already set (integration) | N |
+| TC-CAT-26 | Migration 0019 sets the owner's room capacities (Rooms 3 and 4 sleep 4, the rest 3) and keeps one edited in admin (integration) | N |
 
 ### Tap tracking (F-ENQ, plan 13 S1)
 | ID | Case | Suite |
