@@ -1,4 +1,5 @@
 import { CHAT_RETENTION_DAYS } from "@/lib/whatsapp/retention";
+import { RAW_USAGE_MONTHS } from "@/lib/usage";
 
 /**
  * Privacy policy, shown at /privacy and given to Google as the app's privacy link.
@@ -8,7 +9,7 @@ import { CHAT_RETENTION_DAYS } from "@/lib/whatsapp/retention";
 export const privacy = {
   path: "/privacy",
   title: "Privacy policy",
-  updated: "23 December 2026",
+  updated: "24 December 2026",
   intro:
     "What Discover Tarkarli knows about you, why, and who sees it. The site is run by Kshitij Vengurlekar. We don't sell your details, and we don't use advertising or tracking cookies.",
   sections: [
@@ -44,11 +45,12 @@ export const privacy = {
       ],
     },
     {
-      title: "When you message or call a business",
-      body: "The WhatsApp and call buttons count each tap, so a business can see how many people it hears from.",
+      title: "When you look at a business, message it or call it",
+      body: "We count visits to a business's page and taps on its WhatsApp and call buttons, so it can see how many people it reaches.",
       points: [
         "To avoid counting the same person twice, we turn your internet address and browser type into a scrambled code that changes daily. We don't store the address or browser type with the count.",
-        "After that you are in WhatsApp or on the phone with the business. We don't see what you say, unless you write to Discover Tarkarli's own WhatsApp number.",
+        `We delete each single count after ${RAW_USAGE_MONTHS} months and keep only daily totals.`,
+        "Once you tap a button, you are in WhatsApp or on the phone with the business. We don't see what you say, unless you write to Discover Tarkarli's own WhatsApp number.",
         "When you write to our own number, which also answers for Golden Tide Retreat, we save your messages, your WhatsApp name, your phone number if WhatsApp shows it to us, and the ID WhatsApp gives you. We and Golden Tide's staff use them only to answer you and help with your booking.",
         `We delete that chat ${CHAT_RETENTION_DAYS} days after your last message. You can ask us to delete it sooner.`,
       ],
@@ -71,7 +73,7 @@ export const privacy = {
     },
     {
       title: "How long we keep it",
-      body: "We keep booking and payment records for as long as we need them for your stay, our accounts, tax and any dispute. We keep accounts and listings until you ask us to delete them. Only chats on our WhatsApp number are deleted automatically, so please ask for anything else.",
+      body: "We keep booking and payment records for as long as we need them for your stay, our accounts, tax and any dispute. We keep accounts and listings until you ask us to delete them. Only chats on our WhatsApp number and single visit and tap counts are deleted automatically, so please ask for anything else.",
       points: [],
     },
     {

@@ -105,6 +105,36 @@ test("TC-E2E-37 notifications for a booking are logged, never sent, in E2E", asy
   expect(byStatus.failed ?? 0).toBe(0);
 });
 
+test("TC-E2E-62 opening a listing counts one view, and its owner sees it in the console @mobile", async ({ page, context }, info) => {
+  const slug = `view-me-${info.project.name}-${Date.now()}`;
+  await withDb(async (sql) => {
+    const [p] = await sql`insert into partners (slug, name, partner_type, status) values (${slug}, 'View Me Homestay', 'stay', 'active') returning id`;
+    await sql`insert into listings (partner_id, partner_type, title, tagline, summary, area, phone_whatsapp, status, sort_order)
+              values (${p.id}, 'stay', 'View Me Homestay', 'A line', 'A description that is long enough to pass.', 'Devbag', '+919876543210', 'published', 902)`;
+    await sql`insert into partner_memberships (partner_id, user_id, role) values (${p.id}, '00000000-0000-4000-8000-0000000000a3', 'owner') on conflict do nothing`;
+  });
+  const open = async (path: string) => {
+    const sent = page.waitForResponse((r) => r.url().includes("/api/views/"));
+    await page.goto(path);
+    expect((await sent).status()).toBe(204);
+  };
+  try {
+    await open(`/stays/${slug}`);
+    await open("/stays/golden-tide-retreat"); // its page is built differently, and counts too
+    await signInAs(context, "guest");
+    await page.goto("/console");
+    const card = page.getByTestId(`console-partner-${slug}`);
+    await expect(card.getByText("Page views").locator("..").locator("dd")).toHaveText("1");
+    await expect(card.getByText("WhatsApp and call taps").locator("..").locator("dd")).toHaveText("0");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    await page.screenshot({ path: info.outputPath("console.png") });
+  } finally {
+    await withDb(async (sql) => {
+      await sql`delete from partners where slug = ${slug}`;
+    });
+  }
+});
+
 test("TC-E2E-54 an owner edits their own listing from the console and it is public at once @sanity @mobile", async ({ page, context }, info) => {
   const slug = `edit-me-${info.project.name}-${Date.now()}`;
   await withDb(async (sql) => {

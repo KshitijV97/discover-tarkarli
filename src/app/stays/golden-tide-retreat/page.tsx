@@ -9,6 +9,7 @@ import { isPartnerActive } from "@/lib/server/platform-partners-repo";
 import { getSettings } from "@/lib/server/settings-repo";
 import { groupByType } from "@/lib/booking/room-types";
 import { todayInTz } from "@/lib/dates";
+import { ViewBeacon } from "@/components/discover/ViewBeacon";
 import { Hero } from "@/components/home/Hero";
 import { RoomsShowcase } from "@/components/home/RoomsShowcase";
 import { Experiences, FinalCta, Gallery, HowItWorks, Kitchen, PetFriendly, SectionHeading, Stats } from "@/components/home/sections";
@@ -22,6 +23,7 @@ export default async function GoldenTidePage() {
   const [rooms, menu, settings] = await Promise.all([listActiveRooms(), listActiveMenuItems(), getSettings()]);
   return (
     <>
+      <ViewBeacon slug="golden-tide-retreat" />
       <Hero today={todayInTz(settings.property.timezone)} />
       <Stats />
       <section id="rooms" className="scroll-mt-20 pb-20 md:pb-28">

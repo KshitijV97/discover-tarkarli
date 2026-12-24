@@ -6,7 +6,7 @@ const P1 = "00000000-0000-4000-8000-000000000001";
 const P2 = "00000000-0000-4000-8000-000000000002";
 const OWNED = [
   "rooms", "bookings", "booking_rooms", "booking_meals", "menu_items", "ala_carte_orders",
-  "ala_carte_order_items", "payments", "notifications", "admin_audit_log", "settings", "usage_events",
+  "ala_carte_order_items", "payments", "notifications", "admin_audit_log", "settings", "usage_events", "usage_daily",
 ];
 
 async function room(partner: string, name: string) {

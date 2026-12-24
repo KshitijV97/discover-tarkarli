@@ -56,6 +56,7 @@ src/
     api/payments/[provider]/verify browser payment callback
     api/webhooks/razorpay|whatsapp provider webhooks
     api/cron/daily|notifications   scheduled jobs (Bearer CRON_SECRET)
+    api/views/[slug]               counts one view of a listing page
     api/passkey/…                  passkey challenges and registration
     go/[channel]/[slug]            counted WhatsApp and call redirects
     stays/[slug], local/[slug]     listing pages (stays; food, shops, experiences)

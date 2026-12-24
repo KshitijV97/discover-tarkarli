@@ -5,9 +5,10 @@ import { getBookingById } from "./bookings";
 import { notify, retryNotifications } from "./notify";
 import { deleteOldChats } from "./whatsapp-repo";
 import { deleteOldSends } from "./whatsapp-send";
+import { rollUpUsage } from "./platform-usage-repo";
 import { addDays, formatDate, todayInTz, type ISODate } from "@/lib/dates";
 
-export const runDailyJobs = scoped(async function runDailyJobs() {
+const runPartnerJobs = scoped(async function runPartnerJobs() {
   const settings = await getSettings();
   const sql = partnerSql();
   const today = todayInTz(settings.property.timezone);
@@ -54,3 +55,10 @@ export const runDailyJobs = scoped(async function runDailyJobs() {
   const { retried } = await retryNotifications();
   return { today, expired, reminders, kitchenSummaryFor: meals.length ? tomorrow : null, chatsDeleted, retried };
 });
+
+/** Everything the daily schedule does: usage totals for all Partners, then the served Partner's jobs. Neither stops the other. */
+export async function runDailyJobs() {
+  // The next run catches up, so a failure here must not make the whole run look failed.
+  const usageRolledUp = await rollUpUsage().then(() => true, (err) => { console.error("usage roll-up failed", err); return false; });
+  return { ...(await runPartnerJobs()), usageRolledUp };
+}

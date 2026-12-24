@@ -6,6 +6,7 @@ All JSON. Errors: `{ error: string, code?: string, details?: string[] }` with st
 | Method | Path | Body / query | Response |
 |---|---|---|---|
 | GET | `/go/wa/:partnerSlug`, `/go/call/:partnerSlug` | `?src=card\|detail` | 302 to the listing's `wa.me` or `tel:` link after counting the tap (never blocks); 404 if the listing is not public. Destination comes from the listing only. Disallowed in `robots.txt` |
+| POST | `/api/views/:partnerSlug` | — | 204 after counting one view of the listing's page (bots, other websites and repeats within 10 minutes are not counted); 404 if the listing is not public. Sent by the page itself |
 | GET | `/api/availability` | `?checkIn=YYYY-MM-DD&checkOut=YYYY-MM-DD` | `{ availableRoomIds: string[] }` |
 | GET | `/api/availability/calendar` | `?from&to` (≤ 120 nights) | `{ total, free: { [date]: number } }` |
 | POST | `/api/bookings` | `{ checkIn, checkOut, rooms: [{roomId, guests}], meals: [{date, mealType, quantity}], guest: {name, phone, email} }` | 201 `{ reference, paymentRequired, manageUrl }` |
@@ -34,7 +35,7 @@ Admin, console and application forms use Next.js server actions, not HTTP endpoi
 ## Cron (Bearer `CRON_SECRET`)
 | Path | Does |
 |---|---|
-| GET `/api/cron/daily` | expire holds, balance reminders, kitchen summary for tomorrow, delete WhatsApp chats and send records past 90 days, retry notifications |
+| GET `/api/cron/daily` | for every Partner, add up finished days of views and taps and delete single events past 13 months; then expire holds, balance reminders, kitchen summary for tomorrow, delete WhatsApp chats and send records past 90 days, retry notifications |
 | GET `/api/cron/notifications` | retry failed notifications |
 
 Scheduled in `vercel.json` (daily 02:30 UTC = 08:00 IST). On Google Cloud the `daily` job calls the same address through `scripts/run-daily.mjs`. Any scheduler can call them; run only one, so the daily job does not run twice.
