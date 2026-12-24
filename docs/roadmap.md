@@ -22,7 +22,7 @@ discovertarkarli.com is a destination marketplace for stays, food and experience
 - **Admin (`/admin`):** overview, bookings, booking detail (check-in/out, cancel, change dates/rooms/guests/meals), desk payments, notes, message log with resend, rooms and menu editors, settings editor with audit log, notifications editor, theme editor. See [admin.md](admin.md).
 - **Quality foundation:** pre-push hook, CI, unit tests, integration tests on real Postgres, HTTP smoke script, Playwright E2E sanity and regression suites on a fresh database; unit tests and E2E sanity are required to merge. See [testing.md](testing.md).
 - **Partner console (first cut):** `/console` shows each Partner's listing state and its taps in the last 30 days, with links to edit its listing and photos.
-- **Mumbai hosting:** the database, photos and current site are in Mumbai. Google Cloud and Cloudflare set-up as code, a container image checked in CI and a deploy job are ready for the site's move to Cloud Run (ADR 035). Nothing runs there yet.
+- **Mumbai hosting:** the database, photos and current site are in Mumbai. The site also runs on Google Cloud Run in Mumbai, deployed from `main` and set up as code (ADR 035). Guests reach it once the domain moves; until then it answers only on Google's own address and its daily job is paused.
 - **Partners layer:** Partners #2 and #3 (Dada Vengurlekar's Beach House, Hotel Vedansh) on a landing page through `partners`/`listings` (ADR 022); owner on/off switch from `/admin/partners`, `npm run partner:status` or SQL (ADR 023); WhatsApp and call tap tracking through counted `/go/` redirects, stored in `usage_events`.
 - **Golden Tide real details:** the owner's room names, prices, capacities and contact details replace the sample data, with a WhatsApp button on its card. Beds and views are still to come ([owner checklist](owner-checklist.md)).
 - **Tenancy core (plan 01, S1 to S4):** `partner_id` on every Partner-owned table, request-scoped Partner context, row-level security under the `app_partner` role, and the standing isolation suite. Golden Tide runs as Partner #1 unchanged.
@@ -37,7 +37,7 @@ The owner moved the date from 22 March 2027 to Christmas on 2026-12-22. The scop
 **The test for all work:** does it help Golden Tide take bookings, or prove demand with 2 to 3 pilot Partners? If not, it waits.
 
 **First, clear the blockers.** Owner tasks, in the [owner checklist](owner-checklist.md):
-1. Hosting and database move to Mumbai (O-7, high priority): stages 1 (Google Cloud, sign-in) and 2 (database and photos, photo uploads) are done. Stage 3, the site on Cloud Run, has a runbook ready. Google sign-in works for test users until the owner publishes the app (O-9).
+1. Hosting and database move to Mumbai (O-7, high priority): stages 1 (Google Cloud, sign-in), 2 (database and photos, photo uploads) and 3 (the site on Cloud Run) are done. Stage 4, the domain and the daily job, is next. Google sign-in works for test users until the owner publishes the app (O-9).
 2. Staff can sign in and are told about new bookings (O-8, O-11).
 3. Tax: settle Golden Tide's own GST position, then the Platform's (O-1).
 4. A backup routine for the database (O-12).
