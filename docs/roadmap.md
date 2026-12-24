@@ -29,7 +29,7 @@ discovertarkarli.com is a destination marketplace for stays, food and experience
 - **Performance quick wins:** fonts served from the repo's own packages, cheaper hero preload, per-request settings dedupe.
 
 ## Owner actions (not code)
-Tracked in [owner-checklist.md](owner-checklist.md): the order to do them in, the actions O-1 to O-20, the decisions waiting, and the Razorpay and hosting steps. Each open one is also a GitHub issue.
+Tracked in [owner-checklist.md](owner-checklist.md): the order to do them in, the actions O-1 to O-21, the decisions waiting, and the Razorpay and hosting steps. Each open one is also a GitHub issue.
 
 ## Focus: ready by Christmas (25 December 2026, ADR 031)
 The owner moved the date from 22 March 2027 to Christmas on 2026-12-22. The scope is unchanged; the order below is the order to cut from the bottom if time runs out.
@@ -52,13 +52,15 @@ The owner moved the date from 22 March 2027 to Christmas on 2026-12-22. The scop
 
 **Alongside, and the first to cut:** the WhatsApp agent for Golden Tide, up to drafts that staff approve ([plan 16](#plan-16-whatsapp-agent) S1 to S4, ADR 037).
 
+**Also alongside, by the owner and not code:** selling Golden Tide's rooms through travel agents from 5 January 2027 ([plan 17](#plan-17-travel-agent-bookings) S1, O-21).
+
 **Gate for a second bookable Partner:** real room photos, rates, a commitment to use it, and GST-registered or liable to be, unless the CA advises otherwise.
 
 **Payments and messages until then:** offline. Bookings confirm at once, staff arrange the deposit by UPI and WhatsApp, and staff alerts go by Telegram. Razorpay and WhatsApp Business setup can continue in the background, but nothing waits for them.
 
-**What to measure once it is live:** Golden Tide bookings made on the site; enquiries per pilot Partner per month (target 20 to 30, checked with the Partner); listing views that lead to a tap.
+**What to measure once it is live:** Golden Tide bookings made on the site, and room-nights sold through travel agents; enquiries per pilot Partner per month (target 20 to 30, checked with the Partner); listing views that lead to a tap.
 
-**Deferred** until the owner reviews the focus after Christmas: plan 05 (offline PWA), plan 09 (site builder), plan 12 S2 onwards (MCP server), à la carte ordering, produce shop, OTA calendar sync, other destinations, and Razorpay Route or any split payments. Also waiting, because they do not pass the test: plans 10, 14 and 15, the rest of plan 04, feature flags, the on-site AI assistant and SaaS billing. **Exception:** plan 16 S1 to S4 (ADR 037).
+**Deferred** until the owner reviews the focus after Christmas: plan 05 (offline PWA), plan 09 (site builder), plan 12 S2 onwards (MCP server), à la carte ordering, produce shop, OTA calendar sync, other destinations, and Razorpay Route or any split payments. Also waiting, because they do not pass the test: plans 10, 14 and 15, the rest of plan 04, feature flags, the on-site AI assistant and SaaS billing. **Exceptions:** plan 16 S1 to S4 (ADR 037) and plan 17 S1 (ADR 038).
 
 ## Platform and marketplace plans
 Every slice must be finishable alone in one session and proved by tests with `TC-<FEATURE>-<NN>` ids. A plan is **Draft** (open questions remain, do not implement), **Ready** (agents may start), **In progress** or **Deferred** (do not start until the owner lifts it). Slice states: `todo`, `doing`, `in review`, `done`, `blocked: <reason>`.
@@ -81,6 +83,7 @@ Every slice must be finishable alone in one session and proved by tests with `TC
 | 14 | **Flow diagrams** (F-FLOW) | Draft | none | S1 `docs/flows/` skeleton, conventions, mermaid parse check, pilot sign-in flow; S2 to S4 flows for what is built, per persona; S5 planned flows written with each plan; S6 persona capability maps. |
 | 15 | **Journey analytics** (F-JNY, ADR 025) | Draft | S1 to S3 none; S5 needs 02 | S1 step catalog, `journey_events`, `track()`, `POST /api/track`; S2 server-side steps; S3 browser beacon; S4 daily roll-up, 90-day retention, Owner funnel page; S5 Partner funnel; S6 optional forwarder to a hosted tool. |
 | 16 | **WhatsApp agent** (F-WAA, ADR 037) | Ready for S1 to S4; S5 to S7 wait | S1 to S4 01; S7 needs 06 S4 | S1 receive messages: webhook with signature check, no duplicates, saved chats `todo`; S2 monthly allowance: count, remind at 950, stop at 1,000 `todo`; S3 staff chat screen in `/admin`, with Telegram alerts `todo`; S4 agent drafts that staff approve `todo`; S5 automatic replies on availability and price `todo`, starts when the drafts prove reliable; S6 other services from published Listings `blocked: O-19`; S7 Partners' own numbers `blocked: O-20`. [Details](#plan-16-whatsapp-agent). |
+| 17 | **Travel agent bookings** (F-AGT, ADR 038) | S1 in progress; S2 to S4 Draft | S1 O-21; S2 to S4 need the first agent bookings | S1 sell by hand: call list, rate card, first calls `doing`; S2 agent code on a booking in `/admin` `todo`; S3 what each agent is owed, and mark it paid `todo`; S4 a booking link per agent `todo`. [Details](#plan-17-travel-agent-bookings). |
 
 ### Plan 16: WhatsApp agent
 Guests message one Discover Tarkarli number and get answers based on live availability. The decisions and reasons are in ADR 037.
@@ -96,6 +99,20 @@ Guests message one Discover Tarkarli number and get answers based on live availa
 **Before S1 saves a real guest's message:** update the privacy policy, which says we don't see what guests write on WhatsApp. **Before S4 reads one:** name the AI provider there too.
 
 **Open questions, with the default used if nobody answers:** the share of the 1,000 kept for Golden Tide (700); how long chats are kept (90 days); who sees chats on the shared number (Golden Tide staff and platform admins); whether cabs are a Rental or their own Partner type (Rental).
+
+### Plan 17: Travel agent bookings
+Travel agents in Mumbai, Pune and nearby cities already sell Tarkarli trips and need rooms for them. Golden Tide pays an agent a commission on completed stays; the Platform takes no part of it. The decision and reasons are in ADR 038.
+
+- **S1 By hand** (`doing`, no code). A call list of 40 agents, each with a code (`AG01` onwards), a call script and a rate card are ready. The owner calls first and emails the rate card only to agents who ask for it, then follows up once. Staff enter agent bookings themselves and write the agent's code in the staff notes.
+- **S2 Agent on a booking.** An agents table with `partner_id`, in the isolation suite, and an optional agent on a booking in `/admin`, with a filter. The rate is a setting, copied to the booking when it is made, like a price snapshot.
+- **S3 What each agent is owed.** A list per agent of completed stays, the amount due and a "paid" mark with a date. A cancelled stay or a no-show owes nothing unless the owner decides otherwise.
+- **S4 Agent links.** `/book?agent=<code>` records the agent on the booking. The guest pays the normal price.
+
+**Start S2 when** agents have brought 5 completed stays, or tracking them by hand causes a mistake. Until then the call list is enough.
+
+**Open questions, with the default used if nobody answers:** whether commission is on the room amount only (yes, not meals or tax); whether agents see net rates (no, the public price less commission); whether other Partners can use it (yes, each with its own agents and rates).
+
+**Where the working files are.** Agent names, phone numbers, rates and the sales plan stay in the owner's private documents, because this repository is public. Never copy them here.
 
 ### Rules for every slice
 - **Isolation is a regression group.** All `TC-TEN-*` cases stay green. A slice that adds a Partner-owned table adds it to the isolation suite in the same change, or the meta-test fails.
@@ -127,7 +144,7 @@ Each was a full design doc; recover it from git (see top) before starting. Check
 | **E2E visual checks** | Screenshot comparison per UI pack, on top of the built E2E suites. | UI packs |
 
 ## Later / ideas
-Seasonal and weekend rates, extra-guest charges, child policy, promo codes, email channel, UI packs.
+A mailbox on discovertarkarli.com (ADR 038), a sitemap for search engines, partner produce and activities offered to guests during their stay (see plan 16 S6 and the produce shop), seasonal and weekend rates, extra-guest charges, child policy, promo codes, email channel, UI packs.
 
 ## Selling before everything is done
 - **First paying buyer, fastest:** deploy a second **silo** (separate project, database and env vars). It needs only `src/content/site.ts` and `src/content/brand.ts` edited. Fine for one pilot, not for a third.

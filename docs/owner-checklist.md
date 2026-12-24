@@ -9,6 +9,7 @@ Each open item is also a GitHub issue labelled `owner-action` or `owner-decision
 2. **Hosting move, stage 4:** the domain moves to the new site (O-7). above.com must verify the account first; then ask an agent to prepare the stage.
 3. **Staff:** invite the first accounts and set up the Telegram alert (O-8, O-11).
 4. **Decide** the backup routine (O-12) and book the CA (O-1).
+5. **By 3 January:** finish the travel agent rate card, so calls can start on 5 January (O-21).
 
 ## Decisions waiting
 Only these hold up current work. Questions for plans that have not started sit in that plan's issue, each with a default, and are asked when the plan starts.
@@ -43,6 +44,7 @@ Only these hold up current work. Questions for plans that have not started sit i
 | O-18 | **Claude API key** for the WhatsApp agent: a Console account under the business account, with a monthly spending limit. Store the key on the host, never in chat or git. | Trying plan 16 S4 with the real model | todo |
 | O-19 | **Other services to suggest in chat:** for each water sports, boat trip, produce, rental and cab business: name, WhatsApp number, prices, season, and permits, insurance or commercial licence where needed. They can also apply at `/partners`. | Plan 16 S6 | todo |
 | O-20 | **Register as a Meta Tech Provider**, so Partners can connect their own numbers and pay Meta themselves. Check that India is supported for keeping the phone app on the same number. | Plan 16 S7 | todo, not urgent |
+| O-21 | **Sell rooms through travel agents** ([steps](#travel-agent-sales)). | Plan 17 S1 | doing: call list and rate card drafted |
 
 ## WhatsApp number
 
@@ -56,6 +58,23 @@ Only these hold up current work. Questions for plans that have not started sit i
 - [ ] 6. Do **not** add a payment method. Meta then stops at the 1,000 free replies a month instead of charging.
 
 **Do not set the `WHATSAPP_*` keys on a host yet.** Automatic booking messages use WhatsApp as soon as the keys exist, and would use up the free replies. Plan 16 S2 moves them first.
+
+## Travel agent sales
+
+> **Status: prepared, no agent contacted yet.** For plan 17 (ADR 038). The call list and rate card are in the owner's private documents.
+
+Before the first call:
+- [ ] 1. Golden Tide's operator agrees to the agent commission. Do not call before this.
+- [ ] 2. Complete the rate card: lunch and dinner prices (also O-15), the date the rates are valid until, the largest group, and the contact name and phone number for agents. The owner plans to give these on 3 January 2027.
+- [ ] 3. Check that rooms sold by phone or on other sites are blocked in the calendar, first for the 23 to 26 January 2027 weekend.
+- [ ] 4. Add an email signature with name, property, phone and website. Send a test to a Gmail and an Outlook or Yahoo address, and check that both reach the inbox.
+
+From Tuesday 5 January 2027:
+- [ ] 5. Call about 10 agents a week, Tuesday to Thursday, late morning. Record each result in the call list.
+- [ ] 6. Email the rate card the same day to agents who ask for it: at most 5 a day in the first week, then 10. Follow up once after 3 to 4 working days, then stop. Stop at once when someone says no.
+- [ ] 7. In late February, offer summer holiday dates to the agents who replied.
+
+Send from the business account, never a personal address. An agent may draft and send these emails only after the owner approves each batch.
 
 ## Razorpay onboarding
 

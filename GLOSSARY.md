@@ -12,6 +12,10 @@ _Avoid_: Site, marketplace (when you mean the business)
 A private business listed on the Platform, such as a homestay, resort, kitchen or shop. A Partner is chargeable, even while its listing is free.
 _Avoid_: Tenant (in product language), vendor, merchant, operator
 
+**Travel agent**:
+An outside business that sells trips and books rooms at a Partner for its own customers, for a commission the Partner pays. It is not a Partner. Each has an agent code, such as `AG01`.
+_Avoid_: Agent on its own (that can mean the WhatsApp agent or a coding agent)
+
 **Partner application**:
 A business's own request to join the Platform, which it starts itself. It becomes a Partner only when the Platform approves it.
 _Avoid_: Sign-up, registration
