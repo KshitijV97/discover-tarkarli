@@ -114,8 +114,14 @@ A Partner is a business listed on the Platform (slug, name, type, status `applie
 ### `usage_events`
 One row per counted tap on a listing button (`meter = enquiry_click`, `channel` whatsapp/call/maps, `src` card/detail/other), with `partner_id` and `listing_id`. `dedupe_key` is a unique HMAC of (visitor, listing, channel, 10-minute bucket) keyed by a salt that changes every UTC day; no IP, user agent or visitor id is stored. Written by `lib/server/enquiry-repo.ts`; migration `0008`. Roll-ups and the 13-month retention job come in plan 13 S2.
 
+### `whatsapp_conversations`, `whatsapp_messages`
+Guests' WhatsApp chats and what they sent (migration 0018, plan 16 S1). A chat is one guest on one of our numbers: unique `(partner_id, phone_number_id, user_id)`. `user_id` is Meta's id for the guest, because a guest with a WhatsApp username may have no visible number; `guest_phone` (E.164) and `guest_name` are filled when Meta sends them. A message has `kind` (Meta's type), `body` (words, button label or caption; null for a photo or voice note without words) and `sent_at`, and is unique per `(partner_id, provider_message_id)`, so a repeat delivery is saved once. Photos and voice notes themselves are not stored. The daily job deletes a chat 90 days after the guest's last message (`lib/whatsapp/retention.ts`, also quoted in the privacy policy). Written by `lib/server/whatsapp-repo.ts`.
+
+### `whatsapp_sends`
+One row per message sent on our WhatsApp number (migration 0019, plan 16 S2): the count behind the monthly allowance. Written before Meta is called, then `delivered_at` or `failed_at` from Meta's status updates. `dedupe_key` is unique per Partner among rows that have not failed; `kind` is `reply`, `handover` or `outside` (sent without the app); `for_platform` marks chats that are not about the Partner. The row's `id` goes to Meta as our reference. It holds no text and no phone number, but Meta's message id can reveal one, so the daily job deletes rows after 90 days. There is no link to a chat, so deleting a chat does not lower the count. Written by `lib/server/whatsapp-send.ts`.
+
 ### `settings`
-`(partner_id, key) PK, value jsonb`. One row per Partner per settings group (`deposit`, `meals`, `tax`, `booking`, `property`, `notifications`, `theme`). Missing rows/fields fall back to code defaults. See [configuration.md](configuration.md).
+`(partner_id, key) PK, value jsonb`. One row per Partner per settings group (`deposit`, `meals`, `tax`, `booking`, `property`, `whatsapp`, `notifications`, `theme`). Missing rows/fields fall back to code defaults. See [configuration.md](configuration.md).
 
 ### `admin_audit_log`
 | Column | Notes |

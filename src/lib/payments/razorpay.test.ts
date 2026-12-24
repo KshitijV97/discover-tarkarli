@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { hmacHex, razorpay } from "./razorpay";
+import { hmacHex } from "@/lib/hmac";
+import { razorpay } from "./razorpay";
 
 describe("razorpay signatures", () => {
   beforeEach(() => {

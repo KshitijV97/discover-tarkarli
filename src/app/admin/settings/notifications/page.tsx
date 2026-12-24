@@ -13,13 +13,13 @@ export const dynamic = "force-dynamic";
 export default async function NotificationSettingsPage() {
   await requireAdmin("/admin/settings/notifications");
   const settings = await getSettings();
-  const connected = { whatsapp: channels.whatsapp.isConfigured(), sms: channels.sms.isConfigured(), telegram: channels.telegram.isConfigured() };
+  const connected = { sms: channels.sms.isConfigured(), telegram: channels.telegram.isConfigured(), email: channels.email.isConfigured() };
   return (
     <div className="space-y-6">
       <div>
         <Link href="/admin/settings" className="text-sm font-semibold text-primary">← Settings</Link>
         <h1 className="mt-3 text-3xl font-semibold">Notifications</h1>
-        <p className="mt-2 max-w-2xl text-muted">Which WhatsApp, SMS and Telegram messages go to guests, staff and the kitchen, and what they say. API keys stay in environment variables; this page never shows them.</p>
+        <p className="mt-2 max-w-2xl text-muted">Which SMS and Telegram messages go to guests, staff and the kitchen, and what they say. WhatsApp is kept for answering guests. API keys stay in environment variables; this page never shows them.</p>
       </div>
       <NotificationsForm initial={notificationsToForm(settings.notifications)} defaults={DEFAULT_TEMPLATES as Record<string, string>} connected={connected} />
     </div>

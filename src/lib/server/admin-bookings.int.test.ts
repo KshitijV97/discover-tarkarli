@@ -1,10 +1,10 @@
-import { describe, expect, it, beforeEach } from "vitest";
+import { describe, expect, it, beforeEach, vi } from "vitest";
 import { setupTestDb } from "@/test/integration/harness";
-import { makeRoom, registerForGst, setSetting, NOW, guest, withFakePaymentKeys, withoutPaymentKeys } from "@/test/integration/factories";
+import { makeRoom, registerForGst, setSetting, NOW, PARTNER_1, guest, withFakePaymentKeys, withoutPaymentKeys } from "@/test/integration/factories";
 import { createBooking } from "./bookings";
 import { applyStaffAction, getAdminBooking, recordManualPayment } from "./admin-bookings";
 import { getAvailableRoomIds } from "./rooms-repo";
-import { resendNotification } from "./notify";
+import { resendNotification, retryNotifications } from "./notify";
 
 const t = setupTestDb();
 const STAFF = "staff@example.com";
@@ -46,7 +46,7 @@ describe("staff status actions", () => {
   });
 
   it("[sanity] TC-ADM2-06 cancelling frees the room, notes a refund if the deposit was paid, and notifies once", async () => {
-    await setSetting(t.sql, "notifications", { recipients: { operator: { whatsapp: ["+919800000000"] } } });
+    await setSetting(t.sql, "notifications", { recipients: { operator: { sms: ["+919800000000"], telegram: ["-1001"] } } });
     const { id, room } = await booking();
     await recordManualPayment(id, { amount: 409500, method: "upi" }, STAFF); // deposit paid at the desk
     await applyStaffAction(id, "cancel", STAFF, NOW);
@@ -109,5 +109,19 @@ describe("notification resend", () => {
     const res = await resendNotification(row.id);
     expect(res.status).toBe("skipped");
     expect(res.error).toMatch(/isn't set up/);
+  });
+
+  it("[smoke] TC-NTF-15 an old WhatsApp booking message is never sent again, by staff or by the retry", async () => {
+    vi.stubEnv("WHATSAPP_ACCESS_TOKEN", "test-token"); vi.stubEnv("WHATSAPP_PHONE_NUMBER_ID", "106");
+    const fetched = vi.fn(); vi.stubGlobal("fetch", fetched);
+    try {
+      const { id } = await booking();
+      const [row] = await t.sql<{ id: string }[]>`
+        insert into notifications (partner_id, event, audience, channel, recipient, body, booking_id, status, created_at)
+        values (${PARTNER_1}, 'booking.confirmed', 'guest', 'whatsapp', '+919876543210', 'hi', ${id}, 'failed', now() - interval '1 hour') returning id`;
+      expect(await retryNotifications()).toEqual({ retried: 0 });
+      expect((await resendNotification(row.id)).status).toBe("skipped");
+      expect(fetched).not.toHaveBeenCalled();
+    } finally { vi.unstubAllEnvs(); vi.unstubAllGlobals(); }
   });
 });

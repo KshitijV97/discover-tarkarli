@@ -1,3 +1,5 @@
+import { CHAT_RETENTION_DAYS } from "@/lib/whatsapp/retention";
+
 /**
  * Privacy policy, shown at /privacy and given to Google as the app's privacy link.
  * It must say what the code really does: change it in the same pull request as any
@@ -46,7 +48,9 @@ export const privacy = {
       body: "The WhatsApp and call buttons count each tap, so a business can see how many people it hears from.",
       points: [
         "To avoid counting the same person twice, we turn your internet address and browser type into a scrambled code that changes daily. We don't store the address or browser type with the count.",
-        "After that you are in WhatsApp or on the phone with the business. We don't see what you say.",
+        "After that you are in WhatsApp or on the phone with the business. We don't see what you say, unless you write to Discover Tarkarli's own WhatsApp number.",
+        "When you write to our own number, which also answers for Golden Tide Retreat, we save your messages, your WhatsApp name, your phone number if WhatsApp shows it to us, and the ID WhatsApp gives you. We and Golden Tide's staff use them only to answer you and help with your booking.",
+        `We delete that chat ${CHAT_RETENTION_DAYS} days after your last message. You can ask us to delete it sooner.`,
       ],
     },
     {
@@ -60,14 +64,14 @@ export const privacy = {
       points: [
         "Hosting, database and photo storage: Vercel and Supabase, and Google Cloud and Cloudflare as we move the site to Mumbai. Like any host, they may log internet addresses to keep the site running and safe.",
         "Sign-in: Google.",
-        "Booking messages to guests and staff: WhatsApp, Telegram or an SMS service. Account emails: Resend.",
+        "Messages you send to our WhatsApp number: WhatsApp (Meta). Booking messages to guests and staff: WhatsApp, Telegram or an SMS service. Account emails: Resend.",
         "Online payments, where offered: Razorpay. Card and UPI details go to Razorpay, not to us.",
         "Some pictures load from Unsplash, which then sees your internet address.",
       ],
     },
     {
       title: "How long we keep it",
-      body: "We keep booking and payment records for as long as we need them for your stay, our accounts, tax and any dispute. We keep accounts and listings until you ask us to delete them. Nothing is deleted automatically today, so please ask.",
+      body: "We keep booking and payment records for as long as we need them for your stay, our accounts, tax and any dispute. We keep accounts and listings until you ask us to delete them. Only chats on our WhatsApp number are deleted automatically, so please ask for anything else.",
       points: [],
     },
     {

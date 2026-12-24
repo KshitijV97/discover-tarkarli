@@ -24,7 +24,7 @@ export default async function AdminNotificationsPage({ searchParams }: { searchP
     <div className="space-y-6">
       <div>
         <h1 className="text-3xl font-semibold">Messages</h1>
-        <p className="mt-2 text-muted">Every WhatsApp, SMS and Telegram message the system tried to send, newest first. &quot;Not sent&quot; usually means the channel isn&apos;t set up yet.</p>
+        <p className="mt-2 text-muted">Every message the system tried to send, newest first. &quot;Not sent&quot; usually means the channel isn&apos;t set up yet.</p>
       </div>
       <nav aria-label="Filter messages" className="flex flex-wrap gap-2">
         {FILTERS.map((f) => (
