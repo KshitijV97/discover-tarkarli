@@ -39,6 +39,19 @@ describe("migration 0014 on a database holding the sample data", () => {
     ]);
   });
 
+  it("TC-CAT-26 migration 0019 sets the owner's capacities, keeps one edited in admin, and leaves two room types", async () => {
+    await migrate();
+    await t.sql.unsafe(read("migrations/0017_golden_tide_room_types.sql"));
+    await t.sql.unsafe(read("migrations/0019_golden_tide_room_capacity.sql"));
+    expect((await rooms()).map((r) => r.sleeps)).toEqual([3, 3, 4, 4, 3, 3]);
+    expect(groupByType(await listActiveRooms()).map((x) => [x.name, x.maxOccupancy, x.roomIds.length])).toEqual([
+      ["Standard room", 3, 4], ["Premium room", 4, 2],
+    ]);
+    await t.sql`update rooms set max_occupancy = 5 where slug = 'room-6'`;
+    await t.sql.unsafe(read("migrations/0019_golden_tide_room_capacity.sql"));
+    expect((await rooms()).map((r) => r.sleeps)).toEqual([3, 3, 4, 4, 3, 5]);
+  });
+
   it("TC-CAT-24 seeding again after the migration does not bring the sample rooms back", async () => {
     await migrate();
     await t.sql.unsafe(read("seed.sql"));
