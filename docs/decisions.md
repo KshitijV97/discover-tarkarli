@@ -182,3 +182,12 @@ Partners see views next to taps, so a view must mean that a person opened the pa
 Rejected: counting while the server builds the page, because plan 08 wants these pages cached and a cached page would not count; counting card impressions on the landing page, because scrolling past a card is not interest in it.
 
 Costs accepted: visitors who block scripts are missed, while their taps still count. A tap on a landing page card has no matching view, so a fair rate uses only taps made on the listing's own page. The address can be called by a script, as the tap links can; a limit per address keeps that small.
+
+### 040 · A map from code to docs, four more docs, and a check that runs anywhere (2026-12-25)
+Any coding agent should be able to find the right doc before a change and know which doc to update after it, without a tool-specific set-up. Decision: [MANIFEST.md](MANIFEST.md) lists every doc and the source files that govern it. `AGENTS.md` stays the entry point and sends agents there. `scripts/verify-docs.sh` checks paths, links and diagrams, lists open `[NEEDS HUMAN INPUT]` questions, and warns when a governed file changed without its doc.
+
+This is an exception to ADR 026, which keeps docs few. Four docs were added because nothing covered their subject in one place: [functional.md](functional.md), [user-journeys.md](user-journeys.md), [user-guide.md](user-guide.md) and [runbook.md](runbook.md). The rest of ADR 026 stands: built behaviour only, planning only in the roadmap, link instead of repeating. `user-journeys.md` also lifts ADR 031's deferral of plan 14 for that one file.
+
+Rejected: a documentation site or generator (another dependency to maintain); failing on an outdated doc instead of warning (a refactor often changes no behaviour, and people would learn to bypass the check).
+
+Costs accepted: the map itself must be updated when files move; a warning can be ignored; the check cannot tell whether a doc is right, only whether it was touched.

@@ -51,13 +51,13 @@ Keyframes live in `tailwind.config.ts` (`marquee`, `aurora`, `kenburns`, `shimme
 ## Content & images
 - Marketing copy and photos: `src/content/site.ts`. `photo(slug)` is the owner's own photography; `unsplash(id)` marks a stock placeholder still waiting for a real photo (only the snorkelling card now). Room photos live in `rooms.photos`.
 - **Adding or replacing a site photo**: put the original in `photos/` (gitignored, never committed), add a line to `MANIFEST` in `scripts/site-photos.mjs` (slug, file, optional crop to hide number plates or faces), run `npm run photos:upload`, then use `photo("<slug>")` in `site.ts`. The script auto-rotates, strips EXIF/GPS, writes WebP at 800/1200/1800/2400px (plus a 1600px `<slug>.webp`) and uploads to the public `site-photos` bucket in Supabase Storage via the REST API. It needs `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` in `.env.local`. `--out <dir>` writes the files locally instead of uploading. `--only a,b` limits it to some slugs.
-- Room photos (`rooms/…` entries in the manifest) go through the same bucket; `db/migrations/0006_real_room_photos.sql` swapped them in for the Unsplash placeholders on rooms nobody had edited. Change a room's photos via `/admin/rooms`. Planned: Partner owners and Managers upload photos from the console instead of using the script ([plan 07](roadmap.md)).
+- Room photos (`rooms/…` entries in the manifest) go through the same bucket; `db/migrations/0006_real_room_photos.sql` swapped them in for the Unsplash placeholders on rooms nobody had edited. Change a room's photos via `/admin/rooms`. Partner owners upload **listing** photos at `/console/<slug>/photos` (ADR 034); uploading **room** photos from the admin is still planned ([plan 07](roadmap.md)).
 - `img(src, width)` / `srcSet(src)` in `src/lib/images.ts` resize Unsplash URLs on the fly, pick the right pre-sized file for `photo()` URLs, and pass other hosts through. Plain `<img>` is used on purpose (no image-optimisation dependency). To move photos off Supabase, copy the bucket and set `NEXT_PUBLIC_MEDIA_BASE_URL`.
 
 ## UI conventions
 - Mobile-first; `lg:` (≥1024px) adds sidebars. Touch targets ≥ 44px (`min-h-11`).
 - Page width: `.container-page` (max-width + gutters).
-- Primitives in `src/components/ui`: `Button` (primary / accent / outline / ghost), `Card`, `Field`, `Stepper`.
+- Primitives in `src/components/ui`: `Button` (primary / accent / secondary / outline / ghost), `Card`, `Field`, `Stepper`, `WhatsAppLink`.
 - Money via `formatINR()`, dates via `formatDate()` — never format inline.
 
 ## Copy, branding and link previews

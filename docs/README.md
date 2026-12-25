@@ -4,10 +4,14 @@ Start at [../AGENTS.md](../AGENTS.md) (rules, invariants, commands). Vocabulary:
 
 | Doc | What's inside |
 |---|---|
+| [MANIFEST.md](MANIFEST.md) | Which source files govern which doc. Read it before changing code |
 | [vision.md](vision.md) | The direction: what the product is for, how it earns, and what is decided |
 | [roadmap.md](roadmap.md) | **What is built, in flight and planned**, including every plan's slices. The only planning doc |
 | [owner-checklist.md](owner-checklist.md) | What only the owner can do or decide: tax, accounts, the hosting move, pilots, content |
 | [architecture.md](architecture.md) | Layers, module map, request flows, Partner isolation, extension points |
+| [functional.md](functional.md) | What the product does, feature by feature, with links to the rules |
+| [user-journeys.md](user-journeys.md) | Diagrams of what guests, applicants, Partners, staff and platform admins do |
+| [user-guide.md](user-guide.md) | Step-by-step help for staff, Partner owners and platform admins |
 | [booking-rules.md](booking-rules.md) | Stay, occupancy, meals, cutoff, pricing, GST, deposit rules |
 | [data-model.md](data-model.md) | Tables, constraints, triggers, migrations |
 | [payments.md](payments.md) | Razorpay deposit flow, webhooks, edge cases, adding providers |
@@ -18,6 +22,7 @@ Start at [../AGENTS.md](../AGENTS.md) (rules, invariants, commands). Vocabulary:
 | [configuration.md](configuration.md) | Every env var and every `settings` key |
 | [design-system.md](design-system.md) | Theme tokens, components, copy and branding, link previews |
 | [deployment.md](deployment.md) | Hosting today, Google Cloud in Mumbai, spending limits, moving hosts |
+| [runbook.md](runbook.md) | Routine checks, and what to do when something breaks |
 | [development.md](development.md) | Local setup, scripts, conventions |
 | [testing.md](testing.md) | Test levels, commands, case ids, how to write integration tests |
 | [manual-test-plan.md](manual-test-plan.md) | Manual cases for every built feature, with expected results and worked numbers |

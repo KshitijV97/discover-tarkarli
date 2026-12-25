@@ -39,7 +39,8 @@ Audiences: **guest** (booking phone, by SMS only), **operator**, **kitchen** (re
 All of it lives in the `settings` row with key `notifications` (schema: `src/lib/notifications/config.ts`). Example:
 
 ```sql
-insert into settings (key, value) values ('notifications', '{
+insert into settings (partner_id, key, value)
+select id, 'notifications', '{
   "enabled": true,
   "channels": { "sms": false, "telegram": true, "email": true },
   "recipients": {
@@ -56,8 +57,9 @@ insert into settings (key, value) values ('notifications', '{
     "booking.confirmed.guest": { "templateId": "6650...", "params": ["reference", "checkIn"] }
   },
   "balanceReminderDaysBefore": [1, 0]
-}')
-on conflict (key) do update set value = excluded.value;
+}'::jsonb
+from partners where slug = 'golden-tide-retreat'
+on conflict (partner_id, key) do update set value = excluded.value;
 ```
 > `routes` replaces the whole default routes map when set — include every event you want. Only `whatsapp.allowance` keeps its default when it is missing.
 

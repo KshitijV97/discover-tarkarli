@@ -3,7 +3,7 @@
 The single entry point for any AI coding agent or new contributor (Claude Code, Codex, OpenCode, Z.ai GLM, Gemini CLI, Cursor and others). `CLAUDE.md` imports this file. Rules, invariants and commands live **here and nowhere else**; everything else is linked.
 
 ## Read first
-1. This file.
+1. This file. Before changing code, also the [documentation manifest](docs/MANIFEST.md), which names the docs for each source file.
 2. [docs/vision.md](docs/vision.md) (where the product is going) and [docs/roadmap.md](docs/roadmap.md) (what is built, in flight and planned).
 3. [docs/README.md](docs/README.md): the index of technical docs (architecture, booking rules, data model, payments, auth, admin, deployment, decisions). [GLOSSARY.md](GLOSSARY.md) defines the vocabulary (Partner, Listing, Partner site, Usage).
 
@@ -25,10 +25,20 @@ npm test                   # unit tests (src/**/*.test.ts)
 npm run test:integration   # real Postgres 16 (*.int.test.ts); no Docker needed
 npm run e2e:sanity         # Playwright sanity journeys (@sanity) on a fresh DB; required to merge
 npm run e2e                # full E2E regression suite
+./scripts/verify-docs.sh   # docs: paths, links, diagrams, open questions, docs left behind by a code change
 npm run smoke -- <url>     # read-only HTTP check of a running site, safe on production
 npm run auth:invite -- --email <e> --partner <slug> --role owner|staff   # or --platform-admin; prints a one-time setup link
 ```
 Before committing: `npm run typecheck && npm run lint && npm test`. The pre-push hook (`.githooks/pre-push`) runs the same, and CI re-checks every push. **Merging needs green "Unit tests and build" and "E2E sanity" checks** (branch protection); integration and E2E regression also run on every PR. Copy `.env.example` to `.env.local`; without payment or channel credentials, bookings confirm instantly and notifications are logged as `skipped`. See [docs/testing.md](docs/testing.md).
+
+## Documentation & Context Protocol
+For every agent and every tool. It keeps the docs true without anyone having to ask.
+
+1. **Before changing code**, read [docs/MANIFEST.md](docs/MANIFEST.md). Its coverage matrix names the docs that describe the files you are about to change: read those first.
+2. **After changing code**, check the matrix again. If a file you changed is governed by a doc and the behaviour, schema, settings or steps changed, update that doc in the same pull request. If you add, move or delete a governed file or a doc, update the matrix too.
+3. **Never delete or rewrite human context** to make a doc fit. Extend it. If a doc and the code disagree and the right answer is not clear, add it to "Open mismatches" in the manifest and tell the owner.
+4. **Never guess** a missing fact. Write `[NEEDS HUMAN INPUT: <specific question>]` where it belongs.
+5. **Before finishing any task**, run `./scripts/verify-docs.sh`. Fix every error. For each warning, update the doc or say in the pull request why it needs no change.
 
 ## Working rules
 - **Ask few, decide the rest.** Ask only the 3 to 4 questions that change the design, as multiple choice with a recommended default. Take sensible defaults for everything else and record them. Act on clear requests.
