@@ -49,6 +49,10 @@ Without payment or messaging keys, bookings confirm at once and messages are log
 |---|---|
 | [AGENTS.md](AGENTS.md) | Rules, invariants and commands, for people and coding agents |
 | [docs/](docs/README.md) | Every technical and product document |
+| [Features](docs/functional.md) and [user journeys](docs/user-journeys.md) | What the product does, with diagrams |
+| [User guide](docs/user-guide.md) | How staff, Partner owners and platform admins use the site |
+| [Runbook](docs/runbook.md) | Routine checks, and what to do when something breaks |
+| [Documentation manifest](docs/MANIFEST.md) | Which source files each doc describes |
 | [Roadmap](docs/roadmap.md) and [backlog map](https://github.com/KshitijV97/discover-tarkarli/issues/47) | What is built, in flight and planned |
 | [GLOSSARY.md](GLOSSARY.md) | What Partner, Listing and Enquiry mean here |
 

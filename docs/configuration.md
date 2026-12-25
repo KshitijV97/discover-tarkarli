@@ -16,9 +16,10 @@ See `.env.example` (copy to `.env.local` for development).
 | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | — | Photo storage: Partner photo uploads on the site, and `npm run photos:upload` on your machine. Server only. Without both, the photo screen says uploads are not switched on. The key opens the whole Supabase project, so set it for **Production only**, never for previews. |
 | `CRON_SECRET` | ✅ prod | Bearer token for `/api/cron/*`. The `daily` job on Google Cloud sends it. |
 | `AUTH_SECRET` | ✅ prod | Signs session cookies. `openssl rand -base64 32`. |
+| `AUTH_URL` | | The site's own address, for Auth.js. Set to the same value as `NEXT_PUBLIC_SITE_URL` on Google Cloud (`infra/gcp/main.tf`). Not needed for local development. |
 | `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET` | for Google sign-in | OAuth client; see [auth.md](auth.md). |
 | `EMAIL_PROVIDER`, `EMAIL_FROM`, `RESEND_API_KEY` | | Optional email for setup links and the WhatsApp replies reminder (`resend`). Without them `/admin/team` shows a link to copy or share. |
-| `ADMIN_EMAILS`, `STAFF_EMAILS` | | Comma-separated allow-lists for staff/admin roles. |
+| `ADMIN_EMAILS`, `STAFF_EMAILS` | | Comma-separated allow-lists for staff/admin roles. Google Cloud sets only `ADMIN_EMAILS`; `STAFF_EMAILS` is not in `infra/gcp/main.tf`, so on the live site invite staff from `/admin/team`. |
 | `PAYMENT_PROVIDER` | | `razorpay` (default). |
 | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | for payments | Enables online deposits. |
 | `RAZORPAY_WEBHOOK_SECRET` | for payments | Verifies webhooks. |
@@ -108,7 +109,11 @@ Partial override of `src/theme/theme.config.ts`, edited at `/admin/settings/them
 
 ## Changing a setting by SQL (the admin pages are preferred)
 ```sql
-update settings set value = value || '{"value": 25}' where key = 'deposit';
-update settings set value = value || '{"dinnerPrice": 700}' where key = 'meals';
+update settings set value = value || '{"value": 25}'
+where key = 'deposit' and partner_id = (select id from partners where slug = 'golden-tide-retreat');
+update settings set value = value || '{"dinnerPrice": 700}'
+where key = 'meals' and partner_id = (select id from partners where slug = 'golden-tide-retreat');
 ```
+Always name the Partner: every Partner has its own row per group, so a query with only `key` changes all of them. If the Partner has no row yet, the update changes nothing; save the group once in the admin first.
+
 Changes apply on the next request (no cache).

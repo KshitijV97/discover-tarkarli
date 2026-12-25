@@ -80,7 +80,9 @@ Add `--base https://discovertarkarli.com` when inviting someone on production (a
   AUTH_GOOGLE_ID=xxxxxxxx.apps.googleusercontent.com
   AUTH_GOOGLE_SECRET=GOCSPX-xxxxxxxx
   ```
-- [ ] 5. Add them to Vercel, along with `AUTH_SECRET` and the allow-lists:
+- [ ] 5. Add them to the host.
+  **Google Cloud (the live site):** put the client ID in `google_client_id` in `infra/gcp/prod.auto.tfvars`, and the secret in Secret Manager as `AUTH_GOOGLE_SECRET` (`gcloud secrets versions add AUTH_GOOGLE_SECRET --data-file=-`). Then run `tofu apply`; see [deployment.md](deployment.md#google-cloud-in-mumbai). `AUTH_SECRET` and `admin_emails` are set the same way.
+  **Vercel (the way back until stage 5):**
   ```bash
   npx vercel env add AUTH_GOOGLE_ID production
   npx vercel env add AUTH_GOOGLE_SECRET production
@@ -107,7 +109,7 @@ Indian guests often prefer a mobile number to a Google account. The schema (`use
    - then `upsertIdentityUser({ provider: "phone", providerAccountId: phone, email: null, emailVerified: false })`
    - and set `users.phone` / `phone_verified_at`
    - credentials providers need the JWT strategy, which is already in use
-4. **UI:** replace the "Coming soon" button on `/signin` with phone input → 6-digit code input (auto-advance, resend after 30s).
+4. **UI:** add phone input to `/signin` → 6-digit code input (auto-advance, resend after 30s).
 5. **Account linking:** if a signed-in Google user verifies a phone, attach the identity to the current user instead of creating a new one.
 6. **Bookings:** also show bookings where `guest_phone` equals the verified phone (extend `listBookingsForUser`).
 7. **Compliance:** DLT registration of the OTP template (with MSG91). Store no OTP codes in plain text: hash them if self-managed.
