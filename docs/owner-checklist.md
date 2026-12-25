@@ -6,7 +6,7 @@ Each open item is also a GitHub issue labelled `owner-action` or `owner-decision
 
 ## Do these next
 1. **Open Google sign-in to everyone:** fill in Google's Branding page and publish the app (O-9).
-2. **Hosting move, stage 4:** the domain moves to the new site (O-7). above.com must verify the account first; then ask an agent to prepare the stage.
+2. **Hosting move, stage 5:** after a quiet week, close Vercel and the two old databases (O-7). Ask an agent to prepare it.
 3. **Staff:** invite the first accounts and set up the Telegram alert (O-8, O-11).
 4. **Decide** the backup routine (O-12) and book the CA (O-1).
 5. **By 3 January:** finish the travel agent rate card, so calls can start on 5 January (O-21).

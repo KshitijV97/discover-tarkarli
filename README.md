@@ -22,8 +22,9 @@ Planning a trip there still means ten phone calls. Homestays take bookings on Wh
 - **Meal planning.** Breakfast included; lunch and dinner by headcount, editable until a cutoff.
 - **Prices and tax.** The server recomputes every price. GST is added only when the business is registered for it.
 - **Admin for small teams.** Arrivals, check-in and check-out, desk payments, date and room changes, settings, message log and audit log.
-- **Sign-in.** Invited staff and Partners use an authenticator app or a passkey.
-- **Built, waiting for accounts and keys:** Google sign-in, photo uploads, online deposits (Razorpay), and messages by WhatsApp, Telegram and SMS.
+- **Sign-in.** Invited staff and Partners use Google, an authenticator app or a passkey. Google sign-in works for named test users until its app is published.
+- **Languages.** Guest pages in English, Marathi and Hindi.
+- **Built, waiting for accounts and keys:** online deposits (Razorpay), booking messages by Telegram and SMS, and receiving guests' WhatsApp messages.
 
 What comes next, and in what order, is in the **[roadmap](docs/roadmap.md)**. The longer view is in the **[vision](docs/vision.md)**.
 
@@ -33,7 +34,7 @@ Run a homestay, a dive centre, a boat tour, a shop or a Malvani kitchen in Tarka
 ## For developers
 Next.js 14 (App Router) · TypeScript (strict) · Tailwind · PostgreSQL (`postgres.js`) · Auth.js · Razorpay · Vitest · Playwright
 
-It runs on any Node host with any Postgres. It is hosted on Vercel and Supabase today and is moving to Google Cloud Run and Supabase in Mumbai ([deployment](docs/deployment.md)).
+It runs on any Node host with any Postgres. It is hosted in Mumbai on Google Cloud Run and Supabase ([deployment](docs/deployment.md)).
 
 ```bash
 cp .env.example .env.local
