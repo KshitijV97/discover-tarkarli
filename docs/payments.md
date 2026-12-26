@@ -29,7 +29,7 @@ sequenceDiagram
   A->>DB: recordPayment(): payment paid, booking confirmed
   R--)A: webhook payment.captured / order.paid (signed)
   A->>DB: recordPayment() — idempotent, no-op if already paid
-  A--)G: WhatsApp confirmation (deduped)
+  A--)G: SMS confirmation if SMS is on (deduped); staff by Telegram
 ```
 
 ## Guarantees

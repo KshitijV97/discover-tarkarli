@@ -42,6 +42,34 @@ flowchart TB
 | HTTP | `src/app/api/**` | Thin: parse with zod → call a service → `errorResponse()`. |
 | UI | `src/app/**/page.tsx`, `src/components/**` | Server components load data; client components handle interaction. Styling only via theme tokens. |
 
+## Hosting
+Where the code runs and what it talks to. Set-up, limits and rollback are in [deployment.md](deployment.md).
+
+```mermaid
+flowchart LR
+  V[Visitor] --> CF[Cloudflare forwarder<br/>infra/edge]
+  subgraph GCP["Google Cloud, Mumbai (infra/gcp)"]
+    Site[Cloud Run service: site]
+    Migrate[Cloud Run job: migrate]
+    Sched[Scheduler, 08:00 IST] --> Daily[Cloud Run job: daily]
+    Secrets[Secret Manager]
+  end
+  subgraph SB["Supabase, Mumbai"]
+    DB[(Postgres)]
+    Files[Photo storage]
+  end
+  CF --> Site
+  V -->|photos| Files
+  Daily -->|GET /api/cron/daily| Site
+  Secrets -.-> Site
+  Site --> DB
+  Site -->|uploads| Files
+  GH[GitHub Actions<br/>push to main, tests pass] -->|1. apply migrations| Migrate
+  GH -->|2. new image| Site
+  Migrate --> DB
+  Vercel[Vercel copy<br/>until stage 5] --> DB
+```
+
 ## Module map
 
 ```

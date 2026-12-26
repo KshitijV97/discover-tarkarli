@@ -34,12 +34,12 @@ Tracked in [owner-checklist.md](owner-checklist.md): the order to do them in, th
 ## What comes next
 The order of work from 24 December 2026. Steps 1 to 3 follow decisions already made. Step 4 is a **proposal**: the owner decides it at the review ([#84](https://github.com/KshitijV97/discover-tarkarli/issues/84)), and nothing in it starts before its condition is met.
 
-**Where the Christmas scope stands:** build items 1 and 2 are done, and so are the first two slices of the WhatsApp agent. Items 3 to 6 were not built by Christmas and carry over in the same order.
+**Where the Christmas scope stands:** build items 1 and 2 are done, and so are the first part of item 3 (listing views and daily totals) and the first two slices of the WhatsApp agent. The rest of item 3 and items 4 to 6 were not built by Christmas and carry over in the same order.
 
 | Step | When | Owner | Agents build |
 |---|---|---|---|
 | **1. Safe to take real bookings** | Now | Publish Google sign-in (O-9); close down the old hosting after a quiet week, stage 5 (O-7); staff accounts and Telegram alerts (O-8, O-11); choose the backup routine (O-12); room and meal details (O-15) | The backup routine, once chosen; stage 5 with the owner |
-| **2. Bring in guests** | January 2027 | Finish the rate card by 3 January and call agents from 5 January (O-21); choose the pilots (O-5) and get their photos and rates (O-16); book the CA (O-1) | Listing views and the daily roll-up (plan 13 S2), the Partner activity page (S3), "became a booking" (S5), a few area guides (plan 04 S5) with a sitemap, admin on a phone |
+| **2. Bring in guests** | January 2027 | Finish the rate card by 3 January and call agents from 5 January (O-21); choose the pilots (O-5) and get their photos and rates (O-16); book the CA (O-1) | The Partner activity page (plan 13 S3), "became a booking" (S5), a few area guides (plan 04 S5) with a sitemap, admin on a phone |
 | **3. Answer guests faster** | After the staff alerts work | WhatsApp number (O-2), Claude API key (O-18) | Staff chat screen (plan 16 S3), then drafts that staff approve (S4). Do not give guests the number before S3 is live |
 | **4. Review, then widen** | After some weeks of real numbers, and before 1 April 2027 because of the Bill in ADR 019 | Answer the questions below | Only what the answers support |
 
@@ -110,7 +110,7 @@ Every slice must be finishable alone in one session and proved by tests with `TC
 | 11 | **Onboard Partners #2 and #3** | In progress | S1 none; later need 01, 02, 03 | S1 listings layer and landing page `done`; S1b owner on/off switch `done`; S2 real details and photos `blocked: owner`; S3 move onto the tenancy core `done` (`listings` has row-level security and is in the isolation suite; new Partners come from approval, not migrations); S4 listing editor: text and rates `done` (ADR 033), photos `done` (ADR 034), pause and Usage `todo`; S5 online booking for Dada's house. |
 | 12 | **Platform MCP server** (F-MCP, ADR 023) | S1 done, rest deferred (ADR 031) | 01, 02, 03 S1 | S1 owner skill and script `done` (`partner-listing`); S2 MCP skeleton with OAuth, `list_partners`, `set_partner_status`; S3 Partner read tools; S4 Partner write tools with confirm and audit; S5 "Connect your AI" docs and page; S6 connection management and kill switch. |
 | 13 | **WhatsApp and call tap tracking** (F-ENQ) | In progress | S1 to S2 none; S3 to S4 need 02 | S1 `usage_events` and `/go/wa`, `/go/call` redirects `done`; S2 `listing_view` events and daily roll-up `done`; S3 Partner "Your activity" page (`todo`; 30-day counts of views and taps are already on `/console`); S4 Owner view and CSV export; S5 mark an enquiry "became a booking". |
-| 14 | **Flow diagrams** (F-FLOW) | Draft | none | S1 `docs/flows/` skeleton, conventions, mermaid parse check, pilot sign-in flow; S2 to S4 flows for what is built, per persona; S5 planned flows written with each plan; S6 persona capability maps. |
+| 14 | **Flow diagrams** (F-FLOW) | Draft; journeys for built features `done` | none | Journeys of what is built are in [user-journeys.md](user-journeys.md) (ADR 040), so S2 to S4 only add detail if it is missed. S1 `docs/flows/` skeleton, conventions, mermaid parse check, pilot sign-in flow; S2 to S4 flows for what is built, per persona; S5 planned flows written with each plan; S6 persona capability maps. |
 | 15 | **Journey analytics** (F-JNY, ADR 025) | Draft | S1 to S3 none; S5 needs 02 | S1 step catalog, `journey_events`, `track()`, `POST /api/track`; S2 server-side steps; S3 browser beacon; S4 daily roll-up, 90-day retention, Owner funnel page; S5 Partner funnel; S6 optional forwarder to a hosted tool. |
 | 16 | **WhatsApp agent** (F-WAA, ADR 037) | Ready for S1 to S4; S5 to S7 wait | S1 to S4 01; S7 needs 06 S4 | S1 receive messages: webhook with signature check, no duplicates, saved chats `done`; S2 monthly allowance: count, remind at 950, stop at 1,000 `done`; S3 staff chat screen in `/admin`, with Telegram alerts `todo`; S4 agent drafts that staff approve `todo`; S5 automatic replies on availability and price `todo`, starts when the drafts prove reliable; S6 other services from published Listings `blocked: O-19`; S7 Partners' own numbers `blocked: O-20`. [Details](#plan-16-whatsapp-agent). |
 | 17 | **Travel agent bookings** (F-AGT, ADR 038) | S1 in progress; S2 to S4 Draft | S1 O-21; S2 to S4 need the first agent bookings | S1 sell by hand: call list, rate card, first calls `doing`; S2 agent code on a booking in `/admin` `todo`; S3 what each agent is owed, and mark it paid `todo`; S4 a booking link per agent `todo`. [Details](#plan-17-travel-agent-bookings). |
@@ -172,6 +172,17 @@ Each was a full design doc; recover it from git (see top) before starting. Check
 | **SaaS billing and cost control** | Base subscription plus metered usage per tenant, plans as data, append-only `usage_events`, cost visible per tenant. The Platform is not merchant of record (ADR 018); day-one revenue is hand-sold Featured slots. | tenancy, plan 03 S4 |
 | **Cells, onboarding wizard, platform console** | Tenant in under 15 minutes, domain and TLS steps, canary release order, tenant health view. Pays off once at least two real tenants exist. | tenancy, flags |
 | **E2E visual checks** | Screenshot comparison per UI pack, on top of the built E2E suites. | UI packs |
+
+## Technical debt
+Known gaps in what is already built. Remove a row when it is fixed.
+
+| Gap | Effect | Fix |
+|---|---|---|
+| The **Call** buttons on cards and listing pages link straight to `tel:`, not to `/go/call/…` | Call taps made on the site are not counted, although the console, the Partner pages and several docs say they are | Try the counted link on iOS Safari and Android Chrome first (TC-ENQ-10), then use `trackedLink("call", …)` in `StayCard.tsx` and `ListingPage.tsx` |
+| The booking form says the confirmation comes "on WhatsApp and email" (`BookingFlow.tsx`) | The app sends neither. Guests get an SMS only once SMS is on, so today they get no message | Change the wording in English, Marathi and Hindi; the owner approves it |
+| `STAFF_EMAILS` is not set by `infra/gcp/main.tf` | The Google allow-list for staff does nothing on the live site | Invite staff from `/admin/team`, or add the variable |
+| `npm run smoke` does not open a listing page or `/book` | A broken page there is not caught by the check after a deploy | Add read-only checks |
+| Two migrations are numbered 0019 | None; both are applied in file name order | Leave them ([development.md](development.md)) |
 
 ## Later / ideas
 A mailbox on discovertarkarli.com (ADR 038), browser error tracking if it stays free (ADR 024), partner produce and activities offered to guests during their stay (see plan 16 S6 and the produce shop), seasonal and weekend rates, extra-guest charges, child policy, promo codes, email channel, UI packs.

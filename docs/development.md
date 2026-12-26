@@ -1,7 +1,7 @@
 # Development
 
 ## Prerequisites
-Node 18+ (tested on 24), and Docker for the local Postgres. Tests need no Docker.
+Node 22+ (passkey sign-in needs it; CI and the `Dockerfile` use 22), and Docker for the local Postgres. Tests need no Docker.
 
 ## Setup
 ```bash
@@ -46,7 +46,7 @@ Without credentials, every delivery is logged in `notifications` as `skipped` an
 - **Styling**: theme tokens only (see design-system.md).
 - **Migrations**: append-only, numbered `NNNN_name.sql`. Two files are numbered 0019 (room capacity and WhatsApp sends); both may be applied already, so leave them. Take the next free number, and check open pull requests for it first.
 - **Notifications**: call `notify()` after the DB commit; pass a `dedupeKey` for anything that may be triggered twice.
-- **Docs**: update `docs/` in the same commit as the behaviour change.
+- **Docs**: update `docs/` in the same commit as the behaviour change. [MANIFEST.md](MANIFEST.md) says which doc covers which file, and `./scripts/verify-docs.sh` checks the docs. It needs only Python 3 and git.
 
 ## Git workflow
 Branch, pull request, owner merges: see [release-process.md](release-process.md). The pre-push hook (`.githooks/pre-push`) runs typecheck, lint and unit tests, and CI repeats them with the integration, browser and container checks.

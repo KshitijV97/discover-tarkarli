@@ -34,7 +34,7 @@ Use Razorpay's published test values: card `4111 1111 1111 1111`, any future exp
 psql postgres://postgres:postgres@localhost:54329/golden_tide
 ```
 ```sql
-select reference, status, total, deposit_amount from bookings order by created_at desc limit 5;
+select reference, status, total_amount, deposit_amount from bookings order by created_at desc limit 5;
 select created_at, event, audience, channel, status from notifications order by created_at desc limit 10;
 select * from payments order by created_at desc limit 5;
 ```
@@ -396,6 +396,28 @@ Run after every deploy. Cases are marked **S** below; this is the checklist:
 | TC-PAR-03 | An unknown slug is rejected and every Partner shows in the console (integration test) | S |
 | TC-PAR-04 | Signed in as admin, `/admin/partners` toggles a Partner and the public site updates; staff cannot open it (manual) | N |
 
+### F-TEN · Partner isolation (automated, plan 01)
+Every release must pass this group. Most cases are integration tests; TC-TEN-09 and TC-TEN-17 are unit tests.
+
+| ID | Case | Suite |
+|---|---|---|
+| TC-TEN-01 | Partner A's admin cannot see Partner B's bookings, by UI, API and direct URL | S |
+| TC-TEN-02 | A booking token from Partner A returns 404 on Partner B's domain | N |
+| TC-TEN-03 | Same room and dates can be booked at both Partners (no overlap between them) | N |
+| TC-TEN-07 | Every partner-owned table has a non-null `partner_id`; existing rows belong to Partner #1 | N |
+| TC-TEN-08 | Double-booking within one Partner still returns 409 (`23P01`) | S |
+| TC-TEN-09 | A unit test fails if any file under `src/lib/server` (except `db.ts` and `platform-*`) calls `db()` directly | N |
+| TC-TEN-17 | Only `platform-*` repos use `withPlatform`, and app code outside `src/lib/server` cannot import `db.ts` | N |
+| TC-TEN-18 | `withPartner` scopes everything inside it, concurrent requests do not mix, switching Partner is refused, a platform scope reaches no Partner data | N |
+| TC-TEN-11 | Inside `withPartner(A)`, `select * from bookings` returns only A's rows, with no `where` | S |
+| TC-TEN-12 | Inside `withPartner(A)`, inserting or moving a row to Partner B is refused | S |
+| TC-TEN-13 | With no Partner set, partner tables return zero rows (fail closed) | N |
+| TC-TEN-14 | The same settings key holds different values per Partner, each sees only its own | N |
+| TC-TEN-19 | `afterCommit` work runs after the commit and is dropped on rollback | N |
+| TC-TEN-15 | Every table with `partner_id` has an RLS policy and appears in the isolation suite (meta-test) | S |
+| TC-TEN-20 | A non-superuser database user that created `app_partner` can `set role app_partner` after migration 0012 (PG16+; superusers hid this in CI) | S |
+| TC-TEN-16 | The sample-data seed (`db/seed.sql`) can run twice with no error and no duplicates | N |
+
 ### F-E2E · Browser journeys (automated, `e2e/*.spec.ts`)
 Run with `npm run e2e:sanity` (S, required to merge) and `npm run e2e` (all). These replace the manual run of the matching cases above; the manual plan still covers real providers (Razorpay, WhatsApp, SMS, Google) and look and feel.
 
@@ -463,26 +485,10 @@ Run with `npm run e2e:sanity` (S, required to merge) and `npm run e2e` (all). Th
 5. A suite passes only when **every** case in it passes.
 
 ## Planned features (cases to be written with the feature)
-F-OTP, F-REF, F-INV, F-ALC, F-ACT, F-TOUR, F-ASSIST, F-CHK, F-KYC, F-REG, F-SHOP, F-SHIP, F-FOLIO, F-QRG, F-REQ, F-FDBK, F-PERK, F-CHN, F-TEN, F-FLG, F-BILL, and the Discover Tarkarli features in [roadmap](roadmap.md). For each, write the cases first (see [testing.md](testing.md)). Multi-tenancy brings a **standing isolation group** that every release must pass:
+F-OTP, F-REF, F-INV, F-ALC, F-ACT, F-TOUR, F-ASSIST, F-CHK, F-KYC, F-REG, F-SHOP, F-SHIP, F-FOLIO, F-QRG, F-REQ, F-FDBK, F-PERK, F-CHN, F-FLG, F-BILL, and the Discover Tarkarli features in [roadmap](roadmap.md). For each, write the cases first (see [testing.md](testing.md)). These Partner cases wait for more than one bookable Partner (plan 03) and feature flags:
 
 | ID | Case | Suite |
 |---|---|---|
-| TC-TEN-01 | Partner A's admin cannot see Partner B's bookings, by UI, API and direct URL | S |
-| TC-TEN-02 | A booking token from Partner A returns 404 on Partner B's domain | N |
-| TC-TEN-03 | Same room and dates can be booked at both Partners (no overlap between them) | N |
-| TC-TEN-07 | Every partner-owned table has a non-null `partner_id`; existing rows belong to Partner #1 | N |
-| TC-TEN-08 | Double-booking within one Partner still returns 409 (`23P01`) | S |
-| TC-TEN-09 | A unit test fails if any file under `src/lib/server` (except `db.ts` and `platform-*`) calls `db()` directly | N |
-| TC-TEN-17 | Only `platform-*` repos use `withPlatform`, and app code outside `src/lib/server` cannot import `db.ts` | N |
-| TC-TEN-18 | `withPartner` scopes everything inside it, concurrent requests do not mix, switching Partner is refused, a platform scope reaches no Partner data | N |
-| TC-TEN-11 | Inside `withPartner(A)`, `select * from bookings` returns only A's rows, with no `where` | S |
-| TC-TEN-12 | Inside `withPartner(A)`, inserting or moving a row to Partner B is refused | S |
-| TC-TEN-13 | With no Partner set, partner tables return zero rows (fail closed) | N |
-| TC-TEN-14 | The same settings key holds different values per Partner, each sees only its own | N |
-| TC-TEN-19 | `afterCommit` work runs after the commit and is dropped on rollback | N |
-| TC-TEN-15 | Every table with `partner_id` has an RLS policy and appears in the isolation suite (meta-test) | S |
-| TC-TEN-17 | A non-superuser database user that created `app_partner` can `set role app_partner` after migration 0012 (PG16+; superusers hid this in CI) | S |
-| TC-TEN-16 | The sample-data seed (`db/seed.sql`) can run twice with no error and no duplicates | N |
 | TC-TEN-04 | Disabling a feature for a Partner hides its pages, nav and API (404/403) | N |
 | TC-TEN-05 | Unknown host shows a neutral "site not found" page | N |
 | TC-TEN-06 | Settings, theme and copy changes at Partner A never appear at Partner B | R |

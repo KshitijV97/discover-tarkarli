@@ -16,7 +16,7 @@ const roleBlock = () => migration("0011_row_level_security.sql").match(/do \$\$[
 class Rollback extends Error {}
 
 describe("app_partner grant (migration 0012)", () => {
-  it("[sanity] TC-TEN-17 a non-superuser that created the role can `set role` to it after migration 0012", async () => {
+  it("[sanity] TC-TEN-20 a non-superuser that created the role can `set role` to it after migration 0012", async () => {
     const sql = postgres(inject("testDatabaseUrl"), { max: 1, onnotice: () => {} });
     const outcome: { before?: boolean; after?: boolean; again?: boolean } = {};
     try {

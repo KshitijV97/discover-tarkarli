@@ -4,6 +4,36 @@ PostgreSQL 13+ (Supabase today). Schema lives in `db/migrations/*.sql`, applied 
 
 Only one extension is used: `btree_gist` (standard contrib, available on every managed Postgres).
 
+## How the tables relate
+Main links only. Every Partner-owned table also has a `partner_id` ([below](#partner_id-plan-01-s1-migration-0009)); columns are in the sections that follow.
+
+```mermaid
+erDiagram
+  partners ||--o{ listings : "is shown by"
+  partners ||--o{ rooms : owns
+  partners ||--o{ settings : configures
+  partners ||--o{ partner_memberships : "gives access"
+  partners ||--o{ usage_events : "views and taps"
+  partners ||--o{ usage_daily : "daily totals"
+  partners ||--o{ whatsapp_conversations : receives
+  partners ||--o{ whatsapp_sends : "counts replies"
+  partners |o--o{ partner_applications : "created on approval"
+  users ||--o{ partner_memberships : has
+  users ||--o{ partner_applications : submits
+  users ||--o{ user_identities : "signs in with"
+  users ||--o| user_totp : "authenticator app"
+  users ||--o{ passkeys : has
+  users ||--o{ auth_invites : "set up by"
+  users |o--o{ bookings : "made while signed in"
+  bookings ||--|{ booking_rooms : reserves
+  rooms ||--o{ booking_rooms : "booked in"
+  bookings ||--o{ booking_meals : plans
+  bookings ||--o{ payments : "paid by"
+  bookings |o--o{ notifications : "sent about"
+  listings |o--o{ usage_events : "counted on"
+  whatsapp_conversations ||--o{ whatsapp_messages : contains
+```
+
 ## Tables
 
 ### `rooms`
