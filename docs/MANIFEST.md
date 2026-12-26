@@ -77,7 +77,6 @@ Where a doc or the site's own text disagrees with the code, and fixing it needs 
 | ID | Says | Code does | Needs |
 |---|---|---|---|
 | M1 | The root README, [admin.md](admin.md), [roadmap.md](roadmap.md) and the site's Partner pages: call taps are counted | Only WhatsApp buttons use the counted link; Call buttons in `src/components/discover/` go straight to `tel:` | Use the counted link after a phone check (TC-ENQ-10), or change the wording |
-| M2 | The booking form in `src/components/booking/BookingFlow.tsx`: confirmation comes "on WhatsApp and email" | Guests can only get SMS, which is off | New wording, approved by the owner |
 
 ## Missing facts
 Written in the docs as `NEEDS HUMAN INPUT` markers, in square brackets with the question. Only the owner answers them; never guess. The script lists every open one.

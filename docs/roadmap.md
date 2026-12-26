@@ -179,7 +179,6 @@ Known gaps in what is already built. Remove a row when it is fixed.
 | Gap | Effect | Fix |
 |---|---|---|
 | The **Call** buttons on cards and listing pages link straight to `tel:`, not to `/go/call/…` | Call taps made on the site are not counted, although the console, the Partner pages and several docs say they are | Try the counted link on iOS Safari and Android Chrome first (TC-ENQ-10), then use `trackedLink("call", …)` in `StayCard.tsx` and `ListingPage.tsx` |
-| The booking form says the confirmation comes "on WhatsApp and email" (`BookingFlow.tsx`) | The app sends neither. Guests get an SMS only once SMS is on, so today they get no message | Change the wording in English, Marathi and Hindi; the owner approves it |
 | `STAFF_EMAILS` is not set by `infra/gcp/main.tf` | The Google allow-list for staff does nothing on the live site | Invite staff from `/admin/team`, or add the variable |
 | `npm run smoke` does not open a listing page or `/book` | A broken page there is not caught by the check after a deploy | Add read-only checks |
 | Two migrations are numbered 0019 | None; both are applied in file name order | Leave them ([development.md](development.md)) |

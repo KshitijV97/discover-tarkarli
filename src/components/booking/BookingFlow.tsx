@@ -302,7 +302,7 @@ export function BookingFlow({ rooms, settings, today, serverNow, initialCheckIn 
             <Card className="space-y-4 p-4 sm:p-6">
               <div>
                 <h1 className="text-2xl font-semibold">{t("Your details")}</h1>
-                <p className="text-sm text-muted">{t("We'll send your confirmation and booking link on WhatsApp and email.")}</p>
+                <p className="text-sm text-muted">{t("After you book, your booking page will open. Save its private link to view your booking and change meals.")}</p>
               </div>
               <Field label={t("Full name")} name="name" autoComplete="name" value={guest.name}
                 onChange={(e) => setGuest({ ...guest, name: e.target.value })} error={touched && guestErrors.name ? t(guestErrors.name) : undefined} />
