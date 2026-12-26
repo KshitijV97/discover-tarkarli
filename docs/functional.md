@@ -57,7 +57,7 @@ Partners see how many people opened their page and tapped to contact them. Rules
 
 - **View:** a person opened the listing's own page. Seeing its card on the home page is not a view.
 - **Tap:** a person used a counted link, `/go/wa/<slug>` or `/go/call/<slug>`. The link then opens WhatsApp or the phone.
-- **Today only WhatsApp buttons use the counted link.** Call buttons open the phone directly, so those taps are not counted ([technical debt](roadmap.md#technical-debt)).
+- **WhatsApp and Call buttons** on cards and listing pages both use the counted link. Phone numbers written out elsewhere, such as in the footer, open the phone directly and are not counted.
 - The same visitor, listing and button counts once in 10 minutes. Known bots and link previews are left out, and one address counts at most 30 times a minute.
 - No address, device or visitor id is stored. Single events are deleted after 13 months; daily totals stay.
 - A tap shows interest, not a sent message or a booking.

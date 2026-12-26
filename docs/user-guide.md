@@ -64,7 +64,7 @@ What each setting means: [configuration.md](configuration.md#settings-settings-t
 
 **Get listed.** Open [discovertarkarli.com/partners](https://discovertarkarli.com/partners), sign in and fill in the form, which takes about ten minutes. **Save for later** keeps a draft; **Send application** sends it to us. Come back to the same page to see the answer. If we ask for changes, the note is at the top of the form.
 
-**Your console** (`/console`) shows whether you are listed, and your page views and taps in the last 30 days. Only WhatsApp taps are counted today, not calls.
+**Your console** (`/console`) shows whether you are listed, and your page views, and WhatsApp and call taps, in the last 30 days. A call tap means someone pressed **Call**, not that they went on to ring you.
 
 **Edit your listing.** Press **Edit listing**, change your rates, text, contacts or map link, and press **Save changes**. Guests see it at once. Leave the price empty to show "Ask for rates". To change the business name or kind, ask us.
 

@@ -72,11 +72,10 @@ A path ending in `/` covers everything below it. When several paths match a file
 | 8. Future work | [owner-checklist.md](owner-checklist.md) | none: updated when an owner action changes state |
 
 ## Open mismatches
-Where a doc or the site's own text disagrees with the code, and fixing it needs a decision. Fixed ones are removed. The gaps themselves are in the roadmap's [technical debt](roadmap.md#technical-debt).
+Where a doc or the site's own text disagrees with the code, and fixing it needs a decision. Fixed ones are removed, and none are open now. The gaps themselves are in the roadmap's [technical debt](roadmap.md#technical-debt).
 
 | ID | Says | Code does | Needs |
 |---|---|---|---|
-| M1 | The root README, [admin.md](admin.md), [roadmap.md](roadmap.md) and the site's Partner pages: call taps are counted | Only WhatsApp buttons use the counted link; Call buttons in `src/components/discover/` go straight to `tel:` | Use the counted link after a phone check (TC-ENQ-10), or change the wording |
 
 ## Missing facts
 Written in the docs as `NEEDS HUMAN INPUT` markers, in square brackets with the question. Only the owner answers them; never guess. The script lists every open one.

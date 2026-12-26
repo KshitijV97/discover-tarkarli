@@ -12,7 +12,7 @@ export function ListingPage({ listing: l }: { listing: Listing }) {
   const t = getT();
   const stay = l.partnerType === "stay";
   const wa = whatsappLink(l.phoneWhatsapp, enquiryText(l.title, l.partnerType)) ? trackedLink("whatsapp", l.partnerSlug, "detail") : null;
-  const tel = telLink(l.phoneCall);
+  const call = telLink(l.phoneCall) ? trackedLink("call", l.partnerSlug, "detail") : null;
   const facts = [stay ? null : TYPE_LABEL[l.partnerType], roomsLabel(l.roomCount), acLabel(l.ac), l.area].filter(Boolean) as string[];
   const btn = "inline-flex min-h-12 items-center justify-center rounded-pill px-6 font-semibold transition";
   return (
@@ -47,7 +47,7 @@ export function ListingPage({ listing: l }: { listing: Listing }) {
         <div className="mt-4 flex flex-wrap gap-3">
           {l.bookPath && <Link href={l.bookPath} className={`${btn} bg-accent text-accent-foreground hover:bg-accent/90`}>{t("Book online")}</Link>}
           {wa && <WhatsAppLink href={wa} className={btn}>WhatsApp {l.partnerName.split(" ")[0]}</WhatsAppLink>}
-          {tel && <a href={tel} className={`${btn} border border-border hover:bg-surface-muted`}>{t("Call")}</a>}
+          {call && <a href={call} rel="nofollow" className={`${btn} border border-border hover:bg-surface-muted`}>{t("Call")}</a>}
           {l.mapsUrl && <a href={l.mapsUrl} target="_blank" rel="noopener noreferrer" className={`${btn} border border-border hover:bg-surface-muted`}>{t("Open in Maps")}</a>}
         </div>
         <p className="mt-6 text-sm text-muted">{t(stay ? "Sold and run by {name}. Rooms, rates and payment are arranged directly with them." : "Sold and run by {name}. Orders, bookings and payment are arranged directly with them.", { name: l.partnerName })}</p>
