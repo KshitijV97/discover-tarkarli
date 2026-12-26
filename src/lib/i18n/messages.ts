@@ -76,7 +76,7 @@ const TEXT: Record<string, [mr: string, hi: string]> = {
   "Choose a room, then how many people are staying.": ["खोली निवडा, मग किती जण राहणार ते सांगा.", "कमरा चुनें, फिर बताएँ कि कितने लोग ठहरेंगे।"],
   "Optional. Choose the meals you want. You can change this later.": ["ऐच्छिक. हवे ते जेवण निवडा. नंतर बदलता येईल.", "वैकल्पिक। जो भोजन चाहिए वह चुनें। बाद में बदल सकते हैं।"],
   "Optional. Choose how many of your # guests will eat each meal. You can change this later.": ["ऐच्छिक. तुमच्या # पाहुण्यांपैकी प्रत्येक जेवणाला किती जण असतील ते निवडा. नंतर बदलता येईल.", "वैकल्पिक। आपके # मेहमानों में से हर भोजन में कितने लोग होंगे, चुनें। बाद में बदल सकते हैं।"],
-  "We'll send your confirmation and booking link on WhatsApp and email.": ["बुकिंगची खात्री आणि लिंक आम्ही WhatsApp आणि ईमेलवर पाठवू.", "बुकिंग की पुष्टि और लिंक हम WhatsApp और ईमेल पर भेजेंगे।"],
+  "After you book, your booking page will open. Save its private link to view your booking and change meals.": ["बुकिंग केल्यावर तुमचे बुकिंगचे पान उघडेल. बुकिंग पाहण्यासाठी आणि जेवण बदलण्यासाठी त्याची खासगी लिंक जतन करा.", "बुकिंग करने के बाद आपका बुकिंग पेज खुलेगा। बुकिंग देखने और भोजन बदलने के लिए उसका निजी लिंक सेव कर लें।"],
   "Next, you'll pay a deposit of ₹# securely via Razorpay. Your room is held for # minutes while you pay.": ["पुढे Razorpay वर सुरक्षितपणे ₹# आगाऊ रक्कम भरायची आहे. तोपर्यंत तुमची खोली # मिनिटे राखून ठेवली जाईल.", "आगे Razorpay पर सुरक्षित रूप से ₹# की अग्रिम राशि देनी है। तब तक आपका कमरा # मिनट के लिए रोका जाएगा।"],
   "Our team will contact you to collect the deposit of ₹#.": ["₹# आगाऊ रकमेसाठी आमची टीम तुमच्याशी संपर्क करेल.", "₹# की अग्रिम राशि के लिए हमारी टीम आपसे संपर्क करेगी।"],
   "Deposit ₹#": ["आगाऊ ₹#", "अग्रिम ₹#"],
