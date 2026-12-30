@@ -21,11 +21,13 @@ export function Footer({ property }: { property: AppSettings["property"] }) {
           <p className="font-semibold">{t("Explore")}</p>
           <Link href="/#stays" className="block text-ink-foreground/70 hover:text-ink-foreground">{t("All stays")}</Link>
           <Link href="/food" className="block text-ink-foreground/70 hover:text-ink-foreground">{t("Local food")}</Link>
+          <Link href="/guides" className="block text-ink-foreground/70 hover:text-ink-foreground">{t("Travel guides")}</Link>
           <Link href="/book" className="block text-ink-foreground/70 hover:text-ink-foreground">{t("Book {name}", { name: property.name })}</Link>
           <Link href={site.policies.path} className="block text-ink-foreground/70 hover:text-ink-foreground">{t(site.policies.title)}</Link>
           <Link href={privacy.path} className="block text-ink-foreground/70 hover:text-ink-foreground">{t(privacy.title)}</Link>
           <Link href="/account" className="block text-ink-foreground/70 hover:text-ink-foreground">{t("My bookings")}</Link>
           <Link href="/partners" className="block text-ink-foreground/70 hover:text-ink-foreground">{t("List your business")}</Link>
+          <Link href="/travel-agents" className="block text-ink-foreground/70 hover:text-ink-foreground">{t("For travel agents")}</Link>
         </div>
         <div className="space-y-2 text-sm">
           <p className="font-semibold">{t("Contact {name}", { name: property.name })}</p>

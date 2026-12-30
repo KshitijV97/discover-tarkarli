@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ListingPage } from "@/components/discover/ListingPage";
-import { listingPath } from "@/lib/listings";
-import { pageMetadata } from "@/lib/seo";
+import { listingMetadata } from "@/lib/seo";
 import { getPublishedListingBySlug } from "@/lib/server/platform-listings-repo";
 
 export const dynamic = "force-dynamic";
@@ -18,7 +17,7 @@ async function load(slug: string) {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const l = await load(params.slug);
   if (!l) return {};
-  return pageMetadata({ title: l.title, description: `${l.tagline}. ${l.summary}`, path: listingPath(l) });
+  return listingMetadata(l);
 }
 
 export default async function LocalPage({ params }: Props) {

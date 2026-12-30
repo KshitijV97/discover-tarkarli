@@ -12,13 +12,13 @@ describe("link-preview metadata", () => {
 
   it("gives each page its own title, description and canonical URL", () => {
     const m = pageMetadata({ title: "Book your stay", description: "Book it.", path: "/book" });
-    expect(m.title).toBe("Book your stay");
+    expect(m.title).toEqual({ absolute: `Book your stay · ${brand.name}` });
     expect(m.alternates?.canonical).toBe("/book");
     expect(m.openGraph).toMatchObject({ title: `Book your stay · ${brand.name}`, description: "Book it.", url: "/book", images: [shareImage] });
     expect(m.twitter).toMatchObject({ title: `Book your stay · ${brand.name}`, description: "Book it.", card: "summary_large_image" });
   });
 
-  it("uses the bare site name for the home page", () => {
+  it("uses the bare site name when a page gives no title", () => {
     const m = pageMetadata({ description: brand.description, path: "/" });
     expect(m.title).toEqual({ absolute: brand.name });
     expect(m.openGraph).toMatchObject({ title: brand.name });

@@ -2,8 +2,10 @@ import { getT } from "@/lib/server/i18n";
 import Link from "next/link";
 import { img, srcSet } from "@/lib/images";
 import { trackedLink } from "@/lib/enquiry";
-import { acLabel, enquiryText, priceFromLabel, roomsLabel, telLink, TYPE_LABEL, whatsappLink, type Listing } from "@/lib/listings";
+import { acLabel, enquiryText, listingPath, priceFromLabel, roomsLabel, telLink, TYPE_LABEL, whatsappLink, type Listing } from "@/lib/listings";
 import { WhatsAppLink } from "@/components/ui/WhatsAppLink";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { breadcrumbLd, listingLd } from "@/lib/structured-data";
 import { StayImage } from "./StayCard";
 import { ViewBeacon } from "./ViewBeacon";
 
@@ -18,6 +20,7 @@ export function ListingPage({ listing: l }: { listing: Listing }) {
   return (
     <article className="pb-20">
       <ViewBeacon slug={l.partnerSlug} />
+      <JsonLd data={[listingLd(l), breadcrumbLd([{ name: "Home", path: "/" }, { name: l.title, path: listingPath(l) }])]} />
       <div className="h-[45svh] min-h-72 w-full overflow-hidden"><StayImage listing={l} w={1800} /></div>
       <div className="container-page max-w-3xl pt-8">
         <Link href={stay ? "/#stays" : "/#local"} className="text-sm text-muted hover:underline">← {stay ? t("All stays") : t("Food, trips and shops")}</Link>

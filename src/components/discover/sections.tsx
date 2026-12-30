@@ -4,6 +4,7 @@ import { Aurora } from "@/components/fx/Aurora";
 import { Reveal, RevealGroup, RevealItem } from "@/components/fx/Reveal";
 import { ShimmerButton } from "@/components/fx/ShimmerButton";
 import { SectionHeading } from "@/components/home/sections";
+import { guidePath, guides } from "@/content/guides";
 import type { Listing } from "@/lib/listings";
 import { StayCard } from "./StayCard";
 
@@ -84,6 +85,21 @@ export function FoodTeaser() {
           <Link href="/food" className="mt-6 inline-flex min-h-11 items-center rounded-pill bg-primary px-6 font-semibold text-primary-foreground transition hover:bg-primary/90">{t("Explore local food")}</Link>
         </div>
       </Reveal>
+    </section>
+  );
+}
+
+/** The guides are in English, so their names stay as they are in every language. */
+export function GuidesSection() {
+  const t = getT();
+  return (
+    <section id="guides" className="container-page scroll-mt-20 pb-20 md:pb-28">
+      <SectionHeading eyebrow={t("Plan your trip")} title={t("Travel guides")} body={t("How to get here, when to come and what to do.")} />
+      <ul lang="en-IN" className="grid gap-4 sm:grid-cols-2">
+        {guides.map((g) => (
+          <li key={g.slug}><Link href={guidePath(g)} className="flex min-h-14 items-center justify-between gap-3 rounded-card border border-border bg-surface px-5 py-4 font-semibold shadow-card transition hover:bg-surface-muted">{g.title}<span aria-hidden>→</span></Link></li>
+        ))}
+      </ul>
     </section>
   );
 }
