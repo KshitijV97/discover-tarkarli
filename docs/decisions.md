@@ -198,3 +198,20 @@ The owner wants the site to rank in search and be named by AI assistants. Decisi
 Rejected: an SEO plugin or paid service (a few pure functions do it, with tests); generated pages for every keyword (thin pages harm the whole site); star ratings in the facts (we collect none, and inventing them breaks Google's rules); Partners' phone numbers in the facts (they would bypass the counted buttons and be easy to harvest).
 
 Costs accepted: guides need checking each season; `/llms.txt` is a young convention that not every assistant reads; AI companies may use the public text for training unless the owner blocks that in Cloudflare; Marathi and Hindi pages stay invisible to search until they have their own addresses (ADR 036). Ranking also depends on things code cannot do, such as real photos, reviews, a Google Business Profile and links from other sites.
+
+### 042 · Room sync: free calendar links first, a channel manager later, for every stay (2026-12-30)
+Stays also sell on travel portals, and a room sold twice costs a guest their holiday. The owner asked for sync that works for all Partners, which lifts ADR 031's deferral of "OTA calendar sync" for plan 18 S1 to S8.
+
+Decision: every Partner of type stay gets a room calendar in the console, even if guests cannot book it online. Free calendar links (iCal) connect Airbnb, Booking.com and Agoda. MakeMyTrip and Goibibo have no free link we could confirm, so they wait for a paid channel manager, paid by each Partner, once a vendor confirms in writing that it connects them and offers an API (O-24).
+
+**How it stays safe.** Portal stays and hand-blocked dates go in their own table, not in `bookings`, which needs a guest's name and phone. A trigger refuses a booking over a blocked night, with a lock per room so two at once cannot both succeed. A portal's stay is stored even over our booking, because it has already happened, and staff are told. A doubtful download changes nothing. A room is freed only after two good reads agree. Dates a portal may only be repeating are never sent back out, so a cancelled booking cannot stay blocked in a loop.
+
+**Which room is sold.** All rooms sell everywhere, and the site gives out rooms that are not on a portal first.
+
+**A plan in its own file.** This is an exception to ADR 026, which keeps planning in the roadmap. The slices will be built by a smaller coding model that needs exact files, tests and stop conditions, and the hard parts come with tested code to copy. The code file is deleted once it is in the repo.
+
+Rejected: starting with a channel manager (a monthly bill before any Partner has shown it is worth it); storing portal stays as bookings (invented guest details, wrong totals and messages); keeping some rooms only for portals (rooms stand empty); a general calendar library (it skips entries it cannot read, and a skipped entry looks like a cancelled stay); reading portals' extranets by robot (against their terms, and it breaks often).
+
+Costs accepted: calendar links are slow, about every 3 hours on Airbnb, so a room can still be sold twice in between; a cancelled portal stay frees our room 15 to 30 minutes later; on portals that use the same words for guests and closed dates, a person must sometimes say which it is; what portals send is partly known only from other developers until real files are checked (O-23).
+
+Sources, found by search on 2026-12-30, not all could be opened: [Airbnb on calendar sync](https://www.airbnb.com/help/article/99), [Agoda Homes on calendar sync](https://agodahomeshelp.zendesk.com/hc/en-us/articles/115006604248-How-do-I-sync-Agoda-calendar-with-other-websites-), Booking.com's changing ids as reported in [Innkeep](https://github.com/jetaix/Innkeep/pull/134) and [doorstep](https://github.com/Giginoparrucca/doorstep/pull/41), Channex on [bookings](https://docs.channex.io/api-v.1-documentation/bookings-collection), [availability](https://docs.channex.io/api-v.1-documentation/ari) and [limits](https://docs.channex.io/api-v.1-documentation/rate-limits), [Cloud Scheduler pricing](https://cloud.google.com/scheduler/pricing).

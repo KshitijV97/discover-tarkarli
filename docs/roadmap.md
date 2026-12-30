@@ -4,7 +4,7 @@ The one place for **what is built, what is in flight and what is planned**. Beha
 
 Backlog as GitHub issues: **[#47 START HERE](https://github.com/KshitijV97/discover-tarkarli/issues/47)** (labels `plan`, `owner-decision`, `owner-action`, `blocked`, `p1-next`, `p2-soon`, `p3-later`; deferred plans are `p3-later`). This file is the source of truth for scope and slice status; the issues are the to-do view.
 
-> The detailed PRDs, designs and legal notes that used to sit in `docs/plans/` and the one-doc-per-idea files were folded into this page on 2026-12-07. Nothing was lost: read an old file with `git show b9021ab:docs/plans/NN-<name>.md` (or `b9021ab:docs/<name>.md`). Before building a planned item, recover its old PRD and refine it into the slice list below.
+> The detailed PRDs, designs and legal notes that used to sit in `docs/plans/` and the one-doc-per-idea files were folded into this page on 2026-12-07. Nothing was lost: read an old file with `git show b9021ab:docs/plans/NN-<name>.md` (or `b9021ab:docs/<name>.md`). Before building a planned item, recover its old PRD and refine it into the slice list below. One plan has its own file, because it is written for a smaller coding model to follow step by step: [plan 18](plans/18-room-sync.md) (ADR 042).
 
 ## Direction
 discovertarkarli.com is a destination marketplace for stays, food and experiences on the Tarkarli / Malvan coast, with local businesses as **Partners**. Golden Tide Retreat is Partner #1. See [vision.md](vision.md), [GLOSSARY.md](../GLOSSARY.md), ADRs 018, 019 and 031 in [decisions.md](decisions.md).
@@ -32,7 +32,7 @@ discovertarkarli.com is a destination marketplace for stays, food and experience
 - **Performance quick wins:** fonts served from the repo's own packages, cheaper hero preload, per-request settings dedupe.
 
 ## Owner actions (not code)
-Tracked in [owner-checklist.md](owner-checklist.md): the order to do them in, the actions O-1 to O-22, the decisions waiting, and the Razorpay and hosting steps. Most open ones are also GitHub issues; where they differ, the checklist is right.
+Tracked in [owner-checklist.md](owner-checklist.md): the order to do them in, the actions O-1 to O-24, the decisions waiting, and the Razorpay and hosting steps. Most open ones are also GitHub issues; where they differ, the checklist is right.
 
 ## What comes next
 The order of work from 24 December 2026. Steps 1 to 3 follow decisions already made. Step 4 is a **proposal**: the owner decides it at the review ([#84](https://github.com/KshitijV97/discover-tarkarli/issues/84)), and nothing in it starts before its condition is met.
@@ -93,7 +93,7 @@ The owner moved the date from 22 March 2027 to Christmas on 2026-12-22. The scop
 
 **What to measure once it is live:** Golden Tide bookings made on the site, and room-nights sold through travel agents; enquiries per pilot Partner per month (target 20 to 30, checked with the Partner); listing views that lead to a tap.
 
-**Deferred** until the owner reviews the focus after Christmas: plan 05 (offline PWA), plan 09 (site builder), plan 12 S2 onwards (MCP server), à la carte ordering, produce shop, OTA calendar sync, other destinations, and Razorpay Route or any split payments. Also waiting, because they do not pass the test: plans 10, 14 and 15, the rest of plan 04, feature flags, the on-site AI assistant and SaaS billing. **Exceptions:** plan 16 S1 to S4 (ADR 037) and plan 17 S1 (ADR 038).
+**Deferred** until the owner reviews the focus after Christmas: plan 05 (offline PWA), plan 09 (site builder), plan 12 S2 onwards (MCP server), à la carte ordering, produce shop, other destinations, and Razorpay Route or any split payments. Also waiting, because they do not pass the test: plans 10, 14 and 15, the rest of plan 04, feature flags, the on-site AI assistant and SaaS billing. **Exceptions:** plan 16 S1 to S4 (ADR 037), plan 17 S1 (ADR 038) and plan 18 S1 to S8 (ADR 042).
 
 ## Platform and marketplace plans
 Every slice must be finishable alone in one session and proved by tests with `TC-<FEATURE>-<NN>` ids. A plan is **Draft** (open questions remain, do not implement), **Ready** (agents may start), **In progress** or **Deferred** (do not start until the owner lifts it). Slice states: `todo`, `doing`, `in review`, `done`, `blocked: <reason>`.
@@ -117,6 +117,7 @@ Every slice must be finishable alone in one session and proved by tests with `TC
 | 15 | **Journey analytics** (F-JNY, ADR 025) | Draft | S1 to S3 none; S5 needs 02 | S1 step catalog, `journey_events`, `track()`, `POST /api/track`; S2 server-side steps; S3 browser beacon; S4 daily roll-up, 90-day retention, Owner funnel page; S5 Partner funnel; S6 optional forwarder to a hosted tool. |
 | 16 | **WhatsApp agent** (F-WAA, ADR 037) | Ready for S1 to S4; S5 to S7 wait | S1 to S4 01; S7 needs 06 S4 | S1 receive messages: webhook with signature check, no duplicates, saved chats `done`; S2 monthly allowance: count, remind at 950, stop at 1,000 `done`; S3 staff chat screen in `/admin`, with Telegram alerts `todo`; S4 agent drafts that staff approve `todo`; S5 automatic replies on availability and price `todo`, starts when the drafts prove reliable; S6 other services from published Listings `blocked: O-19`; S7 Partners' own numbers `blocked: O-20`. [Details](#plan-16-whatsapp-agent). |
 | 17 | **Travel agent bookings** (F-AGT, ADR 038) | S1 in progress; S2 to S4 Draft | S1 O-21; S2 to S4 need the first agent bookings | S1 sell by hand: call list, rate card, first calls `doing`; S2 agent code on a booking in `/admin` `todo`; S3 what each agent is owed, and mark it paid `todo`; S4 a booking link per agent `todo`. [Details](#plan-17-travel-agent-bookings). |
+| 18 | **Room sync with travel portals** (F-CHN, ADR 042) | S1 to S7 Ready; S8 waits for the owner; S9 to S12 blocked | 01 | S1 room calendar in the database `todo`; S2 reading and comparing calendar files `todo`; S3 server functions, portal rooms sold last `todo`; S4 calendar page `todo`; S5 our links and the 15-minute sync `todo`; S6 connect screens `todo`; S7 alerts and the platform's sync page `todo`; S8 go live `blocked: O-23`; S9 to S12 channel manager for MakeMyTrip and Goibibo `blocked: O-24`. [Details](#plan-18-room-sync). |
 
 ### Plan 16: WhatsApp agent
 Guests message one Discover Tarkarli number and get answers based on live availability. The decisions and reasons are in ADR 037.
@@ -148,6 +149,11 @@ Travel agents in Mumbai, Pune and nearby cities already sell Tarkarli trips and 
 
 **Where the working files are.** Agent names, phone numbers, rates and the sales plan stay in the owner's private documents, because this repository is public. Never copy them here.
 
+### Plan 18: Room sync
+Any stay on the Platform keeps a room calendar in `/console`. Free calendar links keep it in step with Airbnb, Booking.com and Agoda. MakeMyTrip and Goibibo follow through a paid channel manager, once a vendor confirms it in writing. The decision and reasons are in ADR 042.
+
+**The full plan is in [plans/18-room-sync.md](plans/18-room-sync.md)**, with tested code to copy in [plans/18-room-sync-code.md](plans/18-room-sync-code.md). Slice states are kept only in the table above. S1 to S4 also give staff a way to block dates for a phone or agent booking.
+
 ### Rules for every slice
 - **Isolation is a regression group.** All `TC-TEN-*` cases stay green. A slice that adds a Partner-owned table adds it to the isolation suite in the same change, or the meta-test fails.
 - **Golden Tide must keep working.** It is the canary; the existing tests are the guard.
@@ -166,7 +172,7 @@ Each was a full design doc; recover it from git (see top) before starting. Check
 | **Refunds and GST invoice PDF** | Razorpay refund API on cancel; `InvoiceProvider`, numbering series, SAC codes. | admin (done) |
 | **Phone OTP sign-in** (F-OTP) | India phone OTP next to Google. Parked: wanted only if free, and SMS in India is not (ADR 029). | a free channel |
 | **À la carte ordering and room bill** (F-ALC, F-FOLIO) | In-stay ordering, one room bill, self checkout; shared by the produce shop. | admin |
-| **Room types and channel sync** (F-RTYPE) | Types for guests are built (`rooms.room_type`, set in `/admin/rooms`). Next: assign the physical room inside the transaction, so two guests after the last rooms of a type never need a retry; iCal first, then a channel manager for OTAs. | tenancy |
+| **Room types and channel sync** (F-RTYPE) | Types for guests are built (`rooms.room_type`, set in `/admin/rooms`). Next: assign the physical room inside the transaction, so two guests after the last rooms of a type never need a retry. Channel sync is now [plan 18](#plan-18-room-sync). | tenancy |
 | **Third-party activities** (F-ACT) | Operators list parasailing, scuba, kayaking and so on as configurable offers; guests add them to a stay; operator owns price, slots, waiver. A type is data, not code. | tenancy, flags |
 | **Feature flags** | Module registry, `isFeatureOn()`, tenant `/admin/features`, platform console. | tenancy, admin |
 | **Guided walkthroughs and AI assistant** (F-TOUR, F-ASSIST) | Skippable guest and admin tours; assistant for FAQ, availability, quote, booking lookup, owner handoff, per-tenant token budget. Both are flag modules. The WhatsApp assistant is plan 16. | flags, tenancy |
