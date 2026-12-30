@@ -336,7 +336,7 @@ Run after every deploy. Cases are marked **S** below; this is the checklist:
 | TC-ENQ-06 | `usage_events` has no column for an IP, user agent or visitor id, and a stored row contains neither (integration) | S |
 | TC-ENQ-07 | Suspended Partners, draft listings, unknown slugs and unknown channels return 404 and record nothing (integration) | S |
 | TC-ENQ-09 | Daily totals are per Partner, Indian day and kind; today is left out; running twice changes nothing; missed days are filled in (integration) | S |
-| TC-ENQ-10 | On iOS Safari and Android Chrome the WhatsApp button opens the app as fast as a direct link; also try the call link before wiring it into the Call buttons (manual) | R |
+| TC-ENQ-10 | On iOS Safari and Android Chrome the WhatsApp button opens the app as fast as a direct link, and the Call button opens the phone with the number filled in (manual) | R |
 | TC-ENQ-11 | Opening a listing page counts one view; a reload within 10 minutes adds none; views and taps count separately (integration) | S |
 | TC-ENQ-12 | Crawlers, other websites and hidden or unknown listings add no view; one address is capped without using up its taps (integration) | S |
 | TC-ENQ-13 | Single events go after 13 months and their totals stay; the daily job covers every Partner; a failure there or in the other jobs does not stop the rest (integration) | S |
@@ -455,7 +455,7 @@ Run with `npm run e2e:sanity` (S, required to merge) and `npm run e2e` (all). Th
 | TC-E2E-29 | Every admin page renders for an admin | N |
 | TC-E2E-30 | Every Partner stay page loads | N |
 | TC-E2E-31 | WhatsApp tap redirects to wa.me and is counted once; bots are not counted | N |
-| TC-E2E-32 | Call tap redirects to `tel:` | N |
+| TC-E2E-32 | The Call buttons on a card and a listing page use the counted link; a tap redirects to `tel:` and is counted | N |
 | TC-E2E-33 | Tap links are not an open redirect | N |
 | TC-E2E-34 | Admin hides a Partner (stay page and tap links 404) and lists it again | N |
 | TC-E2E-35 | Unknown pages 404; robots.txt served | N |

@@ -7,8 +7,9 @@ import { E2E_CRON_SECRET, signInAs, withDb } from "./support";
 const DADA = "dada-vengurlekars-beach-house";
 const BROWSER_UA = "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Mobile Safari/537.36";
 
-const taps = async () =>
-  (await withDb((sql) => sql`select count(*)::int as n from usage_events where partner_id = '00000000-0000-4000-8000-000000000002'`))[0].n as number;
+const taps = async (channel: "whatsapp" | "call") =>
+  (await withDb((sql) => sql`select count(*)::int as n from usage_events
+    where partner_id = '00000000-0000-4000-8000-000000000002' and meter = 'enquiry_click' and channel = ${channel}`))[0].n as number;
 
 test("TC-E2E-30 every Partner stay page loads", async ({ page }) => {
   for (const slug of ["golden-tide-retreat", DADA, "hotel-vedansh"]) {
@@ -40,20 +41,30 @@ test("TC-UI-13 buttons on the stay cards fit on one line @mobile", async ({ page
 });
 
 test("TC-E2E-31 a WhatsApp tap redirects to wa.me and is counted once", async ({ request }) => {
-  const before = await taps();
+  const before = await taps("whatsapp");
   const res = await request.get(`/go/wa/${DADA}?src=detail`, { maxRedirects: 0, headers: { "user-agent": BROWSER_UA, "x-forwarded-for": "203.0.113.31" } });
   expect(res.status()).toBe(302);
   expect(res.headers()["location"]).toMatch(/^https:\/\/wa\.me\//);
-  await expect.poll(taps).toBe(before + 1);
+  await expect.poll(() => taps("whatsapp")).toBe(before + 1);
   // A bot, or a HEAD request, is redirected but not counted.
   await request.get(`/go/wa/${DADA}`, { maxRedirects: 0, headers: { "user-agent": "Googlebot/2.1", "x-forwarded-for": "203.0.113.32" } });
-  expect(await taps()).toBe(before + 1);
+  expect(await taps("whatsapp")).toBe(before + 1);
 });
 
-test("TC-E2E-32 a call tap redirects to tel:", async ({ request }) => {
-  const res = await request.get(`/go/call/${DADA}`, { maxRedirects: 0, headers: { "user-agent": BROWSER_UA, "x-forwarded-for": "203.0.113.33" } });
+test("TC-E2E-32 the Call buttons use the counted link, which opens the phone", async ({ page, request }) => {
+  await page.goto("/");
+  const card = page.locator("article").filter({ has: page.getByRole("heading", { name: "Dada Vengurlekar's Beach House" }) });
+  await expect(card.getByRole("link", { name: "Call", exact: true })).toHaveAttribute("href", `/go/call/${DADA}?src=card`);
+
+  await page.goto(`/stays/${DADA}`);
+  const button = page.locator("article").getByRole("link", { name: "Call", exact: true });
+  await expect(button).toHaveAttribute("href", `/go/call/${DADA}?src=detail`);
+
+  const before = await taps("call");
+  const res = await request.get((await button.getAttribute("href"))!, { maxRedirects: 0, headers: { "user-agent": BROWSER_UA, "x-forwarded-for": "203.0.113.33" } });
   expect(res.status()).toBe(302);
   expect(res.headers()["location"]).toMatch(/^tel:\+?\d+/);
+  await expect.poll(() => taps("call")).toBe(before + 1);
 });
 
 test("TC-E2E-33 tap links cannot be used as an open redirect", async ({ request }) => {

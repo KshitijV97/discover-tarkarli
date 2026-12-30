@@ -11,7 +11,7 @@ flowchart TD
   B -->|button on a stay's card| D
   C --> D{How to reach them?}
   D -->|WhatsApp| E[Tap is counted, WhatsApp opens with a first message written]
-  D -->|Call| F[Phone opens, not counted today]
+  D -->|Call| F[Tap is counted, phone opens with the number filled in]
   D -->|Maps| G[Google Maps opens]
   D -->|Book online, Golden Tide only| H[Go to booking]
   E --> I[Guest and business arrange the rest directly]

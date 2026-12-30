@@ -24,12 +24,12 @@ export function StayImage({ listing, w = 900, className = "" }: { listing: Listi
 export function StayCard({ listing }: { listing: Listing }) {
   const t = getT();
   const facts = [roomsLabel(listing.roomCount), acLabel(listing.ac)].filter(Boolean) as string[];
-  // Only offer WhatsApp when a number exists; the tap goes through our tracked link (plan 13).
+  // Only offer a button when its number exists; the taps go through our tracked links (plan 13).
   const hasWa = whatsappLink(listing.phoneWhatsapp, enquiryText(listing.title, listing.partnerType)) !== null;
   const wa = hasWa ? trackedLink("whatsapp", listing.partnerSlug, "card") : null;
-  const tel = telLink(listing.phoneCall);
+  const call = telLink(listing.phoneCall) ? trackedLink("call", listing.partnerSlug, "card") : null;
   const btn = "inline-flex items-center justify-center whitespace-nowrap rounded-pill px-4 font-semibold transition";
-  const pairs = listing.bookPath ? !!wa : !!tel; // is there a button to sit beside Details?
+  const pairs = listing.bookPath ? !!wa : !!call; // is there a button to sit beside Details?
   return (
     <article className="flex h-full flex-col overflow-hidden rounded-card border border-border bg-surface shadow-card">
       <Link href={listingPath(listing)} className="block aspect-[4/3] overflow-hidden" aria-label={`${listing.title}: details`}>
@@ -49,7 +49,7 @@ export function StayCard({ listing }: { listing: Listing }) {
         <div className="mt-3 grid grid-cols-2 gap-3">
           {listing.bookPath && <Link href={listing.bookPath} className={`${btn} col-span-2 min-h-12 bg-accent text-base text-accent-foreground hover:bg-accent/90`}>{t("Book online")}</Link>}
           {wa && <WhatsAppLink href={wa} className={`${btn} ${listing.bookPath ? "min-h-11 text-sm" : "col-span-2 min-h-12 text-base"}`} />}
-          {tel && !listing.bookPath && <a href={tel} className={`${btn} min-h-11 border border-border text-sm hover:bg-surface-muted`}>{t("Call")}</a>}
+          {call && !listing.bookPath && <a href={call} rel="nofollow" className={`${btn} min-h-11 border border-border text-sm hover:bg-surface-muted`}>{t("Call")}</a>}
           <Link href={listingPath(listing)} className={`${btn} min-h-11 border border-border text-sm hover:bg-surface-muted ${pairs ? "" : "col-span-2"}`}>{t("Details")}</Link>
         </div>
       </div>
