@@ -15,14 +15,16 @@ locals {
     "sts.googleapis.com",
   ])
   placeholder = "us-docker.pkg.dev/cloudrun/container/hello" # until the first deploy
-  settings = {
+  # Account email (invites, application news) is on only when a sender address is set.
+  email = var.email_from == "" ? {} : { EMAIL_PROVIDER = "resend", EMAIL_FROM = var.email_from }
+  settings = merge(local.email, {
     AUTH_URL             = var.site_url
     NEXT_PUBLIC_SITE_URL = var.site_url
     DATABASE_POOL_MAX    = tostring(var.database_pool_max)
     ADMIN_EMAILS         = var.admin_emails
     AUTH_GOOGLE_ID       = var.google_client_id
     SUPABASE_URL         = var.supabase_url
-  }
+  })
 }
 
 data "google_project" "this" {}

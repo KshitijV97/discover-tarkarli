@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { normalizePhone } from "@/lib/booking/rules";
 
 /** Inviting people from the console (pure): form rules and the message that carries the setup link. */
 
@@ -37,5 +38,6 @@ export function inviteMessage(i: InviteMessageInput): { subject: string; text: s
   return { subject: `Your access to ${i.place} on Discover Tarkarli`, text: lines.join("\n") };
 }
 
-/** WhatsApp share link with no number: the sender picks the chat. */
-export const shareOnWhatsApp = (text: string) => `https://wa.me/?text=${encodeURIComponent(text)}`;
+/** WhatsApp link that opens the person's chat with the message typed in. Without a usable number, the sender picks the chat. */
+export const shareOnWhatsApp = (text: string, phone = "") =>
+  `https://wa.me/${normalizePhone(phone)?.slice(1) ?? ""}?text=${encodeURIComponent(text)}`;

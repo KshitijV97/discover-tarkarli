@@ -207,6 +207,8 @@ test("TC-E2E-49 a platform admin invites someone from the site, and removes them
   const link = (await page.getByTestId("invite-link").textContent())!;
   expect(link).toMatch(/\/setup\/[\w-]{40,}$/);
   await expect(page.getByRole("link", { name: "Share on WhatsApp" })).toHaveAttribute("href", /^https:\/\/wa\.me\/\?text=/);
+  await page.getByLabel("WhatsApp number (optional)").fill("98765 43210");
+  await expect(page.getByRole("link", { name: "Send on WhatsApp" })).toHaveAttribute("href", /^https:\/\/wa\.me\/919876543210\?text=/);
 
   // The invited person, in their own browser, sets up and signs in.
   const theirs = await browser.newContext();
