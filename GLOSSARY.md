@@ -48,6 +48,25 @@ _Avoid_: Lead
 The AI that answers guests' WhatsApp messages from live availability and Listings, and hands over to staff. Planned (ADR 037).
 _Avoid_: Chatbot, assistant (the on-site one)
 
+**Travel portal**:
+An outside site that sells rooms for a stay, such as Airbnb, Booking.com, Agoda, MakeMyTrip or Goibibo.
+_Avoid_: OTA (in product language), channel, platform
+
+**Calendar link**:
+A private web address that lists the nights one room is taken. The Platform and a Travel portal read each other's (ADR 042).
+_Avoid_: iCal (on screens), feed
+
+**Blocked dates**:
+Nights a room is taken without a booking on the Platform: a phone or agent booking, repairs, or a stay sold on a Travel portal.
+_Avoid_: Hold (an unpaid booking that expires)
+
+**Clash**:
+The same room sold twice for the same night, once here and once on a Travel portal. People solve it; the Platform only tells them.
+_Avoid_: Conflict (used for payments)
+
+**Channel manager**:
+A paid service connected directly to many Travel portals. The only way found to reach MakeMyTrip and Goibibo.
+
 **Trip plan**:
 A traveller's shortlist of Listings and Places of interest across several Partners. It has no combined payment; each booking is with one Partner.
 _Avoid_: Cart, basket, itinerary

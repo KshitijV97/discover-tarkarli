@@ -21,6 +21,8 @@ One line per doc. A new doc needs a row here, a row in the matrix and a link fro
 | [README.md](README.md) | Index of the docs folder |
 | [vision.md](vision.md) | Product direction, how it earns, what is decided |
 | [roadmap.md](roadmap.md) | Built, in flight and planned work |
+| [18-room-sync.md](plans/18-room-sync.md) | Plan 18 in full: syncing rooms with travel portals, slice by slice |
+| [18-room-sync-code.md](plans/18-room-sync-code.md) | Tested code to copy for plan 18. Deleted once S5 is merged |
 | [owner-checklist.md](owner-checklist.md) | Accounts, decisions and content only the owner can supply |
 | [architecture.md](architecture.md) | Layers, module map, key flows, Partner isolation, extension points |
 | [api.md](api.md) | HTTP endpoints, webhooks, cron |
@@ -70,6 +72,8 @@ A path ending in `/` covers everything below it. When several paths match a file
 | 7. Operations | [runbook.md](runbook.md) | `infra/gcp/main.tf`, `scripts/run-daily.mjs`, `scripts/smoke.mjs`, `src/app/api/cron/`, `src/lib/server/daily-jobs.ts`, `src/lib/server/cron.ts` |
 | 8. Future work (`roadmap`) | [roadmap.md](roadmap.md) | none: updated when a slice changes state |
 | 8. Future work | [owner-checklist.md](owner-checklist.md) | none: updated when an owner action changes state |
+| 8. Future work | [18-room-sync.md](plans/18-room-sync.md) | none: updated when a slice shows the plan is wrong |
+| 8. Future work | [18-room-sync-code.md](plans/18-room-sync-code.md) | none: copied into the code, then deleted |
 
 ## Open mismatches
 Where a doc or the site's own text disagrees with the code, and fixing it needs a decision. Fixed ones are removed, and none are open now. The gaps themselves are in the roadmap's [technical debt](roadmap.md#technical-debt).

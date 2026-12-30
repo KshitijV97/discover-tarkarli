@@ -6,7 +6,8 @@ Start at [../AGENTS.md](../AGENTS.md) (rules, invariants, commands). Vocabulary:
 |---|---|
 | [MANIFEST.md](MANIFEST.md) | Which source files govern which doc. Read it before changing code |
 | [vision.md](vision.md) | The direction: what the product is for, how it earns, and what is decided |
-| [roadmap.md](roadmap.md) | **What is built, in flight and planned**, including every plan's slices. The only planning doc |
+| [roadmap.md](roadmap.md) | **What is built, in flight and planned**, including every plan's slices. Start here for anything planned |
+| [plans/18-room-sync.md](plans/18-room-sync.md) | Plan 18 in full: room sync with Airbnb, Booking.com, Agoda and later MakeMyTrip and Goibibo. Its code to copy is in [plans/18-room-sync-code.md](plans/18-room-sync-code.md) |
 | [owner-checklist.md](owner-checklist.md) | What only the owner can do or decide: tax, accounts, the hosting move, pilots, content |
 | [architecture.md](architecture.md) | Layers, module map, request flows, Partner isolation, extension points |
 | [functional.md](functional.md) | What the product does, feature by feature, with links to the rules |
@@ -29,4 +30,4 @@ Start at [../AGENTS.md](../AGENTS.md) (rules, invariants, commands). Vocabulary:
 | [release-process.md](release-process.md) | How work ships: branch, PR, owner merges, deploy, rollback |
 | [decisions.md](decisions.md) | Architecture decision log (ADRs). Add new ones at the bottom |
 
-**Keep these docs current:** any change to behaviour, schema, settings, env vars or endpoints updates the relevant doc in the same change. Planned work lives only in [roadmap.md](roadmap.md); do not start a new doc per idea.
+**Keep these docs current:** any change to behaviour, schema, settings, env vars or endpoints updates the relevant doc in the same change. Planned work lives in [roadmap.md](roadmap.md); do not start a new doc per idea. Plan 18 is the one exception (ADR 042).

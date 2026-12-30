@@ -45,6 +45,8 @@ Only these hold up current work. Questions for plans that have not started sit i
 | O-20 | **Register as a Meta Tech Provider**, so Partners can connect their own numbers and pay Meta themselves. Check that India is supported for keeping the phone app on the same number. | Plan 16 S7 | todo, not urgent |
 | O-21 | **Sell rooms through travel agents** ([steps](#travel-agent-sales)). | Plan 17 S1 | doing: call list and rate card drafted |
 | O-22 | **Search and AI visibility** ([steps](runbook.md#search-and-ai-visibility)): check Cloudflare's rules for AI crawlers, and submit the sitemap to Google and Bing. | Being found in search and by AI assistants | todo |
+| O-23 | **Save real calendar files from the portals** ([steps](#portal-calendar-files)). Needs a Golden Tide listing on each portal. | Plan 18 S8. Building S1 to S7 does not wait for it | todo |
+| O-24 | **Channel manager answers in writing.** Ask the [four questions](plans/18-room-sync.md#paid-part-the-channel-manager) of Channex and one or two Indian vendors, then choose or drop it. | Plan 18 S9 to S12 (MakeMyTrip, Goibibo) | todo |
 
 ## Account email
 
@@ -91,6 +93,15 @@ From Tuesday 5 January 2027:
 - [ ] 7. In late February, offer summer holiday dates to the agents who replied.
 
 Send from the business account, never a personal address. An agent may draft and send these emails only after the owner approves each batch.
+
+## Portal calendar files
+For O-23. It shows what each portal really sends, which nobody outside can check for us. Do it for Airbnb, Booking.com and Agoda, whichever you have.
+
+1. On the portal, make sure one room has a real or test booking, and one other date you closed by hand.
+2. Find the calendar link of that room ("export calendar"), open it in a browser and save the file. Save it again the next day.
+3. Write down which dates are the booking and which you closed yourself, and the menu words you used to get there.
+4. Put a link from another calendar into the portal ("import calendar"), wait until its dates show, then save the portal's own file once more. This shows whether the portal repeats dates it read from elsewhere.
+5. Keep the files in your private documents and show them to the agent when S8 starts. **Never put them, or the links, in this repository or a GitHub issue:** it is public, and anyone with a link can see when the room is taken.
 
 ## Razorpay onboarding
 
