@@ -21,6 +21,8 @@ const checks = [
   ["cron is protected without the secret", "/api/cron/daily", (r) => r.status === 401 || r.status === 503],
   ["TC-AUTH-03 /admin redirects when signed out", "/admin",
     (r) => [302, 303, 307, 308].includes(r.status) && /signin/.test(r.headers.get("location") || "")],
+  ["TC-SEO-06 the sitemap lists the guides", "/sitemap.xml", async (r) => r.status === 200 && (await r.text()).includes("/guides/")],
+  ["TC-SEO-06 the booking page loads", "/book", (r) => r.status === 200],
   ["unknown page returns 404", "/this-page-does-not-exist", (r) => r.status === 404],
 ];
 

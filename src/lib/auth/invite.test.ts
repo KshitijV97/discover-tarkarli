@@ -29,6 +29,9 @@ describe("inviteMessage", () => {
   it("TC-STF-51 the WhatsApp share link keeps the whole message", () => {
     const { text } = inviteMessage({ ...base, google: false });
     expect(new URL(shareOnWhatsApp(text)).searchParams.get("text")).toBe(text);
+    // TC-STF-59: with a number it opens that person's chat; a bad number falls back to choosing the chat.
+    expect(shareOnWhatsApp(text, "98765 43210")).toMatch(/^https:\/\/wa\.me\/919876543210\?text=/);
+    expect(shareOnWhatsApp(text, "12")).toBe(shareOnWhatsApp(text));
   });
 });
 

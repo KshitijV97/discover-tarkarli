@@ -174,6 +174,8 @@ test("TC-UI-10 the policy stays readable while Golden Tide is hidden, because ex
   await setStatus("suspended");
   try {
     expect((await request.get("/stays/golden-tide-retreat")).status()).toBe(404);
+    // The footer links here from every page, so it must not be a dead link.
+    expect(await (await request.get("/travel-agents")).text()).toContain("Agent bookings are paused");
     expect((await request.get("/stays/golden-tide-retreat/policies")).status()).toBe(200);
   } finally {
     await setStatus("active");

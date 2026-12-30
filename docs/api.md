@@ -7,6 +7,9 @@ All JSON. Errors: `{ error: string, code?: string, details?: string[] }` with st
 |---|---|---|---|
 | GET | `/go/wa/:partnerSlug`, `/go/call/:partnerSlug` | `?src=card\|detail` | 302 to the listing's `wa.me` or `tel:` link after counting the tap (never blocks); 404 if the listing is not public. Destination comes from the listing only. Disallowed in `robots.txt` |
 | POST | `/api/views/:partnerSlug` | — | 204 after counting one view of the listing's page (bots, other websites and repeats within 10 minutes are not counted); 404 if the listing is not public. Sent by the page itself |
+| GET | `/sitemap.xml` | — | Every public page, with hidden Partners left out |
+| GET | `/robots.txt` | — | Crawling rules and the sitemap's address |
+| GET | `/llms.txt` | — | Plain-text summary for AI assistants: published listings and guides, no phone numbers. Cached for an hour |
 | GET | `/api/availability` | `?checkIn=YYYY-MM-DD&checkOut=YYYY-MM-DD` | `{ availableRoomIds: string[] }` |
 | GET | `/api/availability/calendar` | `?from&to` (≤ 120 nights) | `{ total, free: { [date]: number } }` |
 | POST | `/api/bookings` | `{ checkIn, checkOut, rooms: [{roomId, guests}], meals: [{date, mealType, quantity}], guest: {name, phone, email} }` | 201 `{ reference, paymentRequired, manageUrl }` |

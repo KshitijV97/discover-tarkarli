@@ -78,6 +78,14 @@ Run after every deploy. Cases are marked **S** below; this is the checklist:
 | TC-UI-10 | Policy outlives the listing | Hide Golden Tide at `/admin/partners`; open its stay page and its policy page; list it again | Stay page is 404; policy page still loads, because existing bookings link to it | R | e2e |
 | TC-UI-12 | Privacy policy | Open `/privacy`; then follow the link from the footer, the sign-in page, the guest details step and the Partner application | Page loads signed out, has a Google sign-in section and a contact email, and does not scroll sideways on a phone | N | e2e |
 | TC-UI-14 | Language | Set the phone or browser to Marathi, then Hindi, then French; open the site; switch language from the menu; come back later | Opens in Marathi, Hindi, then English. The switch works at once, keeps a booking being filled in, and is remembered. Text reads naturally and is not cut off | N | unit (TC-I18N-01 to 04), e2e (TC-E2E-58 to 60) |
+| TC-SEO-01 | Facts for search engines | Run a stay page, a guide and the home page through Google's Rich Results Test | No errors; the facts match what the page shows; no Partner phone number | R | unit, e2e |
+| TC-SEO-02 | Listing text is safe | A listing whose text contains `</script>` | The text cannot leave the facts block | S | unit |
+| TC-SEO-03 | Titles and descriptions | View a listing's page source | Title says what it is and where; description is at most 160 characters | N | unit |
+| TC-SEO-04 | Sitemap follows the switch | Hide Golden Tide at `/admin/partners`; open `/sitemap.xml`; list it again | Its pages are gone, then back | R | unit |
+| TC-SEO-05 | `/llms.txt` | Open it | Stays and guides with links; no phone numbers | N | unit, e2e |
+| TC-SEO-06 | After a deploy | `npm run smoke -- <site>` | The sitemap and `/book` load | S | smoke |
+| TC-SEO-07 | AI crawlers are let in on the live site | Open `https://discovertarkarli.com/robots.txt` | Only our rules and the sitemap line. A block "managed by Cloudflare" that disallows AI bots must be switched off ([runbook](runbook.md#search-and-ai-visibility)) | R | manual |
+| TC-GDE-01 | Guides are complete | — | Each has a short answer, three questions, sources and a date | N | unit |
 | TC-UI-07 | Theme tokens only | `grep -rE "#[0-9a-fA-F]{6}\|bg-(red\|blue\|green\|gray)-" src/components src/app` | No matches (theme tokens only) | R | unit (lint) |
 
 ### F-AVL · Availability
@@ -196,6 +204,7 @@ Run after every deploy. Cases are marked **S** below; this is the checklist:
 | TC-AUTH-10 | Fingerprint on a real phone and laptop | Signed in as staff, `/account` → Fingerprint or face sign-in → Use fingerprint or face on this device; sign out; Sign in with fingerprint or face. Repeat in Safari and Chrome | The device asks for the fingerprint, face or screen lock, not a QR code; signed in without typing anything | S | manual |
 | TC-AUTH-11 | Partner scope | Sign in as Dada's owner | Only Dada's card on `/console`; `/admin` redirects to `/account?denied=1` | S | e2e |
 | TC-AUTH-12 | Invite from the site | As a platform admin, `/admin/team` → invite an email as Partner owner → Share on WhatsApp; open the link on a phone and set up | They land on `/console` with that Partner; Remove takes the access away on their next page | S | e2e |
+| TC-STF-59 | Invite on WhatsApp by number | At `/admin/team`, create an invite, type a mobile number, press **Send on WhatsApp** | That person's chat opens with the message typed in; the number is not saved | N | unit, e2e |
 | TC-AUTH-13 | Invited person uses Google | Invite a Gmail address, then `/signin` → Partner sign-in with Google with it | Lands on `/console` with the invited access | S | manual |
 | TC-ACC-01 | History | Book while signed in; open `/account` | Booking listed; link opens the manage page | N | e2e |
 
@@ -340,6 +349,8 @@ Run after every deploy. Cases are marked **S** below; this is the checklist:
 | TC-ENQ-11 | Opening a listing page counts one view; a reload within 10 minutes adds none; views and taps count separately (integration) | S |
 | TC-ENQ-12 | Crawlers, other websites and hidden or unknown listings add no view; one address is capped without using up its taps (integration) | S |
 | TC-ENQ-13 | Single events go after 13 months and their totals stay; the daily job covers every Partner; a failure there or in the other jobs does not stop the rest (integration) | S |
+| TC-ENQ-14 | The activity page fills quiet days with zero, compares with the period before and offers only 7, 30 or 90 days (unit) | N |
+| TC-ENQ-15 | Activity counts by Indian calendar day and for one Partner only (integration) | S |
 | TC-E2E-62 | Opening a listing counts one view and its owner sees it in the console (e2e, desktop and phone) | N |
 | TC-LST-17 | At 375 px the landing page shows three stay cards with 44 px buttons and no horizontal scroll (manual) | N |
 
@@ -476,6 +487,11 @@ Run with `npm run e2e:sanity` (S, required to merge) and `npm run e2e` (all). Th
 | TC-E2E-52 | Applying needs a sign-in; reviewing needs a platform admin | N |
 | TC-E2E-53 | A Partner without GST registration never shows or adds GST | N |
 | TC-E2E-61 | Notification settings offer no WhatsApp; the WhatsApp reply limit cannot pass 1,000 | N |
+| TC-E2E-63 | Every address in the sitemap opens, names itself as canonical and may be indexed; robots.txt points to the sitemap | N |
+| TC-E2E-64 | Golden Tide and the home page carry facts for search engines; `/llms.txt` lists the stays | N |
+| TC-E2E-65 | A visitor opens a guide from the home page and finds stays under it (desktop and phone) | N |
+| TC-E2E-66 | A travel agent opens `/travel-agents` from the footer and finds the rooms and contact links (desktop and phone) | N |
+| TC-E2E-67 | Staff see their Partner's activity for 7, 30 or 90 days; people from elsewhere are refused (desktop and phone) | N |
 
 ## Running a session
 1. Pick the suite. Record the build (`git rev-parse --short HEAD`) and the mode (A/B/C).

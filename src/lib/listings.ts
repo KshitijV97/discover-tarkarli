@@ -29,6 +29,9 @@ export interface Listing {
   priceFrom: Paise | null;
   /** Online booking page on this site. Null = enquiry only. */
   bookPath: string | null;
+  lat: number | null;
+  lng: number | null;
+  updatedAt: Date;
 }
 
 /** Where a visitor reads about a listing. Stays keep `/stays/`; every other kind of Partner is under `/local/`. */

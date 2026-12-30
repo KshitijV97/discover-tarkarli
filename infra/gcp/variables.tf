@@ -64,6 +64,12 @@ variable "supabase_url" {
   default     = ""
 }
 
+variable "email_from" {
+  type        = string
+  description = "Sender of account email, like \"Discover Tarkarli <hello@discovertarkarli.com>\". Its domain must be verified at Resend, and \"RESEND_API_KEY\" must be in secrets. Empty turns email off."
+  default     = ""
+}
+
 variable "secrets" {
   type        = set(string)
   description = "Settings kept in Secret Manager. Each needs a value before run_site is true. Six are free; more cost a few cents a month each."

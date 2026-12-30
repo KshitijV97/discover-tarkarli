@@ -8,6 +8,7 @@ interface Row {
   title: string; tagline: string; summary: string; body: string; area: string; maps_url: string | null;
   phone_whatsapp: string | null; phone_call: string | null; photos: string[]; highlights: string[];
   room_count: number | null; ac: AcKind | null; price_from: string | null; book_path: string | null;
+  lat: string | null; lng: string | null; updated_at: Date;
 }
 
 const toListing = (r: Row): Listing => ({
@@ -16,12 +17,13 @@ const toListing = (r: Row): Listing => ({
   area: r.area, mapsUrl: r.maps_url, phoneWhatsapp: r.phone_whatsapp, phoneCall: r.phone_call,
   photos: r.photos, highlights: r.highlights, roomCount: r.room_count, ac: r.ac,
   priceFrom: r.price_from == null ? null : rupeesToPaise(r.price_from), bookPath: r.book_path,
+  lat: r.lat == null ? null : Number(r.lat), lng: r.lng == null ? null : Number(r.lng), updatedAt: r.updated_at,
 });
 
 const select = () => db()`
   select l.id, l.partner_id, p.slug as partner_slug, p.name as partner_name, l.partner_type,
          l.title, l.tagline, l.summary, l.body, l.area, l.maps_url, l.phone_whatsapp, l.phone_call,
-         l.photos, l.highlights, l.room_count, l.ac, l.price_from, l.book_path
+         l.photos, l.highlights, l.room_count, l.ac, l.price_from, l.book_path, l.lat, l.lng, l.updated_at
   from listings l join partners p on p.id = l.partner_id
   where l.status = 'published' and p.status = 'active'`;
 

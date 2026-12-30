@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { googleEnabled } from "@/auth";
 import { pageMetadata } from "@/lib/seo";
+import { FaqList } from "@/components/seo/FaqList";
 import { getSessionUser } from "@/lib/server/session";
 
 export const metadata: Metadata = pageMetadata({
@@ -16,6 +17,14 @@ const STEPS = [
   { title: "Tell us about your business", body: "Your name, area, WhatsApp number and a short description. About ten minutes." },
   { title: "We check it", body: "We read every application ourselves, and tell you if something needs changing." },
   { title: "You're live", body: "Guests see your page and message or call you directly. You see how many did in your console." },
+];
+
+const FAQS = [
+  { q: "What does a listing cost?", a: "A basic listing is free. We take no commission on what your guests pay you." },
+  { q: "Who can join?", a: "Homestays, hotels, kitchens, boat and water sports operators, shops and other local businesses on the Tarkarli and Malvan coast. You must run the business yourself." },
+  { q: "How do guests pay me?", a: "Directly, the way you agree with them. We never hold your guests' money." },
+  { q: "What do I get?", a: "Your own page with photos, rates and a map link, WhatsApp and Call buttons, and an activity page that shows how many people opened your page and tapped to contact you." },
+  { q: "Can I change my page later?", a: "Yes, from your phone, whenever you like. Changes to your text, rates and photos show at once." },
 ];
 
 export default async function PartnersPage() {
@@ -41,6 +50,10 @@ export default async function PartnersPage() {
           </li>
         ))}
       </ol>
+      <section className="mt-14">
+        <h2 className="mb-5 text-2xl font-semibold">Questions businesses ask</h2>
+        <FaqList faqs={FAQS} />
+      </section>
       <p className="mt-12 text-sm text-muted">Already a Partner? <Link href="/signin?callbackUrl=/console" className="font-semibold text-primary underline">Sign in</Link></p>
     </div>
   );

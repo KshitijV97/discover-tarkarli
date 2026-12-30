@@ -104,6 +104,17 @@ The forwarder's free plan allows [100,000 requests a day](https://developers.clo
 
 **Moving the data** (`scripts/move-region.mjs`): copies photos, then every table in one transaction, compares each table with the original, and points photo links at the new project. It only reads the old project, and refuses to overwrite bookings unless given `--replace`. `scripts/move-steps.mjs` holds the checks around it, and the owner runs both from a runbook.
 
+## Closing the old hosting (stage 5)
+The live site no longer needs Vercel or the old Supabase projects. Closing them ends the quick way back, so do it in this order. The owner does steps 1 to 5 on the dashboards.
+
+1. **Check the live site.** `npm run smoke -- https://discovertarkarli.com` passes, a room photo opens, and its address belongs to the **new** Supabase project. The `daily` job ran this week ([runbook](runbook.md#routine-checks)).
+2. **Move goldentideretreat.com first, if it is in use.** It is attached to the Vercel project and stops working when that is deleted.
+3. **Note the new photo folder** (the repository variable `MEDIA_BASE_URL`). `DEFAULT_MEDIA_BASE` in `src/lib/images.ts` is used wherever that variable is not set: local development, tests and previews. If it names an old project, an agent changes it before step 5, or photos break there.
+4. **Vercel:** open the project → Settings → delete the project. Pull requests no longer get a preview.
+5. **Old Supabase projects** (one database, one photos): check each project's reference against the live `DATABASE_URL` and `SUPABASE_URL`, so the live one is not touched. **Pause** the old ones, use the live site for a few days, then **delete** them.
+6. **Google sign-in:** remove the `golden-tide-retreat.vercel.app` addresses from the OAuth client.
+7. **Code, by an agent:** remove `vercel.json`, `.vercelignore`, `scripts/vercel-build.mjs`, section 2 of this page and "Back to Vercel", and update the docs that mention previews.
+
 ## Choosing plans for a commercial site
 Read from the providers' own pages on 2026-12-22. **Chosen: Google Cloud Run in Mumbai** (ADR 035).
 

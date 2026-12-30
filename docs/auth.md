@@ -41,11 +41,11 @@ Gate a page: `const user = await requireStaff();` at the top of the server compo
 ## Partner and staff sign-in (authenticator code and passkeys)
 Built so the team can sign in without Google (ADR 028). There is no open sign-up: every account starts with an invite.
 
-**Invite someone from the site:** sign in as a platform admin and open **Admin → Team** (`/admin/team`). Enter their email, choose Partner owner, staff or platform admin, and press **Create invite**. The setup link is shown once, with **Copy message** and **Share on WhatsApp**; it is also emailed when email is set up (below). The same page lists everyone with access, how they sign in, and a **Remove** button that takes effect on their next page load. You cannot remove your own platform access. Access that comes from `ADMIN_EMAILS` / `STAFF_EMAILS` is shown but changed in the hosting settings.
+**Invite someone from the site:** sign in as a platform admin and open **Admin → Team** (`/admin/team`). Enter their email, choose Partner owner, staff or platform admin, and press **Create invite**. The setup link is shown once, with **Copy message** and **Share on WhatsApp** (**Send on WhatsApp** opens that person's own chat when you type their number, which is used in your browser only and never saved); it is also emailed when email is set up (below). The same page lists everyone with access, how they sign in, and a **Remove** button that takes effect on their next page load. You cannot remove your own platform access. Access that comes from `ADMIN_EMAILS` / `STAFF_EMAILS` is shown but changed in the hosting settings.
 
 **Invited people who use Google** can skip the authenticator: signing in with Google on the invited email address gives the same access. The setup page and the message offer this when Google sign-in is on.
 
-**Email (optional):** set `EMAIL_PROVIDER=resend`, `EMAIL_FROM` (an address on a domain verified with the provider) and `RESEND_API_KEY`. `src/lib/email` is the interface; add a provider there. A failed email never loses the invite: the page says so and still shows the link.
+**Email (optional):** the owner's steps are under [Account email](owner-checklist.md#account-email). On Google Cloud set `email_from` in `infra/gcp/prod.auto.tfvars` and add `RESEND_API_KEY` to `secrets`; elsewhere set `EMAIL_PROVIDER=resend`, `EMAIL_FROM` (an address on a domain verified with the provider) and `RESEND_API_KEY`. `src/lib/email` is the interface; add a provider there. A failed email never loses the invite: the page says so and still shows the link.
 
 **Invite someone from a terminal** (needed for the very first platform admin; on the machine whose `DATABASE_URL` points at the right database):
 ```bash

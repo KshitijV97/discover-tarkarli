@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Card } from "@/components/ui/Card";
 import { formatDate, todayInTz } from "@/lib/dates";
+import { emailEnabled } from "@/lib/email";
 import { requirePlatformAdmin } from "@/lib/server/session";
 import { listPartners } from "@/lib/server/platform-partners-repo";
 import { listTeam, type TeamMember } from "@/lib/server/platform-team-repo";
@@ -28,7 +29,8 @@ export default async function TeamPage() {
         <p className="mt-2 text-muted">Give people access to a Partner or to the whole platform. Inviting someone again gives them a new link, for example after losing a phone.</p>
       </div>
       <Card className="p-5">
-        <h2 className="mb-4 text-lg font-semibold">Invite someone</h2>
+        <h2 className="text-lg font-semibold">Invite someone</h2>
+        <p className="mb-4 mt-1 text-sm text-muted">{emailEnabled() ? "We email the setup link to them, and you can also send it on WhatsApp." : "Email is not set up yet, so send the setup link yourself, on WhatsApp for example."}</p>
         <InviteForm partners={partners.map((p) => ({ slug: p.slug, name: p.name }))} />
       </Card>
       <section>

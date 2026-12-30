@@ -38,6 +38,14 @@ Commands here act on the **live site**. The owner runs them, or an agent with th
 | Monthly | Space and traffic | Supabase dashboard, against the [free limits](deployment.md#choosing-plans-for-a-commercial-site) |
 | Monthly | Who has access | **Team** in the admin: remove people who have left |
 
+## Search and AI visibility
+The site lets search engines and AI assistants read every public page, but Cloudflare can add its own rules in front of it.
+
+1. Open `https://discovertarkarli.com/robots.txt`. It must show only our rules and a `Sitemap:` line. If it has a block managed by Cloudflare that disallows bots such as GPTBot or ClaudeBot, turn off the managed robots.txt in Cloudflare.
+2. In Cloudflare, look under Security → Settings for the AI crawler policies, and allow Search and Agent. Whether to allow Training is the owner's choice: it does not affect being found in search.
+3. In Google Search Console, submit `https://discovertarkarli.com/sitemap.xml` once. Do the same in Bing Webmaster Tools, which can import the site from Search Console.
+4. Once a month, read Search Console's Pages and Performance reports.
+
 ## Site is down
 - **Paused by the spend cap.** The cap stops Cloud Run until next month or until it is lifted, and it is set by hand under Billing → Budgets. Find out what used the money before lifting it. [NEEDS HUMAN INPUT: Is a Google Cloud spend cap set today, and at what amount?]
 - **Forwarder out of requests.** It allows 100,000 a day and starts again at midnight UTC (05:30 IST).
@@ -65,7 +73,7 @@ If the **deploy itself failed**, the old version is still serving. Open the fail
 - **Paused.** Supabase's free plan pauses a project after 7 days of low activity. Open the Supabase dashboard and restore it.
 - **Pages hang but the API answers.** `DATABASE_POOL_MAX` is 1. It must be at least 3; use 5 ([troubleshooting](deployment.md#troubleshooting)).
 - **`set role app_partner` is refused.** The error names the fix; see [architecture.md](architecture.md#partner-context-and-row-level-security-plan-01-s2-s3).
-- **Data lost or damaged.** Stop and tell the owner before changing anything. The free plan has no backups. [NEEDS HUMAN INPUT: What is the database backup routine: who keeps the copies, where, for how long, and how are they restored? (O-12)]
+- **Data lost or damaged.** Stop and tell the owner before changing anything. **There is no backup**: the free plan has none, and the owner parked a routine of our own on 2026-12-30 (O-12).
 
 ## Daily job failed
 It runs at 08:00 IST and expires old holds, sends balance reminders and the kitchen summary, adds up views and taps, deletes old data and retries messages.

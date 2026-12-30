@@ -191,3 +191,10 @@ This is an exception to ADR 026, which keeps docs few. Four docs were added beca
 Rejected: a documentation site or generator (another dependency to maintain); failing on an outdated doc instead of warning (a refactor often changes no behaviour, and people would learn to bypass the check).
 
 Costs accepted: the map itself must be updated when files move; a warning can be ignored; the check cannot tell whether a doc is right, only whether it was touched.
+
+### 041 · Being found: facts in every page, area guides, and AI assistants let in (2026-12-30)
+The owner wants the site to rank in search and be named by AI assistants. Decision: every public page has its own title and canonical address and is in a sitemap built from the database. Pages carry schema.org facts that match what a visitor sees. `/llms.txt` gives assistants a plain summary. Four English guides answer common trip questions, each with a short answer first, its sources and a date. All crawlers may read public pages, AI ones included.
+
+Rejected: an SEO plugin or paid service (a few pure functions do it, with tests); generated pages for every keyword (thin pages harm the whole site); star ratings in the facts (we collect none, and inventing them breaks Google's rules); Partners' phone numbers in the facts (they would bypass the counted buttons and be easy to harvest).
+
+Costs accepted: guides need checking each season; `/llms.txt` is a young convention that not every assistant reads; AI companies may use the public text for training unless the owner blocks that in Cloudflare; Marathi and Hindi pages stay invisible to search until they have their own addresses (ADR 036). Ranking also depends on things code cannot do, such as real photos, reviews, a Google Business Profile and links from other sites.
