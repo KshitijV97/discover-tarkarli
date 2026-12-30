@@ -18,7 +18,7 @@ See `.env.example` (copy to `.env.local` for development).
 | `AUTH_SECRET` | ✅ prod | Signs session cookies. `openssl rand -base64 32`. |
 | `AUTH_URL` | | The site's own address, for Auth.js. Set to the same value as `NEXT_PUBLIC_SITE_URL` on Google Cloud (`infra/gcp/main.tf`). Not needed for local development. |
 | `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET` | for Google sign-in | OAuth client; see [auth.md](auth.md). |
-| `EMAIL_PROVIDER`, `EMAIL_FROM`, `RESEND_API_KEY` | | Optional email for setup links and the WhatsApp replies reminder (`resend`). Without them `/admin/team` shows a link to copy or share. |
+| `EMAIL_PROVIDER`, `EMAIL_FROM`, `RESEND_API_KEY` | | Optional email for setup links, application news and the WhatsApp replies reminder (`resend`). Without them `/admin/team` shows a link to copy or send on WhatsApp. On Google Cloud, `email_from` in `infra/gcp` sets the first two. |
 | `ADMIN_EMAILS`, `STAFF_EMAILS` | | Comma-separated allow-lists for staff/admin roles. Google Cloud sets only `ADMIN_EMAILS`; `STAFF_EMAILS` is not in `infra/gcp/main.tf`, so on the live site invite staff from `/admin/team`. |
 | `PAYMENT_PROVIDER` | | `razorpay` (default). |
 | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | for payments | Enables online deposits. |

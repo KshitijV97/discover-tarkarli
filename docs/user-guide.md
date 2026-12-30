@@ -66,6 +66,8 @@ What each setting means: [configuration.md](configuration.md#settings-settings-t
 
 **Your console** (`/console`) shows whether you are listed, and your page views, and WhatsApp and call taps, in the last 30 days. A call tap means someone pressed **Call**, not that they went on to ring you.
 
+**See what your listing brings.** Press **Activity** for page views, WhatsApp taps and call taps over 7, 30 or 90 days, next to the period before. Hover over or touch a day to see its number, or open **Every day as a table**. A tap does not show whether the person wrote or booked. Staff can open this page too.
+
 **Edit your listing.** Press **Edit listing**, change your rates, text, contacts or map link, and press **Save changes**. Guests see it at once. Leave the price empty to show "Ask for rates". To change the business name or kind, ask us.
 
 **Photos.** Press **Photos**, then **Add photos**. You can have 12, as JPEG, PNG or WebP. Use **Make cover**, **Move up** and **Move down** to order them. **Remove** cannot be undone. Only add photos you took or may use.
@@ -80,7 +82,7 @@ If email is not set up, tell them yourself.
 
 **Hide or list a business.** Open **Partners** and press **Hide from the site** or **List on the site**. Nothing is deleted. Hiding Golden Tide Retreat does not stop online booking at `/book`: to stop that, make its rooms not bookable under **Rooms**.
 
-**Give someone access.** Open **Team**, enter their email, choose what they can do and press **Create invite**. Send the link privately with **Copy message** or **Share on WhatsApp**; it is shown only once.
+**Give someone access.** Open **Team**, enter their email, choose what they can do and press **Create invite**. To send it on WhatsApp, type their number as well and press **Send on WhatsApp**: their chat opens with the message ready, and you press send. You can also use **Copy message**. The link is private and shown only once. When email is set up, they get it by email too; the page says whether it is.
 
 **Take access away.** On **Team**, press **Remove** next to the role. It ends on their next page load. Access set in the hosting settings must be changed there.
 

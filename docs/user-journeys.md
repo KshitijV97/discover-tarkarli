@@ -87,6 +87,18 @@ sequenceDiagram
 
 Tests: TC-E2E-51, 52.
 
+## Travel agent: ask for rates
+
+```mermaid
+flowchart TD
+  A[Footer link or search] --> B["/travel-agents: rooms, public prices, how it works"]
+  B --> C["/book: live availability"]
+  B --> D[WhatsApp, call or email for the rate card]
+  D --> E[Staff enter the booking and note the agent's code]
+```
+
+Test: TC-E2E-66.
+
 ## Partner owner: keep the listing current
 
 ```mermaid

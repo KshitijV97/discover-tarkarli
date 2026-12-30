@@ -16,6 +16,9 @@ What is planned is in the [roadmap](roadmap.md). Diagrams are in [user-journeys.
 | See past and coming bookings | Signed-in guest | `/account` | [auth.md](auth.md) |
 | Read the site in English, Marathi or Hindi | Guest | Every guest page | [Languages](#languages) |
 | Apply to be listed | Business owner | `/partners`, `/partners/apply` | [Applications](#partner-applications) |
+| Read travel guides | Guest | `/guides`, `/guides/<slug>` | [Guides](#guides) |
+| Ask for agent rates | Travel agent | `/travel-agents` | [Travel agents](#travel-agents) |
+| See views and taps per day | Partner owner and staff | `/console/<slug>/activity` | [Counting](#counting-views-and-taps) |
 | Edit a listing and its photos | Partner owner | `/console/<slug>/listing`, `/console/<slug>/photos` | [Listings](#listings), [admin.md](admin.md#partner-console) |
 | Run the property day to day | Staff | `/admin` | [admin.md](admin.md) |
 | Change prices, rooms, menu and settings | Property admin | `/admin/rooms`, `/admin/menu`, `/admin/settings` | [admin.md](admin.md), [configuration.md](configuration.md) |
@@ -61,11 +64,31 @@ Partners see how many people opened their page and tapped to contact them. Rules
 - The same visitor, listing and button counts once in 10 minutes. Known bots and link previews are left out, and one address counts at most 30 times a minute.
 - No address, device or visitor id is stored. Single events are deleted after 13 months; daily totals stay.
 - A tap shows interest, not a sent message or a booking.
-- The console shows the last 30 days.
+- The console shows the last 30 days. The activity page shows each day for 7, 30 or 90 days, today included, next to the same number of days before.
+- The activity page compares page views only with taps made on that page, because a tap on a card has no matching view.
+
+## Guides
+Short answers for trip planning, in English, in `src/content/guides.ts`. Decision: ADR 041.
+
+- Each guide opens with a two or three sentence answer, then details, common questions, its sources and the date it was checked. Published stays are listed under it.
+- State only what a source or the owner confirms. When sources disagree, give the range. Change `updated` only after checking the facts again.
+- Flights, boat seasons and fares change: check them before each season.
+
+## Travel agents
+`/travel-agents` invites agents to sell Golden Tide's rooms (plan 17, ADR 038). It shows public prices, live availability and how a booking works. Agent rates and commission are **never** printed there: agents ask for the rate card. Its buttons are not counted as guests' taps, and it only says that agent bookings are paused while Golden Tide is hidden, because the footer links to it from every page.
+
+## Search and AI visibility
+Rules: `src/lib/seo.ts`, `src/lib/structured-data.ts`, `src/lib/llms.ts`. Decision: ADR 041.
+
+- Every public page has its own title, description and canonical address, and is in `/sitemap.xml`. A new fixed page must be added to `publicPages()`.
+- Pages carry schema.org facts: the site, each Partner, guides, questions and breadcrumbs. Facts must also be visible on the page. No ratings are given, because we collect none.
+- Partners' phone numbers are left out of these facts and of `/llms.txt`, so contact goes through the counted buttons. Golden Tide's own number is included, as it is in the footer.
+- Search engines and AI assistants may read all public pages.
+- Search engines see the English text, because Marathi and Hindi share the same addresses (ADR 036).
 
 ## Languages
 Rules: `src/lib/i18n/translate.ts`. Decision: ADR 036.
 
 - Guest pages are in English, Marathi and Hindi. The first match wins: the language chosen with the switch, then the first of the three in the browser's own list, then English.
 - What a Partner writes shows as written, unless the same words are in our translation list.
-- Legal pages, staff sign-in, the application, the console, the admin and messages are in English.
+- Guides, the travel agent page, legal pages, staff sign-in, the application, the console, the admin and messages are in English.

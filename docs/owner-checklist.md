@@ -6,9 +6,9 @@ Each open item is also a GitHub issue labelled `owner-action` or `owner-decision
 
 ## Do these next
 1. **Open Google sign-in to everyone:** fill in Google's Branding page and publish the app (O-9).
-2. **Hosting move, stage 5:** after a quiet week, close Vercel and the two old databases (O-7). Ask an agent to prepare it.
+2. **Hosting move, stage 5:** after a quiet week, close Vercel and the two old databases (O-7). Follow [the steps](deployment.md#closing-the-old-hosting-stage-5).
 3. **Staff:** invite the first accounts and set up the Telegram alert (O-8, O-11).
-4. **Decide** the backup routine (O-12) and book the CA (O-1).
+4. **Turn on account email** (O-10), and check that Cloudflare lets AI crawlers in (O-22). Book the CA (O-1).
 5. **By 3 January:** finish the travel agent rate card, so calls can start on 5 January (O-21).
 
 ## Decisions waiting
@@ -17,7 +17,6 @@ Only these hold up current work. Questions for plans that have not started sit i
 | Decision | Recommended | Holds up |
 |---|---|---|
 | **Pilot Partners** (O-5): which 2 or 3? Does Dada's house want online booking or enquiries only? Does Hotel Vedansh want to be featured, and does it have a GSTIN? | Start both as enquiry listings | Proving demand; plan 11 S5 |
-| **Database backups** (O-12): who keeps them, where, how long? | A daily private copy in the business Google Cloud project, kept 30 days | Relying on the site for real bookings |
 | **Policy wording** (O-14): terms and contact | An agent drafts, the owner approves | Razorpay activation |
 | **Focus after Christmas** (ADR 031): which deferred plans come back? | Decide from bookings and enquiries, and before 1 April 2027 because of the Bill in ADR 019 | Plans 04, 05, 09, 10, 12, 14, 15 |
 
@@ -33,9 +32,9 @@ Only these hold up current work. Questions for plans that have not started sit i
 | O-7 | **Hosting move to Mumbai, high priority**: see [the section below](#hosting-move-to-mumbai). | Promoting the site (the current plan does not suit a business) | doing: stages 1 to 4 done; stage 5 after a quiet week |
 | O-8 | **Invite the first accounts on production**: the Golden Tide owner, Dada's Beach House owner, and a platform admin. Once Google sign-in is live, use `/admin/team` and ask people to **sign in with Google**. Authenticator apps set up before the domain moved on 2026-12-24 must be set up again: send those people a new invite. Send each link privately. | Partners and staff signing in on discovertarkarli.com | todo |
 | O-9 | **Set up Google sign-in.** Part of stage 1 of the move ([steps by hand](auth.md#todo-set-up-google-sign-in)). | Customers signing in, and businesses applying at `/partners`. Until the app is published, only named test users can sign in | doing: works for test users; publish the app |
-| O-10 | **Optional: account email.** Open a Resend account, verify a sending domain, set `EMAIL_PROVIDER`, `EMAIL_FROM` and `RESEND_API_KEY` on the host, redeploy. | Emailed invites and application news (links and WhatsApp work without it) | todo |
+| O-10 | **Account email** ([steps](#account-email)). The code and hosting set-up are ready; it needs an account and a key. | Emailed invites and application news (links and WhatsApp work without it) | todo |
 | O-11 | **Staff alerts.** Create a Telegram bot and staff group ([steps](notifications.md#telegram-recommended-for-staff--free-instant)), set `TELEGRAM_BOT_TOKEN` on Google Cloud ([how](deployment.md#google-cloud-in-mumbai)), and add the group under Admin → Settings → Notifications. Then make a test booking and check that the alert arrives. | Staff hearing about new bookings (needs O-8 first) | todo |
-| O-12 | **Database backups:** choose a routine (see [Decisions waiting](#decisions-waiting)). The free database plan has none. | Relying on the site for real bookings | decision needed |
+| O-12 | **Database backups.** On 2026-12-30 the owner decided to have them only if they are free. The free database plan has none, and Google's free storage covers only three regions in the United States, so a daily copy kept in Mumbai is paid, though likely under one US cent a month at today's size. Look again when bookings grow or a price is accepted. | Recovering bookings if data is lost | parked |
 | O-13 | **Switch on photo uploads.** Stage 2 of the move adds the storage address and key for production. | Partners adding their own photos | done |
 | O-14 | **Policy pages:** terms and contact. An agent can draft them; the rules are yours. The privacy policy is at `/privacy`: once it is live, add it on Google's Branding page and publish the sign-in app (O-9). Cancellation, refund and pet charges are published at `/stays/golden-tide-retreat/policies`. | Razorpay activation | wording needed |
 | O-15 | **Golden Tide's missing details:** bed type, view, and photos per room; lunch and dinner prices (still sample values); the dish list with prices; whether Solkadhi comes with meals; which pets and how many. | Correct prices and room pages | todo |
@@ -45,6 +44,19 @@ Only these hold up current work. Questions for plans that have not started sit i
 | O-19 | **Other services to suggest in chat:** for each water sports, boat trip, produce, rental and cab business: name, WhatsApp number, prices, season, and permits, insurance or commercial licence where needed. They can also apply at `/partners`. | Plan 16 S6 | todo |
 | O-20 | **Register as a Meta Tech Provider**, so Partners can connect their own numbers and pay Meta themselves. Check that India is supported for keeping the phone app on the same number. | Plan 16 S7 | todo, not urgent |
 | O-21 | **Sell rooms through travel agents** ([steps](#travel-agent-sales)). | Plan 17 S1 | doing: call list and rate card drafted |
+| O-22 | **Search and AI visibility** ([steps](runbook.md#search-and-ai-visibility)): check Cloudflare's rules for AI crawlers, and submit the sitemap to Google and Bing. | Being found in search and by AI assistants | todo |
+
+## Account email
+
+> **Status: ready to switch on.** Resend's free plan was reported as 3,000 emails a month, 100 a day and one domain in late 2026. Check [its pricing](https://resend.com/pricing) when you sign up.
+
+- [ ] 1. Open a Resend account with the business account and add the domain `discovertarkarli.com`.
+- [ ] 2. Add the DNS records Resend shows to the domain in Cloudflare, as **DNS only**. Wait until Resend says the domain is verified.
+- [ ] 3. Create an API key with sending access only.
+- [ ] 4. In `infra/gcp/prod.auto.tfvars`, set `email_from = "Discover Tarkarli <hello@discovertarkarli.com>"` and add `RESEND_API_KEY` to `secrets`, then follow "Adding a key later" in [deployment.md](deployment.md#google-cloud-in-mumbai). It is the sixth secret, the last free one.
+- [ ] 5. Open `/admin/team`. It says that invites are emailed. Invite an address of your own to test.
+
+Replies to that address go nowhere, because the domain has no mailbox.
 
 ## WhatsApp number
 

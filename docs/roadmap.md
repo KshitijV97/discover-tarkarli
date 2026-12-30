@@ -21,6 +21,9 @@ discovertarkarli.com is a destination marketplace for stays, food and experience
 - **Listing editor:** a Partner owner edits their own rates, text, contact details and map link at `/console/<slug>/listing`, live on save (ADR 033). They add, order and remove up to 12 photos at `/console/<slug>/photos` (ADR 034); uploads switch on once the storage keys are set (O-13).
 - **Admin (`/admin`):** overview, bookings, booking detail (check-in/out, cancel, change dates/rooms/guests/meals), desk payments, notes, message log with resend, rooms and menu editors, settings editor with audit log, notifications editor, theme editor. See [admin.md](admin.md).
 - **Quality foundation:** pre-push hook, CI, unit tests, integration tests on real Postgres, HTTP smoke script, Playwright E2E sanity and regression suites on a fresh database; unit tests and E2E sanity are required to merge. See [testing.md](testing.md).
+- **Being found:** sitemap, schema.org facts, `/llms.txt`, better titles, and four area guides at `/guides` (ADR 041). The owner still has to check Cloudflare and submit the sitemap (O-22).
+- **Travel agent page:** `/travel-agents`, with rooms, live availability and a request for the rate card. No agent rates or commission are shown.
+- **Partner activity page:** views and taps per day at `/console/<slug>/activity`, for owners and staff.
 - **Partner console (first cut):** `/console` shows each Partner's listing state, and its page views and taps in the last 30 days, with links to edit its listing and photos.
 - **Mumbai hosting:** the database, photos and site are in Mumbai. discovertarkarli.com reaches Google Cloud Run through Cloudflare, deployed from `main` and set up as code (ADR 035). The daily job runs there too. The copy on Vercel stays as the way back until stage 5.
 - **Partners layer:** Partners #2 and #3 (Dada Vengurlekar's Beach House, Hotel Vedansh) on a landing page through `partners`/`listings` (ADR 022); owner on/off switch from `/admin/partners`, `npm run partner:status` or SQL (ADR 023); WhatsApp and call tap tracking through counted `/go/` redirects, stored in `usage_events`. Views of each listing's page are counted too, with daily totals for every Partner.
@@ -29,7 +32,7 @@ discovertarkarli.com is a destination marketplace for stays, food and experience
 - **Performance quick wins:** fonts served from the repo's own packages, cheaper hero preload, per-request settings dedupe.
 
 ## Owner actions (not code)
-Tracked in [owner-checklist.md](owner-checklist.md): the order to do them in, the actions O-1 to O-21, the decisions waiting, and the Razorpay and hosting steps. Most open ones are also GitHub issues; where they differ, the checklist is right.
+Tracked in [owner-checklist.md](owner-checklist.md): the order to do them in, the actions O-1 to O-22, the decisions waiting, and the Razorpay and hosting steps. Most open ones are also GitHub issues; where they differ, the checklist is right.
 
 ## What comes next
 The order of work from 24 December 2026. Steps 1 to 3 follow decisions already made. Step 4 is a **proposal**: the owner decides it at the review ([#84](https://github.com/KshitijV97/discover-tarkarli/issues/84)), and nothing in it starts before its condition is met.
@@ -38,8 +41,8 @@ The order of work from 24 December 2026. Steps 1 to 3 follow decisions already m
 
 | Step | When | Owner | Agents build |
 |---|---|---|---|
-| **1. Safe to take real bookings** | Now | Publish Google sign-in (O-9); close down the old hosting after a quiet week, stage 5 (O-7); staff accounts and Telegram alerts (O-8, O-11); choose the backup routine (O-12); room and meal details (O-15) | The backup routine, once chosen; stage 5 with the owner |
-| **2. Bring in guests** | January 2027 | Finish the rate card by 3 January and call agents from 5 January (O-21); choose the pilots (O-5) and get their photos and rates (O-16); book the CA (O-1) | The Partner activity page (plan 13 S3), "became a booking" (S5), a few area guides (plan 04 S5) with a sitemap, admin on a phone |
+| **1. Safe to take real bookings** | Now | Publish Google sign-in (O-9); close down the old hosting after a quiet week, stage 5 (O-7); staff accounts and Telegram alerts (O-8, O-11); room and meal details (O-15) | Stage 5 with the owner. Backups are parked (O-12) |
+| **2. Bring in guests** | January 2027 | Finish the rate card by 3 January and call agents from 5 January (O-21); choose the pilots (O-5) and get their photos and rates (O-16); book the CA (O-1) | The Partner activity page (plan 13 S3) and area guides with a sitemap (plan 04 S5), both `done`; "became a booking" (plan 13 S5); admin on a phone |
 | **3. Answer guests faster** | After the staff alerts work | WhatsApp number (O-2), Claude API key (O-18) | Staff chat screen (plan 16 S3), then drafts that staff approve (S4). Do not give guests the number before S3 is live |
 | **4. Review, then widen** | After some weeks of real numbers, and before 1 April 2027 because of the Bill in ADR 019 | Answer the questions below | Only what the answers support |
 
@@ -70,13 +73,13 @@ The owner moved the date from 22 March 2027 to Christmas on 2026-12-22. The scop
 1. Hosting and database move to Mumbai (O-7, high priority): stages 1 (Google Cloud, sign-in), 2 (database and photos, photo uploads), 3 (the site on Cloud Run) and 4 (the domain and the daily job) are done. Stage 5, closing Vercel and the old databases, follows after a quiet week. Google sign-in works for test users until the owner publishes the app (O-9).
 2. Staff can sign in and are told about new bookings (O-8, O-11).
 3. Tax: settle Golden Tide's own GST position, then the Platform's (O-1).
-4. A backup routine for the database (O-12).
+4. A backup routine for the database (O-12): parked by the owner on 2026-12-30.
 
 **Then build, in this order:**
 1. **Tax profile** (plan 06 S2): an unregistered or composition Partner's prices carry no GST. `done` (ADR 032). A receipt or GST invoice waits until Golden Tide needs it.
 2. **Listing editor with photos** (`done`) for a Partner's own details and rates (plan 11 S4, with the parts of plan 07 it needs), designed for a phone first.
-3. **Listing views next to taps** (plan 13 S2, `done`), then the Partner activity page and "became a booking" (S3, S5). Taps alone do not prove a message was sent.
-4. **A few area guides** that bring search traffic to listings (a thin first cut of plan 04 S5, English only).
+3. **Listing views next to taps** (plan 13 S2, `done`), then the Partner activity page (S3, `done`) and "became a booking" (S5). Taps alone do not prove a message was sent.
+4. **A few area guides** that bring search traffic to listings (a thin first cut of plan 04 S5, English only). `done`
 5. **Admin on a phone:** today's arrivals and marking a room as booked, each within 10 seconds on a slow mobile connection.
 6. **Online booking for Partner #2** (`resolvePartner()` by path, plan 03 S3, plus that Partner's payment and message settings). Starts only when the gate below is met.
 
@@ -100,7 +103,7 @@ Every slice must be finishable alone in one session and proved by tests with `TC
 | 01 | **Tenancy core** (F-TEN) | Done | none | S1 partners table and `partner_id`, S2 request-scoped context, S3 row-level security, S4 standing isolation suite. All `done`. |
 | 02 | **Consoles, roles and support sessions** (F-RBAC, F-CON, F-ONB) | In progress | 01 | S1 role and membership tables with a permission module (`doing`: memberships, platform admin flag, staff sign-in and `/console` landing done in ADR 028; permission module todo); S2 Partner console shell, move `/admin` into it; S3 Platform console and platform settings; S4 Partner application and approval `done` (ADR 030); S5 support sessions and platform audit log. |
 | 03 | **Marketplace front** (F-LST, F-USE, F-FEAT) | In progress | 01, 02 | S1 listing model and editor `done` for text, rates and photos (ADR 033, 034), menu or catalogue items `todo`; S2 Listing pages `done` (`/stays/<slug>`, `/local/<slug>`), category pages `todo`; S3 Partner sites at paths, resolution, domains; S4 click-to-chat `done`, other Usage meters `todo` (see 13); S5 Usage dashboards; S6 goldentideretreat.com domain (`blocked: O-4`); S7 Featured slots; S8 Trip plan. |
-| 04 | **Languages, brand and guides** (F-I18N, F-BRAND, F-GDE) | In progress | 03 | S1 and S2 Marathi and Hindi on guest pages `done` (ADR 036), wording to be checked by the owner; S3 translatable content and guest language; S4 brand identity and theme (`blocked: O-6`); S5 guides, places of interest, public listings. |
+| 04 | **Languages, brand and guides** (F-I18N, F-BRAND, F-GDE) | In progress | 03 | S1 and S2 Marathi and Hindi on guest pages `done` (ADR 036), wording to be checked by the owner; S3 translatable content and guest language; S4 brand identity and theme (`blocked: O-6`); S5 guides: first four `done` (ADR 041); places of interest and public listings `todo`. |
 | 05 | **Partner PWA with offline queue** (F-PWA) | Deferred (ADR 031) | 02 | S1 installable PWA; S2 offline read cache for the day view; S3 idempotent action endpoint; S4 client queue, replay and "Needs attention". |
 | 06 | **Partner money** (F-PACC, F-TAX, F-UPI, F-WA) | In progress | 02, 03 | S1 payment account settings; S2 tax profiles: pricing `done` (ADR 032), receipt wording `blocked: O-1`; S3 UPI deposit flow; S4 message metering and allowance; S5 per-language utility templates from the platform number (`blocked: O-2, O-3`); S6 owner's turnover tracker. |
 | 07 | **Partner photo uploads** (F-MEDIA) | In progress | none | S1 storage interface and image pipeline `done`; S2 media table dropped (ADR 034); S3 room photos screen `todo`; S4 Listing photos `done`, Partner site photos wait for plan 09. |
@@ -109,7 +112,7 @@ Every slice must be finishable alone in one session and proved by tests with `TC
 | 10 | **Price visibility controls** (ADR 021) | Draft | S1 to S2 none; S3 needs 02 | S1 `display` settings group and pure helper; S2 honour it on the public site; S3 console toggles; S4 close leaks (structured data, OG text, public API). |
 | 11 | **Onboard Partners #2 and #3** | In progress | S1 none; later need 01, 02, 03 | S1 listings layer and landing page `done`; S1b owner on/off switch `done`; S2 real details and photos `blocked: owner`; S3 move onto the tenancy core `done` (`listings` has row-level security and is in the isolation suite; new Partners come from approval, not migrations); S4 listing editor: text and rates `done` (ADR 033), photos `done` (ADR 034), pause and Usage `todo`; S5 online booking for Dada's house. |
 | 12 | **Platform MCP server** (F-MCP, ADR 023) | S1 done, rest deferred (ADR 031) | 01, 02, 03 S1 | S1 owner skill and script `done` (`partner-listing`); S2 MCP skeleton with OAuth, `list_partners`, `set_partner_status`; S3 Partner read tools; S4 Partner write tools with confirm and audit; S5 "Connect your AI" docs and page; S6 connection management and kill switch. |
-| 13 | **WhatsApp and call tap tracking** (F-ENQ) | In progress | S1 to S2 none; S3 to S4 need 02 | S1 `usage_events` and `/go/wa`, `/go/call` redirects `done`; S2 `listing_view` events and daily roll-up `done`; S3 Partner "Your activity" page (`todo`; 30-day counts of views and taps are already on `/console`); S4 Owner view and CSV export; S5 mark an enquiry "became a booking". |
+| 13 | **WhatsApp and call tap tracking** (F-ENQ) | In progress | S1 to S2 none; S3 to S4 need 02 | S1 `usage_events` and `/go/wa`, `/go/call` redirects `done`; S2 `listing_view` events and daily roll-up `done`; S3 Partner activity page `done`; S4 Owner view and CSV export; S5 mark an enquiry "became a booking". |
 | 14 | **Flow diagrams** (F-FLOW) | Draft; journeys for built features `done` | none | Journeys of what is built are in [user-journeys.md](user-journeys.md) (ADR 040), so S2 to S4 only add detail if it is missed. S1 `docs/flows/` skeleton, conventions, mermaid parse check, pilot sign-in flow; S2 to S4 flows for what is built, per persona; S5 planned flows written with each plan; S6 persona capability maps. |
 | 15 | **Journey analytics** (F-JNY, ADR 025) | Draft | S1 to S3 none; S5 needs 02 | S1 step catalog, `journey_events`, `track()`, `POST /api/track`; S2 server-side steps; S3 browser beacon; S4 daily roll-up, 90-day retention, Owner funnel page; S5 Partner funnel; S6 optional forwarder to a hosted tool. |
 | 16 | **WhatsApp agent** (F-WAA, ADR 037) | Ready for S1 to S4; S5 to S7 wait | S1 to S4 01; S7 needs 06 S4 | S1 receive messages: webhook with signature check, no duplicates, saved chats `done`; S2 monthly allowance: count, remind at 950, stop at 1,000 `done`; S3 staff chat screen in `/admin`, with Telegram alerts `todo`; S4 agent drafts that staff approve `todo`; S5 automatic replies on availability and price `todo`, starts when the drafts prove reliable; S6 other services from published Listings `blocked: O-19`; S7 Partners' own numbers `blocked: O-20`. [Details](#plan-16-whatsapp-agent). |
@@ -134,6 +137,7 @@ The privacy policy covers saved chats since S1. **Before S4 reads a real guest's
 Travel agents in Mumbai, Pune and nearby cities already sell Tarkarli trips and need rooms for them. Golden Tide pays an agent a commission on completed stays; the Platform takes no part of it. The decision and reasons are in ADR 038.
 
 - **S1 By hand** (`doing`, no code). A call list of 40 agents, each with a code (`AG01` onwards), a call script and a rate card are ready. The owner calls first and emails the rate card only to agents who ask for it, then follows up once. Staff enter agent bookings themselves and write the agent's code in the staff notes.
+  A public page, `/travel-agents`, explains how to book and sends agents to the owner for the rate card (built 2026-12-30).
 - **S2 Agent on a booking.** An agents table with `partner_id`, in the isolation suite, and an optional agent on a booking in `/admin`, with a filter. The rate is a setting, copied to the booking when it is made, like a price snapshot.
 - **S3 What each agent is owed.** A list per agent of completed stays, the amount due and a "paid" mark with a date. A cancelled stay or a no-show owes nothing unless the owner decides otherwise.
 - **S4 Agent links.** `/book?agent=<code>` records the agent on the booking. The guest pays the normal price.
@@ -179,11 +183,11 @@ Known gaps in what is already built. Remove a row when it is fixed.
 | Gap | Effect | Fix |
 |---|---|---|
 | `STAFF_EMAILS` is not set by `infra/gcp/main.tf` | The Google allow-list for staff does nothing on the live site | Invite staff from `/admin/team`, or add the variable |
-| `npm run smoke` does not open a listing page or `/book` | A broken page there is not caught by the check after a deploy | Add read-only checks |
+| `npm run smoke` does not open a listing page | A broken page there is not caught by the check after a deploy | Add read-only checks |
 | Two migrations are numbered 0019 | None; both are applied in file name order | Leave them ([development.md](development.md)) |
 
 ## Later / ideas
-A mailbox on discovertarkarli.com (ADR 038), browser error tracking if it stays free (ADR 024), partner produce and activities offered to guests during their stay (see plan 16 S6 and the produce shop), seasonal and weekend rates, extra-guest charges, child policy, promo codes, email channel, UI packs.
+Separate addresses for Marathi and Hindi pages (`/mr/…`, `/hi/…`), so search engines can list them; needs a new decision on ADR 036. A mailbox on discovertarkarli.com (ADR 038), browser error tracking if it stays free (ADR 024), partner produce and activities offered to guests during their stay (see plan 16 S6 and the produce shop), seasonal and weekend rates, extra-guest charges, child policy, promo codes, email channel, UI packs.
 
 ## Selling before everything is done
 - **First paying buyer, fastest:** deploy a second **silo** (separate project, database and env vars). It needs only `src/content/site.ts` and `src/content/brand.ts` edited. Fine for one pilot, not for a third.

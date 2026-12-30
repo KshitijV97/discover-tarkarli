@@ -74,6 +74,7 @@ Prices, tax and the deposit are admin-only. Day-to-day work (arrivals, payments 
 
 | Page | Who | Does |
 |---|---|---|
+| `/console/<slug>/activity` | Partner owner and staff, platform admin | Views and taps per day for 7, 30 or 90 days, compared with the period before (plan 13 S3). Rules: `src/lib/activity.ts`; numbers: `src/lib/server/activity-repo.ts` |
 | `/console/<slug>/listing` | Partner owner, platform admin | Edit rates, text, contact details and map link. Public on save (ADR 033) |
 | `/console/<slug>/photos` | Partner owner, platform admin | Add, order and remove up to 12 photos; the first is the cover (ADR 034). Needs the storage keys |
 
