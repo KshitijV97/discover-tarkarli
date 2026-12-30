@@ -24,6 +24,12 @@ export async function listPartners(): Promise<PartnerRow[]> {
   return rows.map((r) => ({ id: r.id, slug: r.slug, name: r.name, partnerType: r.partner_type, status: r.status, listingStatus: r.listing_status }));
 }
 
+/** Name and id by slug, listed or not. For the console, which checks access itself. */
+export async function getPartnerBySlug(slug: string): Promise<{ id: string; name: string } | null> {
+  const rows = await db()<{ id: string; name: string }[]>`select id, name from partners where slug = ${slug}`;
+  return rows[0] ?? null;
+}
+
 /** Is this Partner publicly listed? Pages that live outside the listing queries use it to honour the switch. */
 export async function isPartnerActive(slug: string): Promise<boolean> {
   const rows = await db()<{ status: string }[]>`select status from partners where slug = ${slug}`;
